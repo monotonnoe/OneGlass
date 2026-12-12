@@ -9411,10 +9411,10 @@
     .line 3872
     move-object/from16 v17, p0
     move/from16 v18, v4
-    move-object/from16 v0, p0
-    iget v0, v0, Ldev/flexy/controlcenter/CCView;->pivotY:F
-    move/from16 v19, v0
-    invoke-static/range {v17 .. v19}, Ldev/flexy/controlcenter/OpenRise;->dy(Ldev/flexy/controlcenter/CCView;FF)F
+    move/from16 v19, v15
+    move/from16 v20, v5
+    move/from16 v21, v14
+    invoke-static/range {v17 .. v21}, Ldev/flexy/controlcenter/OpenRise;->dy(Ldev/flexy/controlcenter/CCView;FFII)F
     move-result v17
     move/from16 v0, v17
     invoke-virtual {v12, v0}, Landroid/graphics/RenderNode;->setTranslationY(F)Z
@@ -9553,10 +9553,10 @@
     const/16 v18, 0x8
     aget v18, v0, v18
     move-object/from16 v17, p0
-    move-object/from16 v0, p0
-    iget v0, v0, Ldev/flexy/controlcenter/CCView;->pivotY:F
-    move/from16 v19, v0
-    invoke-static/range {v17 .. v19}, Ldev/flexy/controlcenter/OpenRise;->dy(Ldev/flexy/controlcenter/CCView;FF)F
+    move/from16 v19, v15
+    const/16 v20, -0x1
+    move/from16 v21, v14
+    invoke-static/range {v17 .. v21}, Ldev/flexy/controlcenter/OpenRise;->dy(Ldev/flexy/controlcenter/CCView;FFII)F
     move-result v17
     move/from16 v0, v17
     invoke-virtual {v12, v0}, Landroid/graphics/RenderNode;->setTranslationY(F)Z
