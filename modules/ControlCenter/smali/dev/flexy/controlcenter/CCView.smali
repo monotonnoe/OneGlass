@@ -30271,7 +30271,7 @@
 
     .line 2214
     :cond_23
-    const v0, 0x439f5852    # 318.69f
+    const v0, 0x43986a3d    # 304.83f
 
     .line 2215
     iget v1, p0, Ldev/flexy/controlcenter/CCView;->frameX:F
