@@ -10988,7 +10988,7 @@
     add-float v18, v4, v5
 
     .line 3339
-    const/high16 v4, 0x42380000    # 46.0f
+    const/high16 v4, -0x3dc80000    # -46.0f
 
     move-object/from16 v0, p0
 
