@@ -3038,8 +3038,23 @@
 
     cmpl-float v8, v8, v9
 
-    if-lez v8, :cond_3b
+    if-gtz v8, :cond_place_scaled
 
+    sub-float v9, v9, v7
+
+    move-object/from16 v10, p1
+
+    move-object/from16 v0, p0
+
+    iget-object v11, v0, Ldev/flexy/controlcenter/ConnExpanded;->from:Landroid/graphics/RectF;
+
+    invoke-static {v10, v11, v2, v9}, Ldev/flexy/controlcenter/PanelPlace;->top(Ldev/flexy/controlcenter/CCView;Landroid/graphics/RectF;FF)F
+
+    move-result v2
+
+    goto/16 :cond_3b
+
+    :cond_place_scaled
     .line 305
     const/high16 v2, 0x3f800000    # 1.0f
 
