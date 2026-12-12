@@ -1767,6 +1767,7 @@ final class LockBottom {
         if (stack instanceof ViewGroup && LockNotifications.on() && stack.isShown()) {
             if (LockNotifications.locked(stack.getContext())) {
                 LockNotifications.stockForShade((ViewGroup) stack, !keyguard);
+                if (keyguard) LockNotifications.audit((ViewGroup) stack);
                 if (keyguardWas == null || keyguard != keyguardWas) {
                     // The texts' lines as One UI's in the shade, one again on the lock screen.
                     keyguardWas = keyguard;

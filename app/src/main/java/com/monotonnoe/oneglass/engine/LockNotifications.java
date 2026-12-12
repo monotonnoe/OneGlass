@@ -1081,6 +1081,7 @@ final class LockNotifications {
                         // Neither in the stack nor a card's: One UI's blur stays.
                         if (stack == null && (row == null || !isRow(row))) return;
                         STOCK_VIEWS.put(v, name);
+                        STOCK_CLEARED.remove(v);
                         SEEN.put(v, Boolean.TRUE);
                         listen(v.getContext());
                         if (!on() || !locked(v.getContext())) return;
@@ -1333,6 +1334,7 @@ final class LockNotifications {
             public void onReceive(Context ctx, android.content.Intent intent) {
                 if (android.content.Intent.ACTION_SCREEN_OFF.equals(intent.getAction())) {
                     SHADE_DRAGGED.clear();
+                    AUDIT_LOGGED.clear();
                 }
                 refreshAll();
                 MAIN.postDelayed(LockNotifications::refreshAll, 350);
@@ -1529,6 +1531,8 @@ final class LockNotifications {
             // The shade pulled down over the lock screen is the shade: One UI's look.
             if (locked && row != null && !onKeyguard(row)) iosLayout(v, false);
             release(v);
+            noCard(v, !canvas.isHardwareAccelerated() ? "software canvas"
+                    : row != null && !onKeyguard(row) ? "row not on keyguard" : "off/unlocked");
             return;
         }
         int top = intOf(clipTop, v, 0);
@@ -1555,6 +1559,7 @@ final class LockNotifications {
             }
         }
         if (bottom - top <= 1 || width <= 1) {
+            noCard(v, "clipped " + top + ".." + bottom + " w" + width);
             if (row != null && LockBottom.tracing()) {
                 LockBottom.trace("card #" + LockBottom.id(row) + " not drawn, clipped to " + top
                         + ".." + bottom + ", width " + width);
@@ -1648,6 +1653,7 @@ final class LockNotifications {
                 drawRim(canvas, v, left, top, left + width, bottom);
                 drawCount(canvas, v);
                 p.setResult(null);
+                carded(v);
                 return;
             }
         } else {
@@ -1655,7 +1661,11 @@ final class LockNotifications {
             if (card != null) card.release();
         }
         Drawable b = blurFor(v);
-        if (b == null) return;
+        if (b == null) {
+            noCard(v, "no blur drawable");
+            return;
+        }
+        carded(v);
         // A card under the newest: blurred from its strip's top only (the canvas's clip does
         // not reach the compositor's blur, which showed One UI's shape under the newest).
         b.setBounds(left, blurTop, left + width, bottom);
@@ -2234,6 +2244,149 @@ final class LockNotifications {
             if (found != null) return found;
         }
         return null;
+    }
+
+    /** The backgrounds a glass card was drawn on last, and why the others were not. */
+    private static final Map<View, Boolean> CARDED = new WeakHashMap<>();
+    private static final Map<View, String> NO_CARD = new WeakHashMap<>();
+    /** Rows reported this screen-on (the log, once each). */
+    private static final Map<View, Boolean> AUDIT_LOGGED = new WeakHashMap<>();
+    /** One UI's blur the check took off (until One UI sets one again). */
+    private static final Map<View, Boolean> STOCK_CLEARED = new WeakHashMap<>();
+    private static long auditedAt;
+    private static java.lang.reflect.Method summaryWithChildren;
+    private static java.lang.reflect.Method insignificant;
+    private static boolean auditLooked;
+
+    private static void carded(View bg) {
+        CARDED.put(bg, Boolean.TRUE);
+        NO_CARD.remove(bg);
+    }
+
+    private static void noCard(View bg, String why) {
+        CARDED.remove(bg);
+        NO_CARD.put(bg, why);
+    }
+
+    /**
+     * 9.25: a card left without glass on the lock screen (seen: Termux's ongoing notification,
+     * with only One UI's blur, round-rect and dark, under its texts). Every 250 ms, on the lock
+     * screen: a shown card whose background got no glass card is drawn again, One UI's blur
+     * left on it (set while it was not on the lock screen) is taken off, a background One UI
+     * stopped drawing draws again, and a background One UI hid on a single notification (not
+     * a group's summary, whose children are the cards) is shown. What was found is logged
+     * once per card per screen-on.
+     */
+    static void audit(android.view.ViewGroup stack) {
+        long now = SystemClock.uptimeMillis();
+        if (now - auditedAt < 250) return;
+        auditedAt = now;
+        if (backgroundClass == null) return;
+        for (int i = 0; i < stack.getChildCount(); i++) {
+            View row = stack.getChildAt(i);
+            if (!isRow(row) || row.getVisibility() != View.VISIBLE || row.getAlpha() < 0.05f
+                    || row.getHeight() <= 0 || !onKeyguard(row)) {
+                continue;
+            }
+            View content = findContent(row, 0);
+            if (content == null || alphaOf(content) < 0.05f) continue;
+            View bg = background(row);
+            if (bg != null && Boolean.TRUE.equals(CARDED.get(bg))
+                    && bg.getVisibility() == View.VISIBLE && !bg.willNotDraw()) {
+                continue;
+            }
+            StringBuilder what = new StringBuilder();
+            boolean first = !AUDIT_LOGGED.containsKey(row);
+            boolean fixed = false;
+            if (bg == null) {
+                what.append("no background");
+            } else {
+                what.append(NO_CARD.containsKey(bg) ? NO_CARD.get(bg) : "not drawn");
+                for (View x : new View[]{bg, row}) {
+                    String stock = STOCK_VIEWS.get(x);
+                    if (stock == null || SHADE_BLUR.containsKey(x)
+                            || STOCK_CLEARED.containsKey(x)) {
+                        continue;
+                    }
+                    try {
+                        java.lang.reflect.Method m = stockSetter(stock);
+                        if (m != null) m.invoke(x, new Object[]{null});
+                        STOCK_CLEARED.put(x, Boolean.TRUE);
+                        what.append(", stock ").append(stock).append(" off");
+                        fixed = true;
+                    } catch (Throwable ignored) {
+                    }
+                }
+                if (bg.willNotDraw()) {
+                    bg.setWillNotDraw(false);
+                    what.append(", drew not");
+                    fixed = true;
+                }
+                if (bg.getVisibility() != View.VISIBLE && !summary(row)) {
+                    what.append(", hidden ").append(bg.getVisibility());
+                    bg.setVisibility(View.VISIBLE);
+                    fixed = true;
+                }
+                // Drawn again once, or after a repair (not at every check: a card One UI
+                // clips away for good would be drawn four times a second).
+                if (first || fixed) {
+                    bg.invalidate();
+                    row.invalidate();
+                }
+                what.append(", actual ").append(intOf(actualHeight, bg, -1)).append(" clip ")
+                        .append(intOf(clipTop, bg, 0)).append('/')
+                        .append(intOf(clipBottom, bg, 0)).append(", ")
+                        .append(bg.getWidth()).append('x').append(bg.getHeight());
+            }
+            if (AUDIT_LOGGED.put(row, Boolean.TRUE) == null && AUDIT_LOGGED.size() <= 24) {
+                XLog.i("lock notifications: card without glass, " + row.getClass().getSimpleName()
+                        + " " + row.getWidth() + "x" + row.getHeight() + " at "
+                        + Math.round(row.getY()) + (insignificant(row) ? ", insignificant" : "")
+                        + (summary(row) ? ", summary" : "") + ": " + what);
+            }
+        }
+    }
+
+    private static void lookAudit(View row) {
+        if (auditLooked) return;
+        auditLooked = true;
+        for (Class<?> k = row.getClass(); k != null && k != View.class; k = k.getSuperclass()) {
+            try {
+                if (summaryWithChildren == null) {
+                    summaryWithChildren = k.getDeclaredMethod("isSummaryWithChildren");
+                    summaryWithChildren.setAccessible(true);
+                }
+            } catch (NoSuchMethodException ignored) {
+            }
+            try {
+                if (insignificant == null) {
+                    insignificant = k.getDeclaredMethod("isInsignificant");
+                    insignificant.setAccessible(true);
+                }
+            } catch (NoSuchMethodException ignored) {
+            }
+        }
+    }
+
+    private static boolean summary(View row) {
+        lookAudit(row);
+        try {
+            return summaryWithChildren != null
+                    && summaryWithChildren.getDeclaringClass().isInstance(row)
+                    && Boolean.TRUE.equals(summaryWithChildren.invoke(row));
+        } catch (Throwable t) {
+            return true;
+        }
+    }
+
+    private static boolean insignificant(View row) {
+        lookAudit(row);
+        try {
+            return insignificant != null && insignificant.getDeclaringClass().isInstance(row)
+                    && Boolean.TRUE.equals(insignificant.invoke(row));
+        } catch (Throwable t) {
+            return false;
+        }
     }
 
     private static void release(View v) {
