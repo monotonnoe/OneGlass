@@ -701,6 +701,8 @@ final class NotifCenter extends View {
     static void installHooks(ClassLoader cl) {
         if (hooked) return;
         hooked = true;
+        // 3.14: One UI's volume panel kept away while Control Center is open
+        VolumeQuiet.install(cl);
         try {
             Class<?> c = Class.forName(LISTENER, false, cl);
             XC_MethodHook catchIt = new XC_MethodHook() {

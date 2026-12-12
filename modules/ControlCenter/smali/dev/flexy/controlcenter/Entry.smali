@@ -736,7 +736,7 @@
     iget-object v2, p1, Lde/robv/android/xposed/callbacks/XC_LoadPackage$LoadPackageParam;->classLoader:Ljava/lang/ClassLoader;
 
     .line 29
-    const-string v0, "Control Center 3.13 in System UI"
+    const-string v0, "Control Center 3.14 in System UI"
 
     invoke-static {v0}, Ldev/flexy/controlcenter/XLog;->i(Ljava/lang/String;)V
 

@@ -2185,6 +2185,30 @@
 
     iput-boolean v1, p0, Ldev/flexy/controlcenter/SliderModule;->stretchAnchorBottom:Z
 
+    iget v1, p0, Ldev/flexy/controlcenter/SliderModule;->drag:F
+
+    iget-boolean v2, p0, Ldev/flexy/controlcenter/SliderModule;->brightness:Z
+
+    if-eqz v2, :cond_step_vol
+
+    sget-object v2, Ldev/flexy/controlcenter/Controls;->now:Ldev/flexy/controlcenter/Controls$State;
+
+    iget v2, v2, Ldev/flexy/controlcenter/Controls$State;->brightness:F
+
+    goto :goto_step_ease
+
+    :cond_step_vol
+    sget-object v2, Ldev/flexy/controlcenter/Controls;->now:Ldev/flexy/controlcenter/Controls$State;
+
+    iget v2, v2, Ldev/flexy/controlcenter/Controls$State;->volume:F
+
+    :goto_step_ease
+    invoke-static {p0, v1, v2, p1}, Ldev/flexy/controlcenter/SliderEase;->step(Ljava/lang/Object;FFF)Z
+
+    move-result v1
+
+    or-int/2addr v0, v1
+
     .line 451
     return v0
 .end method
@@ -2193,36 +2217,34 @@
     .registers 3
 
     .prologue
-    .line 52
     iget v0, p0, Ldev/flexy/controlcenter/SliderModule;->drag:F
 
     const/4 v1, 0x0
 
-    cmpl-float v0, v0, v1
+    cmpl-float v1, v0, v1
 
-    if-ltz v0, :cond_a
+    if-ltz v1, :cond_ease_drag
 
-    iget v0, p0, Ldev/flexy/controlcenter/SliderModule;->drag:F
+    iget-boolean v1, p0, Ldev/flexy/controlcenter/SliderModule;->brightness:Z
 
-    .line 53
-    :goto_9
-    return v0
-
-    :cond_a
-    iget-boolean v0, p0, Ldev/flexy/controlcenter/SliderModule;->brightness:Z
-
-    if-eqz v0, :cond_13
+    if-eqz v1, :cond_ease_vol
 
     sget-object v0, Ldev/flexy/controlcenter/Controls;->now:Ldev/flexy/controlcenter/Controls$State;
 
     iget v0, v0, Ldev/flexy/controlcenter/Controls$State;->brightness:F
 
-    goto :goto_9
+    goto :goto_ease
 
-    :cond_13
+    :cond_ease_vol
     sget-object v0, Ldev/flexy/controlcenter/Controls;->now:Ldev/flexy/controlcenter/Controls$State;
 
     iget v0, v0, Ldev/flexy/controlcenter/Controls$State;->volume:F
 
-    goto :goto_9
+    :goto_ease
+    invoke-static {p0, v0}, Ldev/flexy/controlcenter/SliderEase;->shown(Ljava/lang/Object;F)F
+
+    move-result v0
+
+    :cond_ease_drag
+    return v0
 .end method

@@ -51,7 +51,7 @@
         }
     .end annotation
 
-    .line 1553
+    .line 1555
     iput-object p1, p0, Ldev/flexy/controlcenter/NotifCenter$10$1;->this$1:Ldev/flexy/controlcenter/NotifCenter$10;
 
     iput-object p2, p0, Ldev/flexy/controlcenter/NotifCenter$10$1;->val$a:Landroid/graphics/Bitmap;
@@ -70,7 +70,7 @@
 .method public run()V
     .registers 6
 
-    .line 1556
+    .line 1558
     iget-object v0, p0, Ldev/flexy/controlcenter/NotifCenter$10$1;->this$1:Ldev/flexy/controlcenter/NotifCenter$10;
 
     iget v0, v0, Ldev/flexy/controlcenter/NotifCenter$10;->val$g:I
@@ -111,7 +111,7 @@
 
     goto :goto_8a
 
-    .line 1557
+    .line 1559
     :cond_25
     iget-object v0, p0, Ldev/flexy/controlcenter/NotifCenter$10$1;->this$1:Ldev/flexy/controlcenter/NotifCenter$10;
 
@@ -122,7 +122,7 @@
     # setter for: Ldev/flexy/controlcenter/NotifCenter;->bdSharp:Landroid/graphics/Bitmap;
     invoke-static {v0, v1}, Ldev/flexy/controlcenter/NotifCenter;->access$1802(Ldev/flexy/controlcenter/NotifCenter;Landroid/graphics/Bitmap;)Landroid/graphics/Bitmap;
 
-    .line 1558
+    .line 1560
     iget-object v0, p0, Ldev/flexy/controlcenter/NotifCenter$10$1;->this$1:Ldev/flexy/controlcenter/NotifCenter$10;
 
     iget-object v0, v0, Ldev/flexy/controlcenter/NotifCenter$10;->this$0:Ldev/flexy/controlcenter/NotifCenter;
@@ -132,7 +132,7 @@
     # setter for: Ldev/flexy/controlcenter/NotifCenter;->bdMid:Landroid/graphics/Bitmap;
     invoke-static {v0, v1}, Ldev/flexy/controlcenter/NotifCenter;->access$1902(Ldev/flexy/controlcenter/NotifCenter;Landroid/graphics/Bitmap;)Landroid/graphics/Bitmap;
 
-    .line 1559
+    .line 1561
     iget-object v0, p0, Ldev/flexy/controlcenter/NotifCenter$10$1;->this$1:Ldev/flexy/controlcenter/NotifCenter$10;
 
     iget-object v0, v0, Ldev/flexy/controlcenter/NotifCenter$10;->this$0:Ldev/flexy/controlcenter/NotifCenter;
@@ -142,7 +142,7 @@
     # setter for: Ldev/flexy/controlcenter/NotifCenter;->bdFull:Landroid/graphics/Bitmap;
     invoke-static {v0, v1}, Ldev/flexy/controlcenter/NotifCenter;->access$2002(Ldev/flexy/controlcenter/NotifCenter;Landroid/graphics/Bitmap;)Landroid/graphics/Bitmap;
 
-    .line 1560
+    .line 1562
     iget-object v0, p0, Ldev/flexy/controlcenter/NotifCenter$10$1;->this$1:Ldev/flexy/controlcenter/NotifCenter$10;
 
     iget-object v0, v0, Ldev/flexy/controlcenter/NotifCenter$10;->this$0:Ldev/flexy/controlcenter/NotifCenter;
@@ -154,7 +154,7 @@
     # setter for: Ldev/flexy/controlcenter/NotifCenter;->bdAt:J
     invoke-static {v0, v1, v2}, Ldev/flexy/controlcenter/NotifCenter;->access$2102(Ldev/flexy/controlcenter/NotifCenter;J)J
 
-    .line 1561
+    .line 1563
     # getter for: Ldev/flexy/controlcenter/NotifCenter;->loggedCapture:Z
     invoke-static {}, Ldev/flexy/controlcenter/NotifCenter;->access$2200()Z
 
@@ -162,13 +162,13 @@
 
     if-nez v0, :cond_82
 
-    .line 1562
+    .line 1564
     const/4 v0, 0x1
 
     # setter for: Ldev/flexy/controlcenter/NotifCenter;->loggedCapture:Z
     invoke-static {v0}, Ldev/flexy/controlcenter/NotifCenter;->access$2202(Z)Z
 
-    .line 1563
+    .line 1565
     new-instance v0, Ljava/lang/StringBuilder;
 
     invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
@@ -183,7 +183,7 @@
 
     iget-object v1, v1, Ldev/flexy/controlcenter/NotifCenter$10;->this$0:Ldev/flexy/controlcenter/NotifCenter;
 
-    .line 1564
+    .line 1566
     # getter for: Ldev/flexy/controlcenter/NotifCenter;->bdAt:J
     invoke-static {v1}, Ldev/flexy/controlcenter/NotifCenter;->access$2100(Ldev/flexy/controlcenter/NotifCenter;)J
 
@@ -214,10 +214,10 @@
 
     move-result-object v0
 
-    .line 1563
+    .line 1565
     invoke-static {v0}, Ldev/flexy/controlcenter/XLog;->i(Ljava/lang/String;)V
 
-    .line 1566
+    .line 1568
     :cond_82
     iget-object v0, p0, Ldev/flexy/controlcenter/NotifCenter$10$1;->this$1:Ldev/flexy/controlcenter/NotifCenter$10;
 
@@ -225,10 +225,10 @@
 
     invoke-virtual {v0}, Ldev/flexy/controlcenter/NotifCenter;->invalidate()V
 
-    .line 1567
+    .line 1569
     return-void
 
-    .line 1556
+    .line 1558
     :cond_8a
     :goto_8a
     return-void
