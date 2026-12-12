@@ -1558,6 +1558,24 @@ final class LockNotifications {
                         + ", content " + contentBottom + ")");
             }
         }
+        // 9.26: a card whose texts show is drawn where they show, not by One UI's clip
+        // amounts: with the stack moved down (LockBottom), One UI still clips a card it thinks
+        // is under the clock or in the shelf, and the card had no glass at all (only One UI's
+        // own blur, round-rect, under its texts) or a flat edge. The row's own clip, which cuts
+        // the texts too, is kept. A card piled under another has its texts hidden: as before.
+        if (row != null && (top > 0 || bottom < rest) && contentShown(v)) {
+            android.graphics.Rect cb = row.getClipBounds();
+            int t = 0;
+            int b = rest;
+            if (cb != null) {
+                t = Math.max(0, cb.top - v.getTop());
+                b = Math.min(rest, cb.bottom - v.getTop());
+            }
+            if (b - t > 1) {
+                top = t;
+                bottom = b;
+            }
+        }
         if (bottom - top <= 1 || width <= 1) {
             noCard(v, "clipped " + top + ".." + bottom + " w" + width);
             if (row != null && LockBottom.tracing()) {
@@ -2395,6 +2413,14 @@ final class LockNotifications {
             b.setVisible(false, false);
             b.setCallback(null);
         }
+    }
+
+    /** Whether the card's texts are shown (not hidden under the pile's front card). */
+    private static boolean contentShown(View background) {
+        java.lang.ref.WeakReference<View> ref = CONTENT.get(background);
+        View content = ref != null ? ref.get() : null;
+        if (content == null || HIDING.containsKey(content)) return false;
+        return alphaOf(content) > 0.5f;
     }
 
     /** The view's alpha with its parents', 0 when any of them is not shown. */
