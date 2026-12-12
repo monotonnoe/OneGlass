@@ -214,17 +214,12 @@ final class SearchGlass extends Drawable implements Drawable.Callback {
         this.glass.wideShare = 0.0f;
         this.glass.lensK = 1.73f;
         if (startsWith && IconBlur.iosUncoloured()) {
-            // iOS's pill whatever the glass opacity: the veil the default opacity (38) gives,
-            // which matches iOS's pill exactly (fill 13 of 255 on black at night). More milk
-            // is the milkiness setting's.
-            float min = 1.0f;
-            boolean z = (view2.getResources().getConfiguration().uiMode & 48) == 32;
-            float min2 = Math.min(0.6f, 0.25f * min);
-            float f4 = 1.0f - min2;
-            float f5 = (1.0f - (0.04000002f * min)) - min2;
-            float f6 = (z ? 0.051f : 0.02f) * min;
-            this.glass.faceGain = f5 / f4;
-            this.glass.faceOffset = f6 / f4;
+            // The pill whatever the glass opacity. 9.21: the face as the user's reference pill,
+            // the backdrop 5.6 % darker with no veil (it was a veil lighter than the backdrop
+            // at night, fill 13 of 255 on black). More milk is the milkiness setting's.
+            float min2 = 0.25f;
+            this.glass.faceGain = 0.944f;
+            this.glass.faceOffset = 0f;
             this.glass.wideShare = min2;
             this.glass.saturation = 1.04f * Config.glassSaturation;
             this.glass.lensHeight = Math.min(HOME_PILL_RIM, (0.215f * Config.lensHeight) / 0.09f);

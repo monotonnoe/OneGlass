@@ -11,7 +11,7 @@ import java.util.Properties;
  */
 final class Config {
     /** The module version, as reported by the launcher (keep in step with build-apk.sh). */
-    static final String VERSION = "9.20";
+    static final String VERSION = "9.21";
     /** Lock screen bottom buttons: symbols chosen for the left and right ones (0 = One UI's). */
     static int lockLeftSymbol;
     static int lockRightSymbol;
