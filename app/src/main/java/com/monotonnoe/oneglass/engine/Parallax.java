@@ -52,6 +52,12 @@ final class Parallax {
         private static final float REST_DRIFT = 0.004f;
         /** The interpolation each frame takes towards the sensor (lerp 0.12). */
         static final float LERP = 0.12f;
+        /**
+         * 9.23: "still moving" in screen terms, 0.05 px of the icons' travel (it was 0.002 of
+         * the full tilt, 0.014 px: the hand's tremor and the drifting rest kept frames coming
+         * the whole time the phone was held). Set from the density in install().
+         */
+        static float eps = 0.002f;
 
         private boolean rested;
         private float restX;
@@ -110,7 +116,7 @@ final class Parallax {
         boolean step() {
             x += (targetX - x) * LERP;
             y += (targetY - y) * LERP;
-            boolean moving = Math.abs(targetX - x) > 0.002f || Math.abs(targetY - y) > 0.002f;
+            boolean moving = Math.abs(targetX - x) > eps || Math.abs(targetY - y) > eps;
             if (!moving) {
                 x = targetX;
                 y = targetY;
@@ -162,6 +168,7 @@ final class Parallax {
         if (app != null) return;
         app = context;
         density = context.getResources().getDisplayMetrics().density;
+        Motion.eps = Math.max(0.002f, 0.05f / (ICON_DP * density));
         sensors = (SensorManager) context.getSystemService(Context.SENSOR_SERVICE);
         if (sensors != null) {
             sensor = sensors.getDefaultSensor(Sensor.TYPE_GRAVITY);
@@ -199,6 +206,8 @@ final class Parallax {
             MOTION.x = 0f;
             MOTION.y = 0f;
             restoreAll();
+            pageDx = Float.NaN;
+            pageDy = Float.NaN;
         }
     }
 
@@ -207,8 +216,9 @@ final class Parallax {
         public void onSensorChanged(SensorEvent e) {
             if (!active) return;
             MOTION.onGravity(e.values, GlassLight.rotation());
-            if (!framePosted && (Math.abs(MOTION.targetX - MOTION.x) > 0.002f
-                    || Math.abs(MOTION.targetY - MOTION.y) > 0.002f)) {
+            // 9.23: a frame only for a change worth a tenth of a pixel
+            if (!framePosted && (Math.abs(MOTION.targetX - MOTION.x) > 2f * Motion.eps
+                    || Math.abs(MOTION.targetY - MOTION.y) > 2f * Motion.eps)) {
                 framePosted = true;
                 Choreographer.getInstance().postFrameCallback(FRAME);
             }
@@ -226,7 +236,7 @@ final class Parallax {
             if (!active) return;
             boolean moving = MOTION.step();
             try {
-                applyAll();
+                applyAll(!moving);
             } catch (Throwable t) {
                 XLog.e("parallax frame", t);
             }
@@ -268,7 +278,11 @@ final class Parallax {
         return false;
     }
 
-    private static void applyAll() {
+    /** 9.23: where the widgets' pages last drew their glass (px); a page redraws per 0.25 px. */
+    private static float pageDx = Float.NaN;
+    private static float pageDy = Float.NaN;
+
+    private static void applyAll(boolean last) {
         findIcons();
         float dx = MOTION.x * ICON_DP * density;
         float dy = MOTION.y * ICON_DP * density;
@@ -299,7 +313,15 @@ final class Parallax {
                 v.invalidate();
             }
         }
-        for (View page : PAGES) page.invalidate();
+        // 9.23: a page draws its widgets' glass again (a whole page's drawing) only once the
+        // widgets have moved a quarter of a pixel since, and on the last frame of a motion
+        boolean pagesDue = last || Float.isNaN(pageDx)
+                || Math.abs(dx - pageDx) >= 0.25f || Math.abs(dy - pageDy) >= 0.25f;
+        if (pagesDue && !PAGES.isEmpty()) {
+            pageDx = dx;
+            pageDy = dy;
+            for (View page : PAGES) page.invalidate();
+        }
         PAGES.clear();
     }
 
