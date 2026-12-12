@@ -448,11 +448,52 @@ final class LockBottom {
     /** A touch going down: followed if it is on the pile, to see whether it swipes up. */
     private static void track(android.view.MotionEvent e, View root) {
         swipeTaken = false;
+        // 9.22: the pile's place is checked on the cards shown now. The bounds kept from the
+        // last layout (pileTop..pileBottom) could be left over where no card was any more,
+        // and a swipe up on the empty lock screen opened a pile nobody saw: no unlocking.
         swipeTracking = pileTop >= 0f && !BEHIND.isEmpty() && !opened
                 && e.getRawY() >= pileTop - 16f * root.getResources()
-                .getDisplayMetrics().density && e.getRawY() <= pileBottom;
+                .getDisplayMetrics().density && e.getRawY() <= pileBottom
+                && onCard(e.getRawX(), e.getRawY(), true, 16f * root.getResources()
+                        .getDisplayMetrics().density);
         swipeX = e.getRawX();
         swipeY = e.getRawY();
+    }
+
+    /**
+     * 9.22: whether (x, y) on the screen is on a card the lock screen shows now (the pile's
+     * only: {@code pile}), {@code above} px over its top counted in. The stack on the lock
+     * screen, shown, not going into the shade; else no card is anywhere.
+     */
+    private static boolean onCard(float x, float y, boolean pile, float above) {
+        View stack = stackRef != null ? stackRef.get() : null;
+        if (!(stack instanceof ViewGroup) || !stack.isAttachedToWindow() || !wanted(stack)
+                || !onKeyguard(stack) || toShade(stack) > 0f || stack.getAlpha() < 0.3f) {
+            return false;
+        }
+        ViewGroup g = (ViewGroup) stack;
+        View front = pileFront != null ? pileFront.get() : null;
+        int[] at = new int[2];
+        stack.getLocationOnScreen(at);
+        for (int i = 0; i < g.getChildCount(); i++) {
+            View c = g.getChildAt(i);
+            if (expandable == null || !expandable.isInstance(c)
+                    || !c.getClass().getName().endsWith("Row")
+                    || c.getVisibility() != View.VISIBLE || c.getHeight() <= 0) {
+                continue;
+            }
+            boolean inPile = c == front || BEHIND.containsKey(c);
+            if (pile && !inPile) continue;
+            float alpha = front != null && inPile ? front.getAlpha() : c.getAlpha();
+            if (alpha < 0.3f) continue;
+            float top = at[1] + c.getY();
+            float bottom = at[1] + bottomOf(c);
+            float left = at[0] + c.getX();
+            float right = left + c.getWidth();
+            if (bottom <= top) continue;
+            if (x >= left && x <= right && y >= top - above && y <= bottom) return true;
+        }
+        return false;
     }
 
     /**
@@ -544,7 +585,8 @@ final class LockBottom {
         android.graphics.Rect r = sensor(root);
         if (r == null) return false;
         float y = e.getRawY();
-        return onRect(r, e.getRawX(), y, root) && y >= cardsTop && y <= cardsBottom;
+        return onRect(r, e.getRawX(), y, root) && y >= cardsTop && y <= cardsBottom
+                && onCard(e.getRawX(), y, false, 0f);
     }
 
     /** On the sensor's rect, or 8 dp around it. */

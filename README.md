@@ -2,7 +2,7 @@
 
 LSPosed-модуль для **One UI** (One UI Home + System UI): Liquid Glass. Это движок BlurIcons 8.71 в своём пакете `com.monotonnoe.oneglass.engine`, со своими адресом провайдера, broadcast-действиями и файлами. Поэтому OneGlass ставится рядом с BlurIcons и не конфликтует с ним.
 
-Версия OneGlass: **9.21**.
+Версия OneGlass: **9.22**.
 
 ## Установка
 
