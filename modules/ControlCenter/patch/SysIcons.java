@@ -26,17 +26,6 @@ final class SysIcons {
         -1, 0, 0, 0, 255, 0, -1, 0, 0, 255, 0, 0, -1, 0, 255, 0, 0, 0, 1, 0});
     /** 3.24: one filter for good instead of a new one every frame. */
     private static final ColorMatrixColorFilter INVERT_FILTER = new ColorMatrixColorFilter(INVERT);
-    /**
-     * 3.24: whether an icon view is Wi-Fi or cellular, found once per view (class name and a reflective
-     * getSlot() call were looked up for every icon on every frame).
-     */
-    private static final java.util.WeakHashMap<View, Boolean> NET = new java.util.WeakHashMap<>();
-    /** 3.24: the cut-outs and the kept left edge, until the icons' layout changes. */
-    private static View cutFor;
-    private static int cutSig;
-    private static float[] cut;
-    private static float cutKept;
-
     private SysIcons() {
     }
 
@@ -75,23 +64,9 @@ final class SysIcons {
             float top = cy - h / 2.0f;
             LAYER.setAlpha(Math.round(Math.max(0.0f, Math.min(1.0f, alpha)) * 255.0f));
             LAYER.setColorFilter(darkIcons() ? INVERT_FILTER : null);
-            int sig = sig(g, 0) * 31 + Float.floatToIntBits(w);
-            if (v != cutFor || sig != cutSig) {
-                cut = network(g, w);
-                cutKept = w;
-                if (cut != null) {
-                    java.util.ArrayList<float[]> items = new java.util.ArrayList<>();
-                    collect(g, 0.0f, 0, items);
-                    for (float[] it : items) {
-                        if (it[2] == 0.0f) {
-                            cutKept = Math.min(cutKept, it[0] + shiftAt(cut, it[0]));
-                        }
-                    }
-                }
-                cutFor = v;
-                cutSig = sig;
-            }
-            float[] cut = SysIcons.cut;
+            // 3.25: computed every frame again (3.24 kept them until a fingerprint of the layout
+            // changed, which missed changes, and stale cut-outs left slivers of the icons).
+            float[] cut = network(g, w);
             int save = canvas.saveLayer(left - w * 0.1f, top - h * 0.2f, right + w * 0.1f, top + h * 1.2f, LAYER);
             if (cut == null) {
                 canvas.translate(left, top);
@@ -116,7 +91,15 @@ final class SysIcons {
                     shift += cut[i + 1] - cut[i];
                     end = cut[i];
                 }
-                minLeft = cutKept;
+                java.util.ArrayList<float[]> items = new java.util.ArrayList<>();
+                collect(g, 0.0f, 0, items);
+                float kept = w;
+                for (float[] it : items) {
+                    if (it[2] == 0.0f) {
+                        kept = Math.min(kept, it[0] + shiftAt(cut, it[0]));
+                    }
+                }
+                minLeft = kept;
             }
             canvas.restoreToCount(save);
             ok = true;
@@ -185,35 +168,7 @@ final class SysIcons {
         return n.contains("icon") && !n.contains("container") || n.contains("battery");
     }
 
-    /** A cheap fingerprint of the icons' layout (positions, sizes, visibility), allocation-free. */
-    private static int sig(ViewGroup g, int depth) {
-        int h = g.getChildCount();
-        for (int i = 0; i < g.getChildCount(); i++) {
-            View c = g.getChildAt(i);
-            h = h * 31 + c.getVisibility();
-            h = h * 31 + c.getLeft();
-            h = h * 31 + c.getWidth();
-            h = h * 31 + Float.floatToIntBits(c.getTranslationX());
-            h = h * 31 + (c.getAlpha() > 0.0f ? 1 : 0);
-            h = h * 31 + System.identityHashCode(c);
-            if (depth < 3 && c instanceof ViewGroup) {
-                h = h * 31 + sig((ViewGroup) c, depth + 1);
-            }
-        }
-        return h * 31 + g.getScrollX();
-    }
-
     private static boolean isNetwork(View c) {
-        Boolean known = NET.get(c);
-        if (known != null) {
-            return known;
-        }
-        boolean net = isNetworkSlow(c);
-        NET.put(c, net);
-        return net;
-    }
-
-    private static boolean isNetworkSlow(View c) {
         String n = c.getClass().getSimpleName().toLowerCase(java.util.Locale.ROOT);
         if (n.contains("container")) {
             return false;
