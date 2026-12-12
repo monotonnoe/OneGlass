@@ -1277,7 +1277,7 @@
 
     move/from16 v1, p5
 
-    invoke-static {v2, v0, v1}, Ldev/flexy/controlcenter/ContinuousCorners;->path(Landroid/graphics/Path;Landroid/graphics/RectF;F)Landroid/graphics/Path;
+    invoke-static {v2, v0, v1}, Ldev/flexy/controlcenter/Capsule;->path(Landroid/graphics/Path;Landroid/graphics/RectF;F)Landroid/graphics/Path;
 
     .line 1150
     move-object/from16 v0, p0

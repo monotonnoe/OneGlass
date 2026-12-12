@@ -8759,7 +8759,7 @@
 
     move-result v2
 
-    invoke-static {v0, v1, v2}, Ldev/flexy/controlcenter/ContinuousCorners;->path(Landroid/graphics/Path;Landroid/graphics/RectF;F)Landroid/graphics/Path;
+    invoke-static {v0, v1, v2}, Ldev/flexy/controlcenter/Capsule;->path(Landroid/graphics/Path;Landroid/graphics/RectF;F)Landroid/graphics/Path;
 
     .line 733
     sget-object v0, Ldev/flexy/controlcenter/EditMode;->RING_PATH:Landroid/graphics/Path;
