@@ -1838,6 +1838,8 @@
     .line 572
     :cond_14
     :try_start_14
+    invoke-static {}, Ldev/flexy/controlcenter/NotifCenter;->update()V
+
     invoke-static {}, Ldev/flexy/controlcenter/CCHost;->lockScreenUp()Z
 
     move-result v0

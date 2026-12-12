@@ -913,6 +913,12 @@ final class NotifCenter extends View {
         int act = ev.getActionMasked();
         if (act == MotionEvent.ACTION_DOWN) {
             owning = false;
+            if (CCHost.lockScreenUp()) {
+                // 3.13: never on the lock screen: a center left shown under it took the swipe up
+                // (since 3.07 kept as the list's) and the phone could not be unlocked
+                if (v != null && v.shown) update();
+                return false;
+            }
             if (v == null || !v.shown || !v.isAttachedToWindow() || v.getRootView() != win) {
                 return false;
             }
