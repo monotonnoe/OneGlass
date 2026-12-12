@@ -13,8 +13,8 @@ import java.util.List;
 
 /**
  * Added by a local patch. The Control Center's and the notification center's status rows draw the real status bar's
- * right group (system_icons: speed, icons, network, battery, as the icon module styles them) instead of their own
- * icons, light on the dark panels (inverted when the status bar's icons are dark).
+ * right group (system_icons: speed, icons, battery, as the icon module styles them; Wi-Fi and cellular left out)
+ * instead of their own icons, light on the dark panels (inverted when the status bar's icons are dark).
  */
 final class SysIcons {
     private static WeakReference<View> icons = new WeakReference<>(null);
@@ -63,9 +63,41 @@ final class SysIcons {
             float top = cy - h / 2.0f;
             LAYER.setAlpha(Math.round(Math.max(0.0f, Math.min(1.0f, alpha)) * 255.0f));
             LAYER.setColorFilter(darkIcons() ? new ColorMatrixColorFilter(INVERT) : null);
+            float[] cut = network(g, w);
             int save = canvas.saveLayer(left - w * 0.1f, top - h * 0.2f, right + w * 0.1f, top + h * 1.2f, LAYER);
-            canvas.translate(left, top);
-            v.draw(canvas);
+            if (cut == null) {
+                canvas.translate(left, top);
+                v.draw(canvas);
+            } else {
+                // Wi-Fi and cellular are left out: the group is drawn piece by piece between the cut-out ranges, each
+                // piece moved right by the room the cut-outs to its right freed, so the rest closes up on the battery.
+                float shift = 0.0f;
+                float end = w * 1.1f;
+                for (int i = cut.length - 2; i >= -2; i -= 2) {
+                    float start = i >= 0 ? cut[i + 1] : -w * 0.1f;
+                    if (end > start) {
+                        int s = canvas.save();
+                        canvas.translate(left + shift, top);
+                        canvas.clipRect(start, -h * 0.2f, end, h * 1.2f);
+                        v.draw(canvas);
+                        canvas.restoreToCount(s);
+                    }
+                    if (i < 0) {
+                        break;
+                    }
+                    shift += cut[i + 1] - cut[i];
+                    end = cut[i];
+                }
+                java.util.ArrayList<float[]> items = new java.util.ArrayList<>();
+                collect(g, 0.0f, 0, items);
+                float kept = w;
+                for (float[] it : items) {
+                    if (it[2] == 0.0f) {
+                        kept = Math.min(kept, it[0] + shiftAt(cut, it[0]));
+                    }
+                }
+                minLeft = kept;
+            }
             canvas.restoreToCount(save);
             ok = true;
             return left + minLeft;
@@ -73,6 +105,96 @@ final class SysIcons {
             XLog.e("sys icons", th);
             return right;
         }
+    }
+
+    /**
+     * The x ranges (group coordinates, sorted, as start/end pairs) of the Wi-Fi and cellular icons, each running up to
+     * the next visible icon to its right so the spacing goes with it; null when there are none.
+     */
+    private static float[] network(ViewGroup g, float w) {
+        java.util.ArrayList<float[]> items = new java.util.ArrayList<>();
+        collect(g, 0.0f, 0, items);
+        if (items.isEmpty()) {
+            return null;
+        }
+        java.util.Collections.sort(items, (a, b) -> Float.compare(a[0], b[0]));
+        java.util.ArrayList<Float> out = new java.util.ArrayList<>();
+        for (int i = 0; i < items.size(); i++) {
+            float[] it = items.get(i);
+            if (it[2] == 0.0f) {
+                continue;
+            }
+            float start = it[0];
+            float end = i + 1 < items.size() ? Math.max(it[1], items.get(i + 1)[0]) : it[1];
+            if (!out.isEmpty() && start <= out.get(out.size() - 1)) {
+                out.set(out.size() - 1, Math.max(end, out.get(out.size() - 1)));
+            } else {
+                out.add(start);
+                out.add(end);
+            }
+        }
+        if (out.isEmpty()) {
+            return null;
+        }
+        float[] r = new float[out.size()];
+        for (int i = 0; i < r.length; i++) {
+            r[i] = Math.max(0.0f, Math.min(w, out.get(i)));
+        }
+        return r;
+    }
+
+    /** Visible icons as {left, right, isNetwork}; descends into containers that are not icons themselves. */
+    private static void collect(ViewGroup g, float x, int depth, java.util.List<float[]> items) {
+        for (int i = 0; i < g.getChildCount(); i++) {
+            View c = g.getChildAt(i);
+            if (c.getVisibility() != View.VISIBLE || c.getWidth() <= 0 || c.getAlpha() <= 0.0f) {
+                continue;
+            }
+            float l = x + c.getLeft() + c.getTranslationX() - g.getScrollX();
+            boolean net = isNetwork(c);
+            if (!net && depth < 3 && c instanceof ViewGroup && !isIcon(c)) {
+                collect((ViewGroup) c, l, depth + 1, items);
+            } else {
+                items.add(new float[] {l, l + c.getWidth(), net ? 1.0f : 0.0f});
+            }
+        }
+    }
+
+    private static boolean isIcon(View c) {
+        String n = c.getClass().getSimpleName().toLowerCase(java.util.Locale.ROOT);
+        return n.contains("icon") && !n.contains("container") || n.contains("battery");
+    }
+
+    private static boolean isNetwork(View c) {
+        String n = c.getClass().getSimpleName().toLowerCase(java.util.Locale.ROOT);
+        if (n.contains("container")) {
+            return false;
+        }
+        if (n.contains("wifi") || n.contains("mobile")) {
+            return true;
+        }
+        String slot = slot(c);
+        return slot != null && (slot.startsWith("wifi") || slot.startsWith("mobile"));
+    }
+
+    private static String slot(View c) {
+        try {
+            Object s = c.getClass().getMethod("getSlot").invoke(c);
+            return s instanceof String ? (String) s : null;
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    /** How far a point at x moves right once the cut-outs to its right are closed up. */
+    private static float shiftAt(float[] cut, float x) {
+        float s = 0.0f;
+        for (int i = 0; i + 1 < cut.length; i += 2) {
+            if (cut[i] >= x) {
+                s += cut[i + 1] - cut[i];
+            }
+        }
+        return s;
     }
 
     private static boolean darkIcons() {

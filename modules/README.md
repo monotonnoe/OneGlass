@@ -4,7 +4,7 @@
 
 | Модуль | Пакет | Версия | Что делает | Подпись сборки |
 |---|---|---|---|---|
-| [ControlCenter](ControlCenter/) | `dev.flexy.controlcenter` | 3.11 | Пункт управления iOS вместо быстрых настроек System UI и центр уведомлений iOS | ключ OneGlass |
+| [ControlCenter](ControlCenter/) | `dev.flexy.controlcenter` | 3.12 | Пункт управления iOS вместо быстрых настроек System UI и центр уведомлений iOS | ключ OneGlass |
 | [SquareWidgets](SquareWidgets/) | `dev.flexy.squarewidgets` | 1.31 | Квадратные виджеты и сетка iOS на рабочем столе One UI Home | ключ OneGlass |
 | [SearchPill](SearchPill/) | `dev.flexy.searchpill` | 1.17 | Капсула «Поиск» над доком One UI Home | исходный ключ `searchpill` (APK без изменений) |
 
