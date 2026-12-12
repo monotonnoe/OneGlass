@@ -5053,6 +5053,12 @@
 
     move-result v0
 
+    iget-object v6, p0, Ldev/flexy/controlcenter/FocusList;->from:Landroid/graphics/RectF;
+
+    invoke-static {p1, v6, v0, v2}, Ldev/flexy/controlcenter/PanelPlace;->shiftPt(Ldev/flexy/controlcenter/CCView;Landroid/graphics/RectF;FF)F
+
+    move-result v0
+
     move v1, v0
 
     .line 505

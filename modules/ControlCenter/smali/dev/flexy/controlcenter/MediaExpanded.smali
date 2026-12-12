@@ -621,6 +621,16 @@
 
     .line 104
     :cond_6a
+    mul-float v1, v10, v2
+
+    add-float/2addr v1, v5
+
+    iget-object v7, p0, Ldev/flexy/controlcenter/MediaExpanded;->from:Landroid/graphics/RectF;
+
+    invoke-static {p1, v7, v0, v1}, Ldev/flexy/controlcenter/PanelPlace;->shiftPx(Ldev/flexy/controlcenter/CCView;Landroid/graphics/RectF;FF)F
+
+    move-result v0
+
     iget-object v1, p0, Ldev/flexy/controlcenter/MediaExpanded;->to:Landroid/graphics/RectF;
 
     div-float v6, v4, v8

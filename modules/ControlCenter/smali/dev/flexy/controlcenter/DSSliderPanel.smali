@@ -2394,6 +2394,20 @@
 
     move-result v4
 
+    move-object/from16 v14, p1
+
+    move-object/from16 v0, p0
+
+    iget-object v15, v0, Ldev/flexy/controlcenter/DSSliderPanel;->from:Landroid/graphics/RectF;
+
+    const/high16 v7, 0x43180000    # 152.0f
+
+    add-float/2addr v7, v6
+
+    invoke-static {v14, v15, v4, v7}, Ldev/flexy/controlcenter/PanelPlace;->shiftPt(Ldev/flexy/controlcenter/CCView;Landroid/graphics/RectF;FF)F
+
+    move-result v4
+
     move v3, v2
 
     goto/16 :goto_bb
@@ -2416,6 +2430,18 @@
     const/high16 v4, 0x40000000    # 2.0f
 
     div-float v4, v3, v4
+
+    move-object/from16 v14, p1
+
+    move-object/from16 v0, p0
+
+    iget-object v15, v0, Ldev/flexy/controlcenter/DSSliderPanel;->from:Landroid/graphics/RectF;
+
+    move v7, v6
+
+    invoke-static {v14, v15, v4, v7}, Ldev/flexy/controlcenter/PanelPlace;->shiftPt(Ldev/flexy/controlcenter/CCView;Landroid/graphics/RectF;FF)F
+
+    move-result v4
 
     move v3, v2
 
