@@ -231,7 +231,7 @@
 
 .field private static final NO_CUTOUT:Landroid/graphics/Rect;
 
-.field static final OPEN_DROP:F = 25.0f
+.field static final OPEN_DROP:F = -46.0f
 
 .field static final OPEN_SCALE:F = 1.0f
 
@@ -309,7 +309,7 @@
 
 .field private static final ROW_DAMPED:F
 
-.field static final ROW_DAMPING:F = 0.7f
+.field static final ROW_DAMPING:F = 0.72f
 
 .field static final ROW_DROP:F = 27.0f
 
@@ -319,7 +319,7 @@
 
 .field private static final ROW_NODES:I = 0xb
 
-.field static final ROW_RESPONSE:F = 0.47f
+.field static final ROW_RESPONSE:F = 0.56f
 
 .field static final ROW_RESPONSE_SPREAD:F = 0.0f
 
@@ -1164,7 +1164,9 @@
     sput-boolean v10, Ldev/flexy/controlcenter/CCView;->iosMotion:Z
 
     .line 812
-    invoke-static {v4, v5}, Ljava/lang/Math;->sqrt(D)D
+    const-wide v2, 0x3fded288ce703afcL    # 1 - 0.72^2
+
+    invoke-static {v2, v3}, Ljava/lang/Math;->sqrt(D)D
 
     move-result-wide v2
 
@@ -9362,21 +9364,9 @@
     move-result v4
 
     .line 3867
-    const/high16 v17, 0x3f800000    # 1.0f
+    invoke-static {v4}, Ldev/flexy/controlcenter/OpenRise;->scale(F)F
 
-    const/16 v18, 0x0
-
-    const/high16 v19, 0x3f800000    # 1.0f
-
-    move/from16 v0, v19
-
-    invoke-static {v0, v4}, Ljava/lang/Math;->min(FF)F
-
-    move-result v19
-
-    mul-float v18, v18, v19
-
-    add-float v17, v17, v18
+    move-result v17
 
     .line 3868
     invoke-virtual {v12, v9}, Landroid/graphics/RenderNode;->setPivotX(F)Z
@@ -9419,27 +9409,22 @@
     invoke-virtual {v12, v0}, Landroid/graphics/RenderNode;->setScaleY(F)Z
 
     .line 3872
-    const/high16 v17, -0x3e280000    # -27.0f
-
+    move-object/from16 v17, p0
+    move/from16 v18, v4
     move-object/from16 v0, p0
-
-    iget v0, v0, Ldev/flexy/controlcenter/CCView;->pt:F
-
-    move/from16 v18, v0
-
-    mul-float v17, v17, v18
-
-    const/high16 v18, 0x3f800000    # 1.0f
-
-    sub-float v4, v18, v4
-
-    mul-float v4, v4, v17
-
-    invoke-virtual {v12, v4}, Landroid/graphics/RenderNode;->setTranslationY(F)Z
-
-    .line 3873
-    move/from16 v0, p3
-
+    iget v0, v0, Ldev/flexy/controlcenter/CCView;->pivotY:F
+    move/from16 v19, v0
+    invoke-static/range {v17 .. v19}, Ldev/flexy/controlcenter/OpenRise;->dy(Ldev/flexy/controlcenter/CCView;FF)F
+    move-result v17
+    move/from16 v0, v17
+    invoke-virtual {v12, v0}, Landroid/graphics/RenderNode;->setTranslationY(F)Z
+    move-object/from16 v17, p0
+    move/from16 v18, v4
+    move/from16 v19, v9
+    invoke-static/range {v17 .. v19}, Ldev/flexy/controlcenter/OpenRise;->dx(Ldev/flexy/controlcenter/CCView;FF)F
+    move-result v17
+    add-float v17, v17, p3
+    move/from16 v0, v17
     invoke-virtual {v12, v0}, Landroid/graphics/RenderNode;->setTranslationX(F)Z
 
     .line 3887
@@ -9563,34 +9548,17 @@
     invoke-virtual {v12, v0}, Landroid/graphics/RenderNode;->setScaleY(F)Z
 
     .line 3884
-    const/high16 v17, -0x3e280000    # -27.0f
-
     move-object/from16 v0, p0
-
-    iget v0, v0, Ldev/flexy/controlcenter/CCView;->pt:F
-
-    move/from16 v18, v0
-
-    mul-float v17, v17, v18
-
-    const/high16 v18, 0x3f800000    # 1.0f
-
-    move-object/from16 v0, p0
-
     iget-object v0, v0, Ldev/flexy/controlcenter/CCView;->rowX:[F
-
-    move-object/from16 v19, v0
-
-    const/16 v20, 0x8
-
-    aget v19, v19, v20
-
-    sub-float v18, v18, v19
-
-    mul-float v17, v17, v18
-
+    const/16 v18, 0x8
+    aget v18, v0, v18
+    move-object/from16 v17, p0
+    move-object/from16 v0, p0
+    iget v0, v0, Ldev/flexy/controlcenter/CCView;->pivotY:F
+    move/from16 v19, v0
+    invoke-static/range {v17 .. v19}, Ldev/flexy/controlcenter/OpenRise;->dy(Ldev/flexy/controlcenter/CCView;FF)F
+    move-result v17
     move/from16 v0, v17
-
     invoke-virtual {v12, v0}, Landroid/graphics/RenderNode;->setTranslationY(F)Z
 
     .line 3885
@@ -11020,7 +10988,7 @@
     add-float v18, v4, v5
 
     .line 3339
-    const/high16 v4, -0x3e380000    # -25.0f
+    const/high16 v4, 0x42380000    # 46.0f
 
     move-object/from16 v0, p0
 
@@ -18890,7 +18858,7 @@
 
     neg-float v1, v1
 
-    const v2, 0x3d958106    # 0.073f
+    const v2, 0x3dcccccd    # 0.1f
 
     div-float/2addr v1, v2
 
@@ -25433,7 +25401,7 @@
 
     .line 3725
     :cond_2b6
-    const v14, 0x3ef0a3d7    # 0.47f
+    const v14, 0x3f0f5c29    # 0.56f
 
     const/4 v15, 0x0
 
@@ -25445,7 +25413,7 @@
 
     .line 3726
     :cond_2be
-    const v5, 0x3f333333    # 0.7f
+    const v5, 0x3f3851ec    # 0.72f
 
     goto/16 :goto_204
 
