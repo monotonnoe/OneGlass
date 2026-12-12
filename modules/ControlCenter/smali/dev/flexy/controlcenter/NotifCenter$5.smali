@@ -1,11 +1,14 @@
 .class Ldev/flexy/controlcenter/NotifCenter$5;
-.super Lde/robv/android/xposed/XC_MethodHook;
+.super Ljava/lang/Object;
 .source "NotifCenter.java"
+
+# interfaces
+.implements Landroid/content/ComponentCallbacks2;
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Ldev/flexy/controlcenter/NotifCenter;->installHooks(Ljava/lang/ClassLoader;)V
+    value = Ldev/flexy/controlcenter/NotifCenter;-><init>(Landroid/content/Context;)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -14,83 +17,74 @@
 .end annotation
 
 
-# direct methods
-.method constructor <init>()V
-    .registers 1
+# instance fields
+.field final synthetic this$0:Ldev/flexy/controlcenter/NotifCenter;
 
-    .line 735
-    invoke-direct {p0}, Lde/robv/android/xposed/XC_MethodHook;-><init>()V
+
+# direct methods
+.method constructor <init>(Ldev/flexy/controlcenter/NotifCenter;)V
+    .registers 2
+    .annotation system Ldalvik/annotation/MethodParameters;
+        accessFlags = {
+            0x8010
+        }
+        names = {
+            null
+        }
+    .end annotation
+
+    .line 692
+    iput-object p1, p0, Ldev/flexy/controlcenter/NotifCenter$5;->this$0:Ldev/flexy/controlcenter/NotifCenter;
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
 .end method
 
 
 # virtual methods
-.method protected beforeHookedMethod(Lde/robv/android/xposed/XC_MethodHook$MethodHookParam;)V
-    .registers 5
+.method public onConfigurationChanged(Landroid/content/res/Configuration;)V
+    .registers 2
 
-    .line 739
-    const/4 v0, 0x0
+    .line 708
+    return-void
+.end method
 
-    :try_start_1
-    iget-object v1, p1, Lde/robv/android/xposed/XC_MethodHook$MethodHookParam;->args:[Ljava/lang/Object;
+.method public onLowMemory()V
+    .registers 2
 
-    array-length v1, v1
+    .line 712
+    const/16 v0, 0x50
 
-    if-lez v1, :cond_23
+    invoke-virtual {p0, v0}, Ldev/flexy/controlcenter/NotifCenter$5;->onTrimMemory(I)V
 
-    iget-object v1, p1, Lde/robv/android/xposed/XC_MethodHook$MethodHookParam;->args:[Ljava/lang/Object;
+    .line 713
+    return-void
+.end method
 
-    aget-object v1, v1, v0
+.method public onTrimMemory(I)V
+    .registers 3
 
-    instance-of v1, v1, Landroid/view/MotionEvent;
+    .line 695
+    const/16 v0, 0xa
 
-    if-eqz v1, :cond_23
+    if-ge p1, v0, :cond_5
 
-    iget-object v1, p1, Lde/robv/android/xposed/XC_MethodHook$MethodHookParam;->thisObject:Ljava/lang/Object;
+    return-void
 
-    check-cast v1, Landroid/view/View;
+    .line 696
+    :cond_5
+    # getter for: Ldev/flexy/controlcenter/NotifCenter;->MAIN:Landroid/os/Handler;
+    invoke-static {}, Ldev/flexy/controlcenter/NotifCenter;->access$500()Landroid/os/Handler;
 
-    iget-object v2, p1, Lde/robv/android/xposed/XC_MethodHook$MethodHookParam;->args:[Ljava/lang/Object;
+    move-result-object p1
 
-    aget-object v2, v2, v0
+    new-instance v0, Ldev/flexy/controlcenter/NotifCenter$5$1;
 
-    check-cast v2, Landroid/view/MotionEvent;
+    invoke-direct {v0, p0}, Ldev/flexy/controlcenter/NotifCenter$5$1;-><init>(Ldev/flexy/controlcenter/NotifCenter$5;)V
 
-    .line 740
-    # invokes: Ldev/flexy/controlcenter/NotifCenter;->route(Lde/robv/android/xposed/XC_MethodHook$MethodHookParam;Landroid/view/View;Landroid/view/MotionEvent;)Z
-    invoke-static {p1, v1, v2}, Ldev/flexy/controlcenter/NotifCenter;->access$800(Lde/robv/android/xposed/XC_MethodHook$MethodHookParam;Landroid/view/View;Landroid/view/MotionEvent;)Z
+    invoke-virtual {p1, v0}, Landroid/os/Handler;->post(Ljava/lang/Runnable;)Z
 
-    move-result v1
-
-    if-eqz v1, :cond_23
-
-    .line 741
-    sget-object v1, Ljava/lang/Boolean;->TRUE:Ljava/lang/Boolean;
-
-    invoke-virtual {p1, v1}, Lde/robv/android/xposed/XC_MethodHook$MethodHookParam;->setResult(Ljava/lang/Object;)V
-    :try_end_23
-    .catchall {:try_start_1 .. :try_end_23} :catchall_24
-
-    .line 746
-    :cond_23
-    goto :goto_2d
-
-    .line 743
-    :catchall_24
-    move-exception p1
-
-    .line 744
-    # setter for: Ldev/flexy/controlcenter/NotifCenter;->owning:Z
-    invoke-static {v0}, Ldev/flexy/controlcenter/NotifCenter;->access$902(Z)Z
-
-    .line 745
-    const-string v0, "notification center: touch"
-
-    # invokes: Ldev/flexy/controlcenter/NotifCenter;->say(Ljava/lang/String;Ljava/lang/Throwable;)V
-    invoke-static {v0, p1}, Ldev/flexy/controlcenter/NotifCenter;->access$1000(Ljava/lang/String;Ljava/lang/Throwable;)V
-
-    .line 747
-    :goto_2d
+    .line 704
     return-void
 .end method

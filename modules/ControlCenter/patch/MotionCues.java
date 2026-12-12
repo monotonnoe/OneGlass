@@ -35,6 +35,7 @@ final class MotionCues {
     private static boolean screenOn = true;
     private static boolean receiver;
     private static boolean listening;
+    private static boolean listenFast;
     private static boolean shown;
     private static Dots dots;
     private static WindowManager wm;
@@ -213,7 +214,7 @@ final class MotionCues {
                     boolean listen = screenOn && m != OFF;
                     boolean show = listen && (m == ON || moving);
                     if (listen) {
-                        listen();
+                        listen(show);
                     } else {
                         unlisten();
                     }
@@ -235,7 +236,7 @@ final class MotionCues {
         @Override
         public void onSensorChanged(SensorEvent e) {
             try {
-                onAccel(e.values[0], e.values[1], e.values[2]);
+                onAccel(e.values[0], e.values[1], e.values[2], e.timestamp);
             } catch (Throwable t) {
                 XLog.e("motion cues: sensor", t);
             }
@@ -246,8 +247,17 @@ final class MotionCues {
         }
     };
 
-    private static void listen() {
-        if (listening || ctx == null) {
+    /**
+     * 3.24: the sensor runs fast (game rate, no batching) only while the dots are on screen and
+     * follow it. Waiting for a sustained motion in Automatic it samples at 10 Hz and lets the
+     * sensor hub batch a second of events, so System UI wakes about once a second instead of
+     * fifty times; the time steps come from the events' own timestamps.
+     */
+    private static void listen(boolean fast) {
+        if (ctx == null) {
+            return;
+        }
+        if (listening && listenFast == fast) {
             return;
         }
         SensorManager sm = (SensorManager) ctx.getSystemService(Context.SENSOR_SERVICE);
@@ -255,7 +265,14 @@ final class MotionCues {
         if (s == null) {
             return;
         }
-        listening = sm.registerListener(SENSOR, s, SensorManager.SENSOR_DELAY_GAME);
+        if (listening) {
+            sm.unregisterListener(SENSOR);
+            listening = false;
+        }
+        listening = fast
+                ? sm.registerListener(SENSOR, s, SensorManager.SENSOR_DELAY_GAME)
+                : sm.registerListener(SENSOR, s, 100000, 1000000);
+        listenFast = fast;
         lastTick = 0L;
     }
 
@@ -270,10 +287,11 @@ final class MotionCues {
         }
     }
 
-    private static void onAccel(float ax, float ay, float az) {
+    private static void onAccel(float ax, float ay, float az, long stampNs) {
         long now = SystemClock.uptimeMillis();
-        float dt = lastTick == 0L ? 0.02f : Math.min(0.1f, (now - lastTick) / 1000f);
-        lastTick = now;
+        // the event's own time: batched events arrive together but keep their spacing
+        float dt = lastTick == 0L ? 0.02f : Math.max(0f, Math.min(0.25f, (stampNs - lastTick) / 1e9f));
+        lastTick = stampNs;
         // the screen's axes, whatever way the phone is held
         float sx = ax;
         float sy = ay;
@@ -324,7 +342,7 @@ final class MotionCues {
             }
         }
         if (dots != null && shown) {
-            dots.feed(sx, sy, dt);
+            dots.feed(sx, sy, Math.min(0.1f, dt));
         }
     }
 

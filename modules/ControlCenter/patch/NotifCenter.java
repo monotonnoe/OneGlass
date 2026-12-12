@@ -384,7 +384,17 @@ final class NotifCenter extends View {
 
     private final List<Item> items = new ArrayList<>();
     private final List<Row> rows = new ArrayList<>();
-    private final Map<String, Bitmap> icons = new HashMap<>();
+    /**
+     * 3.24: the apps' icons, the 48 most recently used (it held every app that ever posted, for
+     * the life of System UI). Dropped entries are left to the collector, never recycled: a frame
+     * being drawn may still hold them.
+     */
+    private final Map<String, Bitmap> icons = new java.util.LinkedHashMap<String, Bitmap>(64, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, Bitmap> eldest) {
+            return size() > 48;
+        }
+    };
     private final Map<String, Float> swipe = new HashMap<>();
     /** 3.06: closes the shade (as One UI's swipe up would); false when it can't. */
     private boolean closeShade() {
@@ -541,6 +551,8 @@ final class NotifCenter extends View {
     // the opening
     private float t;
     private long lastFrame;
+    /** 3.24: whether this frame drew the player card (its waveform needs the 30 fps loop). */
+    private boolean mediaDrawn;
     private long lastStep;
 
     // the status bar's clock, where the time flies from (view coordinates)
@@ -675,6 +687,34 @@ final class NotifCenter extends View {
         line.setStyle(Paint.Style.STROKE);
         line.setStrokeCap(Paint.Cap.ROUND);
         registerSymbols();
+        // 3.24: give memory back when the system runs short and the center is not on screen
+        try {
+            context.registerComponentCallbacks(new android.content.ComponentCallbacks2() {
+                @Override
+                public void onTrimMemory(int level) {
+                    if (level < TRIM_MEMORY_RUNNING_LOW) return;
+                    MAIN.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            if (shown) return;
+                            icons.clear();
+                            litShaders.clear();
+                        }
+                    });
+                }
+
+                @Override
+                public void onConfigurationChanged(android.content.res.Configuration c) {
+                }
+
+                @Override
+                public void onLowMemory() {
+                    onTrimMemory(TRIM_MEMORY_COMPLETE);
+                }
+            });
+        } catch (Throwable t) {
+            say("notification center: memory callbacks", t);
+        }
     }
 
     /** SF Symbols the module's table does not have (their code points in SF Pro). */
@@ -1555,7 +1595,13 @@ final class NotifCenter extends View {
                 MAIN.post(new Runnable() {
                     @Override
                     public void run() {
-                        if (g != gen || !shown || a == null || b == null || c == null) return;
+                        if (g != gen || !shown || a == null || b == null || c == null) {
+                            // 3.24: never shown, so nothing draws them: give their pixels back now
+                            if (a != null) a.recycle();
+                            if (b != null) b.recycle();
+                            if (c != null) c.recycle();
+                            return;
+                        }
                         bdSharp = a;
                         bdMid = b;
                         bdFull = c;
@@ -2459,13 +2505,15 @@ final class NotifCenter extends View {
         boolean arriving = bdFull != null && now - bdAt < 120L;
         if (opening || busy || arriving || !badgeFade.isEmpty()) {
             postInvalidateOnAnimation();
-        } else if (Media.has() && Media.playing()) {
+        } else if (mediaDrawn && Media.has() && Media.playing()) {
+            // 3.24: only while the player card is on screen (scrolled away, no frames for it)
             postInvalidateDelayed(33);
         }
     }
 
     private void paint(Canvas c, float t, long now) {
         lensUsed = 0;
+        mediaDrawn = false;
         drawBackdrop(c, t, now);
         headerText(now);
         int save = c.save();
@@ -3319,6 +3367,7 @@ final class NotifCenter extends View {
     }
 
     private void drawMedia(Canvas c, float y, float a, long now) {
+        mediaDrawn = true;
         float x = left;
         float w = cw;
         rect.set(x, y, x + w, y + MEDIA_H * u);

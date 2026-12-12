@@ -3,12 +3,12 @@
 .source "NotifCenter.java"
 
 # interfaces
-.implements Ljava/lang/Runnable;
+.implements Landroid/view/ViewTreeObserver$OnPreDrawListener;
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Ldev/flexy/controlcenter/NotifCenter;->readSetting(Landroid/content/Context;)V
+    value = Ldev/flexy/controlcenter/NotifCenter;->attach(Landroid/view/ViewGroup;)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -21,7 +21,7 @@
 .method constructor <init>()V
     .registers 1
 
-    .line 1052
+    .line 1029
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -29,13 +29,15 @@
 
 
 # virtual methods
-.method public run()V
-    .registers 1
+.method public onPreDraw()Z
+    .registers 2
 
-    .line 1055
-    # invokes: Ldev/flexy/controlcenter/NotifCenter;->retone()V
-    invoke-static {}, Ldev/flexy/controlcenter/NotifCenter;->access$1400()V
+    .line 1032
+    # invokes: Ldev/flexy/controlcenter/NotifCenter;->guard()V
+    invoke-static {}, Ldev/flexy/controlcenter/NotifCenter;->access$1300()V
 
-    .line 1056
-    return-void
+    .line 1033
+    const/4 v0, 0x1
+
+    return v0
 .end method

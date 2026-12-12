@@ -21,7 +21,7 @@
 .method constructor <init>()V
     .registers 1
 
-    .line 83
+    .line 84
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -32,7 +32,7 @@
 .method public run(Ldev/flexy/controlcenter/CCView;Ldev/flexy/controlcenter/Module;Ljava/lang/String;)V
     .registers 4
 
-    .line 86
+    .line 87
     invoke-static {}, Ldev/flexy/controlcenter/MotionCues;->mode()I
 
     move-result p1
@@ -49,6 +49,6 @@
     :goto_9
     invoke-static {p1}, Ldev/flexy/controlcenter/MotionCues;->set(I)V
 
-    .line 87
+    .line 88
     return-void
 .end method

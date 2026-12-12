@@ -1,14 +1,11 @@
 .class Ldev/flexy/controlcenter/NotifCenter$2;
-.super Ljava/lang/Object;
+.super Ljava/util/LinkedHashMap;
 .source "NotifCenter.java"
-
-# interfaces
-.implements Landroid/animation/ValueAnimator$AnimatorUpdateListener;
 
 
 # annotations
-.annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Ldev/flexy/controlcenter/NotifCenter;->homeBack(F)V
+.annotation system Ldalvik/annotation/EnclosingClass;
+    value = Ldev/flexy/controlcenter/NotifCenter;
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -16,72 +13,76 @@
     name = null
 .end annotation
 
+.annotation system Ldalvik/annotation/Signature;
+    value = {
+        "Ljava/util/LinkedHashMap<",
+        "Ljava/lang/String;",
+        "Landroid/graphics/Bitmap;",
+        ">;"
+    }
+.end annotation
+
 
 # instance fields
 .field final synthetic this$0:Ldev/flexy/controlcenter/NotifCenter;
 
-.field final synthetic val$from:F
-
 
 # direct methods
-.method constructor <init>(Ldev/flexy/controlcenter/NotifCenter;F)V
-    .registers 3
+.method constructor <init>(Ldev/flexy/controlcenter/NotifCenter;IFZ)V
+    .registers 5
     .annotation system Ldalvik/annotation/MethodParameters;
         accessFlags = {
             0x8010,
-            0x1010
+            0x0,
+            0x0,
+            0x0
         }
         names = {
+            null,
+            null,
             null,
             null
         }
     .end annotation
 
-    .annotation system Ldalvik/annotation/Signature;
-        value = {
-            "()V"
-        }
-    .end annotation
-
-    .line 462
+    .line 392
     iput-object p1, p0, Ldev/flexy/controlcenter/NotifCenter$2;->this$0:Ldev/flexy/controlcenter/NotifCenter;
 
-    iput p2, p0, Ldev/flexy/controlcenter/NotifCenter$2;->val$from:F
-
-    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+    invoke-direct {p0, p2, p3, p4}, Ljava/util/LinkedHashMap;-><init>(IFZ)V
 
     return-void
 .end method
 
 
 # virtual methods
-.method public onAnimationUpdate(Landroid/animation/ValueAnimator;)V
-    .registers 5
+.method protected removeEldestEntry(Ljava/util/Map$Entry;)Z
+    .registers 3
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Ljava/util/Map$Entry<",
+            "Ljava/lang/String;",
+            "Landroid/graphics/Bitmap;",
+            ">;)Z"
+        }
+    .end annotation
 
-    .line 465
-    iget-object v0, p0, Ldev/flexy/controlcenter/NotifCenter$2;->this$0:Ldev/flexy/controlcenter/NotifCenter;
-
-    iget v1, p0, Ldev/flexy/controlcenter/NotifCenter$2;->val$from:F
-
-    invoke-virtual {p1}, Landroid/animation/ValueAnimator;->getAnimatedValue()Ljava/lang/Object;
-
-    move-result-object p1
-
-    check-cast p1, Ljava/lang/Float;
-
-    invoke-virtual {p1}, Ljava/lang/Float;->floatValue()F
+    .line 395
+    invoke-virtual {p0}, Ldev/flexy/controlcenter/NotifCenter$2;->size()I
 
     move-result p1
 
-    const/high16 v2, 0x3f800000    # 1.0f
+    const/16 v0, 0x30
 
-    sub-float/2addr v2, p1
+    if-le p1, v0, :cond_a
 
-    mul-float/2addr v1, v2
+    const/4 p1, 0x1
 
-    # invokes: Ldev/flexy/controlcenter/NotifCenter;->setHomeLift(F)V
-    invoke-static {v0, v1}, Ldev/flexy/controlcenter/NotifCenter;->access$400(Ldev/flexy/controlcenter/NotifCenter;F)V
+    goto :goto_b
 
-    .line 466
-    return-void
+    :cond_a
+    const/4 p1, 0x0
+
+    :goto_b
+    return p1
 .end method

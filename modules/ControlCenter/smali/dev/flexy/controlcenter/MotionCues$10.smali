@@ -21,7 +21,7 @@
 .method constructor <init>()V
     .registers 1
 
-    .line 122
+    .line 123
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -32,11 +32,11 @@
 .method public run()V
     .registers 2
 
-    .line 125
+    .line 126
     const/4 v0, 0x1
 
     invoke-static {v0}, Ldev/flexy/controlcenter/MotionCues;->set(I)V
 
-    .line 126
+    .line 127
     return-void
 .end method

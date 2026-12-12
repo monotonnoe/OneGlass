@@ -18,7 +18,7 @@
 .method constructor <init>()V
     .registers 1
 
-    .line 187
+    .line 188
     invoke-direct {p0}, Landroid/content/BroadcastReceiver;-><init>()V
 
     return-void
@@ -29,7 +29,7 @@
 .method public onReceive(Landroid/content/Context;Landroid/content/Intent;)V
     .registers 3
 
-    .line 190
+    .line 191
     const-string p1, "android.intent.action.SCREEN_ON"
 
     invoke-virtual {p2}, Landroid/content/Intent;->getAction()Ljava/lang/String;
@@ -43,10 +43,10 @@
     # setter for: Ldev/flexy/controlcenter/MotionCues;->screenOn:Z
     invoke-static {p1}, Ldev/flexy/controlcenter/MotionCues;->access$102(Z)Z
 
-    .line 191
+    .line 192
     # invokes: Ldev/flexy/controlcenter/MotionCues;->apply()V
     invoke-static {}, Ldev/flexy/controlcenter/MotionCues;->access$200()V
 
-    .line 192
+    .line 193
     return-void
 .end method
