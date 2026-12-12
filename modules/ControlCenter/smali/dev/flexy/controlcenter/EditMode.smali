@@ -2823,7 +2823,7 @@
 
     if-lt v0, v1, :cond_9c
 
-    const v0, 0x41ef3333    # 29.9f
+    const v0, 0x41e2cccd    # 28.35f
 
     invoke-virtual {p1}, Ldev/flexy/controlcenter/CCView;->pt()F
 
@@ -5194,7 +5194,7 @@
 
     if-lt v2, v3, :cond_116
 
-    const v2, 0x41ef3333    # 29.9f
+    const v2, 0x41e2cccd    # 28.35f
 
     mul-float/2addr v2, v11
 

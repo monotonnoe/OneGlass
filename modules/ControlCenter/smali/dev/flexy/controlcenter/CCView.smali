@@ -29198,7 +29198,7 @@
     .registers 3
 
     .prologue
-    const v1, 0x416fd70a    # 14.99f
+    const v1, 0x4125eb85    # 10.37f
 
     .line 2155
     iget-boolean v0, p0, Ldev/flexy/controlcenter/CCView;->landscape:Z

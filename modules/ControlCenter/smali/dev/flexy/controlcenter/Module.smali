@@ -701,7 +701,7 @@
 
     .line 162
     :goto_1c
-    const v1, 0x41ef3333    # 29.9f
+    const v1, 0x41e2cccd    # 28.35f
 
     invoke-virtual {p1}, Ldev/flexy/controlcenter/CCView;->pt()F
 

@@ -502,7 +502,7 @@
     iput v1, v0, Ldev/flexy/controlcenter/Glass$Look;->erase:F
 
     .line 1196
-    const v1, 0x25ffffff
+    const v1, 0x29ffffff
 
     iput v1, v0, Ldev/flexy/controlcenter/Glass$Look;->surface:I
 
@@ -517,12 +517,24 @@
     iput v1, v0, Ldev/flexy/controlcenter/Glass$Look;->solid:I
 
     .line 1199
-    const/high16 v1, 0x3f400000    # 0.75f
+    const v1, 0x3e92f1aa    # 0.287f
 
     iput v1, v0, Ldev/flexy/controlcenter/Glass$Look;->rimWidth:F
 
+    const v1, 0x3e970a3d    # 0.295f
+
+    iput v1, v0, Ldev/flexy/controlcenter/Glass$Look;->rimBlur:F
+
+    const v1, 0x40c428f6    # 6.13f
+
+    iput v1, v0, Ldev/flexy/controlcenter/Glass$Look;->rimFalloff:F
+
+    const v1, 0x3dc49ba6    # 0.096f
+
+    iput v1, v0, Ldev/flexy/controlcenter/Glass$Look;->ambient:F
+
     .line 1200
-    const v1, 0x3ee66666    # 0.45f
+    const v1, 0x3eb78d50    # 0.3585f
 
     iput v1, v0, Ldev/flexy/controlcenter/Glass$Look;->rimAlpha:F
 
@@ -532,7 +544,7 @@
     iput v1, v0, Ldev/flexy/controlcenter/Glass$Look;->glowAlpha:F
 
     .line 1202
-    const/high16 v1, 0x3fc00000    # 1.5f
+    const v1, 0x3f87ae14    # 1.06f
 
     iput v1, v0, Ldev/flexy/controlcenter/Glass$Look;->glowFalloff:F
 

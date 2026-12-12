@@ -276,7 +276,7 @@
     if-eqz v0, :cond_4c
 
     .line 149
-    const v0, 0x41ef3333    # 29.9f
+    const v0, 0x41e2cccd    # 28.35f
 
     invoke-virtual {p2}, Ldev/flexy/controlcenter/CCView;->pt()F
 

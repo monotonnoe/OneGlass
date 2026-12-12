@@ -636,7 +636,7 @@
     invoke-virtual {v1, v6, v0, v4, v5}, Landroid/graphics/RectF;->set(FFFF)V
 
     .line 105
-    const v0, 0x41ef3333    # 29.9f
+    const v0, 0x41e2cccd    # 28.35f
 
     mul-float/2addr v0, v2
 
@@ -1277,7 +1277,7 @@
     invoke-virtual {p1, v1}, Ldev/flexy/controlcenter/CCView;->gridRect(Landroid/graphics/RectF;)Landroid/graphics/RectF;
 
     .line 68
-    const v1, 0x41ef3333    # 29.9f
+    const v1, 0x41e2cccd    # 28.35f
 
     mul-float/2addr v0, v1
 
