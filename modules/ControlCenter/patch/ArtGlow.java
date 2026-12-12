@@ -30,6 +30,7 @@ final class ArtGlow {
     private static int colour;
     private static final Paint PAINT = new Paint(Paint.ANTI_ALIAS_FLAG);
     private static final Path CLIP = new Path();
+    private static final RectF IN = new RectF();
     private static final Matrix M = new Matrix();
     private static RadialGradient shader;
     private static int shaderColour;
@@ -37,7 +38,7 @@ final class ArtGlow {
     private ArtGlow() {
     }
 
-    /** The glow over {@code tile} (corner radius {@code r}), at the tile's {@code alpha}. */
+    /** The glow over {@code tile} (its glass's corner radius {@code r}), at the tile's {@code alpha}. */
     static void draw(Canvas c, RectF tile, float r, float alpha) {
         try {
             if (tile == null || tile.isEmpty() || alpha <= 0.001f) return;
@@ -68,9 +69,10 @@ final class ArtGlow {
             PAINT.setAlpha(Math.round(255f * Math.min(1f, alpha)));
             int save = c.save();
             float in = Math.min(w, h) * 0.004f;
-            CLIP.reset();
-            CLIP.addRoundRect(tile.left + in, tile.top + in, tile.right - in, tile.bottom - in,
-                    Math.max(0f, r - in), Math.max(0f, r - in), Path.Direction.CW);
+            // 3.17: the glass's own outline (its continuous corner, at its radius): a plain
+            // round rect stood out past the glass along the edges and fell short at the corner.
+            IN.set(tile.left + in, tile.top + in, tile.right - in, tile.bottom - in);
+            Capsule.path(CLIP, IN, Math.max(0f, r - in));
             c.clipPath(CLIP);
             c.drawRect(tile, PAINT);
             c.restoreToCount(save);

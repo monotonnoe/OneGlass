@@ -262,13 +262,9 @@
     .line 145
     iget-object v0, p0, Ldev/flexy/controlcenter/Module;->bounds:Landroid/graphics/RectF;
 
-    const v1, 0x41e2cccd    # 28.35f
+    invoke-virtual {p0, p2, v0}, Ldev/flexy/controlcenter/MediaModule;->radius(Ldev/flexy/controlcenter/CCView;Landroid/graphics/RectF;)F
 
-    invoke-virtual {p2}, Ldev/flexy/controlcenter/CCView;->pt()F
-
-    move-result v2
-
-    mul-float/2addr v1, v2
+    move-result v1
 
     invoke-static {p1, v0, v1, p3}, Ldev/flexy/controlcenter/ArtGlow;->draw(Landroid/graphics/Canvas;Landroid/graphics/RectF;FF)V
 
@@ -368,19 +364,26 @@
 
     iget-object v1, p0, Ldev/flexy/controlcenter/Module;->bounds:Landroid/graphics/RectF;
 
-    if-eqz v0, :cond_glow_go
+    if-eqz v0, :cond_glow_mod
 
     iget-object v1, p0, Ldev/flexy/controlcenter/MediaModule;->plat:Landroid/graphics/RectF;
 
-    :cond_glow_go
-    const v2, 0x41e2cccd    # 28.35f
+    invoke-virtual {v1}, Landroid/graphics/RectF;->width()F
 
-    invoke-virtual {p2}, Ldev/flexy/controlcenter/CCView;->pt()F
+    move-result v2
 
-    move-result v3
+    const v3, 0x3db694c5    # 28.35f / 318f, as the platter's own glass above
 
     mul-float/2addr v2, v3
 
+    goto :cond_glow_go
+
+    :cond_glow_mod
+    invoke-virtual {p0, p2, v1}, Ldev/flexy/controlcenter/MediaModule;->radius(Ldev/flexy/controlcenter/CCView;Landroid/graphics/RectF;)F
+
+    move-result v2
+
+    :cond_glow_go
     invoke-static {p1, v1, v2, p3}, Ldev/flexy/controlcenter/ArtGlow;->draw(Landroid/graphics/Canvas;Landroid/graphics/RectF;FF)V
 
     const/4 v0, 0x0
