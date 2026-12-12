@@ -2223,8 +2223,11 @@
 
     cmpl-float v1, v0, v1
 
-    if-ltz v1, :cond_ease_drag
+    if-ltz v1, :cond_ease_state
 
+    return v0
+
+    :cond_ease_state
     iget-boolean v1, p0, Ldev/flexy/controlcenter/SliderModule;->brightness:Z
 
     if-eqz v1, :cond_ease_vol
@@ -2245,6 +2248,5 @@
 
     move-result v0
 
-    :cond_ease_drag
     return v0
 .end method
