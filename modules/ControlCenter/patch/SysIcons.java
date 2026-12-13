@@ -51,57 +51,48 @@ final class SysIcons {
                 return right;
             }
             ViewGroup g = (ViewGroup) v;
-            float minLeft = v.getWidth();
-            for (int i = 0; i < g.getChildCount(); i++) {
-                View c = g.getChildAt(i);
-                if (c.getVisibility() == View.VISIBLE && c.getWidth() > 0) {
-                    minLeft = Math.min(minLeft, c.getLeft() + c.getTranslationX());
-                }
-            }
             float w = v.getWidth();
             float h = v.getHeight();
             float left = right - w;
             float top = cy - h / 2.0f;
             LAYER.setAlpha(Math.round(Math.max(0.0f, Math.min(1.0f, alpha)) * 255.0f));
             LAYER.setColorFilter(darkIcons() ? INVERT_FILTER : null);
-            // 3.25: computed every frame again (3.24 kept them until a fingerprint of the layout
-            // changed, which missed changes, and stale cut-outs left slivers of the icons).
-            float[] cut = network(g, w);
+            // 3.26: each icon drawn on its own, whole, at rest, and Wi-Fi and cellular simply not
+            // drawn (the rest closing up on the battery). Before, the group was drawn as the
+            // status bar has it, in slices between the cut-outs: when the status bar hides or
+            // slides its icons (its alpha and translation while a system event chip shows,
+            // or while the shade is open), the row showed nothing but the battery, and a
+            // slice's edge could leave a sliver of an icon.
+            leafCount = 0;
+            leaves(g, 0.0f, 0.0f, 0);
+            float[] cut = cuts(w);
+            float minLeft = w;
             int save = canvas.saveLayer(left - w * 0.1f, top - h * 0.2f, right + w * 0.1f, top + h * 1.2f, LAYER);
-            if (cut == null) {
-                canvas.translate(left, top);
-                v.draw(canvas);
-            } else {
-                // Wi-Fi and cellular are left out: the group is drawn piece by piece between the cut-out ranges, each
-                // piece moved right by the room the cut-outs to its right freed, so the rest closes up on the battery.
-                float shift = 0.0f;
-                float end = w * 1.1f;
-                for (int i = cut.length - 2; i >= -2; i -= 2) {
-                    float start = i >= 0 ? cut[i + 1] : -w * 0.1f;
-                    if (end > start) {
-                        int s = canvas.save();
-                        canvas.translate(left + shift, top);
-                        canvas.clipRect(start, -h * 0.2f, end, h * 1.2f);
-                        v.draw(canvas);
-                        canvas.restoreToCount(s);
-                    }
-                    if (i < 0) {
-                        break;
-                    }
-                    shift += cut[i + 1] - cut[i];
-                    end = cut[i];
+            try {
+            for (int i = 0; i < leafCount; i++) {
+                if (leafNet[i]) {
+                    continue;
                 }
-                java.util.ArrayList<float[]> items = new java.util.ArrayList<>();
-                collect(g, 0.0f, 0, items);
-                float kept = w;
-                for (float[] it : items) {
-                    if (it[2] == 0.0f) {
-                        kept = Math.min(kept, it[0] + shiftAt(cut, it[0]));
-                    }
+                View c = leafView[i];
+                float x = leafX[i] + c.getTranslationX();
+                float shift = cut == null ? 0.0f : shiftAt(cut, x);
+                minLeft = Math.min(minLeft, x + shift);
+                int s = canvas.save();
+                canvas.translate(left + leafX[i] + shift, top + leafY[i]);
+                android.graphics.Matrix m = c.getMatrix();
+                if (!m.isIdentity()) {
+                    canvas.concat(m);
                 }
-                minLeft = kept;
+                c.draw(canvas);
+                canvas.restoreToCount(s);
             }
-            canvas.restoreToCount(save);
+            } finally {
+                // The canvas as it was even if an icon throws (an unbalanced layer breaks the whole panel's frame).
+                canvas.restoreToCount(save);
+                for (int i = 0; i < leafCount; i++) {
+                    leafView[i] = null;
+                }
+            }
             ok = true;
             return left + minLeft;
         } catch (Throwable th) {
@@ -114,9 +105,51 @@ final class SysIcons {
      * The x ranges (group coordinates, sorted, as start/end pairs) of the Wi-Fi and cellular icons, each running up to
      * the next visible icon to its right so the spacing goes with it; null when there are none.
      */
-    private static float[] network(ViewGroup g, float w) {
+    private static View[] leafView = new View[16];
+    private static float[] leafX = new float[16];
+    private static float[] leafY = new float[16];
+    private static boolean[] leafNet = new boolean[16];
+    private static int leafCount;
+
+    /** The group's icons (leaves), in its frame, by their layout alone (no alpha or translation of their own). */
+    private static void leaves(ViewGroup g, float x, float y, int depth) {
+        for (int i = 0; i < g.getChildCount(); i++) {
+            View c = g.getChildAt(i);
+            if (c.getVisibility() != View.VISIBLE || c.getWidth() <= 0) {
+                continue;
+            }
+            float l = x + c.getLeft() - g.getScrollX();
+            float t = y + c.getTop() - g.getScrollY();
+            boolean net = isNetwork(c);
+            if (!net && depth < 3 && c instanceof ViewGroup && !isIcon(c)) {
+                leaves((ViewGroup) c, l, t, depth + 1);
+                continue;
+            }
+            if (leafCount == leafView.length) {
+                int n = leafCount * 2;
+                leafView = java.util.Arrays.copyOf(leafView, n);
+                leafX = java.util.Arrays.copyOf(leafX, n);
+                leafY = java.util.Arrays.copyOf(leafY, n);
+                leafNet = java.util.Arrays.copyOf(leafNet, n);
+            }
+            leafView[leafCount] = c;
+            leafX[leafCount] = l;
+            leafY[leafCount] = t;
+            leafNet[leafCount] = net;
+            leafCount++;
+        }
+    }
+
+    /**
+     * The ranges Wi-Fi and cellular take (each to where the next icon starts), merged, sorted, or null: the icons right
+     * of a range move right by its width.
+     */
+    private static float[] cuts(float w) {
         java.util.ArrayList<float[]> items = new java.util.ArrayList<>();
-        collect(g, 0.0f, 0, items);
+        for (int i = 0; i < leafCount; i++) {
+            float l = leafX[i] + leafView[i].getTranslationX();
+            items.add(new float[] {l, l + leafView[i].getWidth(), leafNet[i] ? 1.0f : 0.0f});
+        }
         if (items.isEmpty()) {
             return null;
         }
@@ -147,22 +180,6 @@ final class SysIcons {
     }
 
     /** Visible icons as {left, right, isNetwork}; descends into containers that are not icons themselves. */
-    private static void collect(ViewGroup g, float x, int depth, java.util.List<float[]> items) {
-        for (int i = 0; i < g.getChildCount(); i++) {
-            View c = g.getChildAt(i);
-            if (c.getVisibility() != View.VISIBLE || c.getWidth() <= 0 || c.getAlpha() <= 0.0f) {
-                continue;
-            }
-            float l = x + c.getLeft() + c.getTranslationX() - g.getScrollX();
-            boolean net = isNetwork(c);
-            if (!net && depth < 3 && c instanceof ViewGroup && !isIcon(c)) {
-                collect((ViewGroup) c, l, depth + 1, items);
-            } else {
-                items.add(new float[] {l, l + c.getWidth(), net ? 1.0f : 0.0f});
-            }
-        }
-    }
-
     private static boolean isIcon(View c) {
         String n = c.getClass().getSimpleName().toLowerCase(java.util.Locale.ROOT);
         return n.contains("icon") && !n.contains("container") || n.contains("battery");

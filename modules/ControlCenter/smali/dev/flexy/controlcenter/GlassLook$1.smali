@@ -34,7 +34,7 @@
         }
     .end annotation
 
-    .line 236
+    .line 237
     iput-object p1, p0, Ldev/flexy/controlcenter/GlassLook$1;->val$label:Landroid/widget/TextView;
 
     iput-object p2, p0, Ldev/flexy/controlcenter/GlassLook$1;->val$prefs:Landroid/content/SharedPreferences;
@@ -51,12 +51,12 @@
 .method public onChanged(IZ)V
     .registers 5
 
-    .line 239
+    .line 240
     iget-object v0, p0, Ldev/flexy/controlcenter/GlassLook$1;->val$label:Landroid/widget/TextView;
 
     if-eqz v0, :cond_d
 
-    .line 240
+    .line 241
     iget-object v0, p0, Ldev/flexy/controlcenter/GlassLook$1;->val$label:Landroid/widget/TextView;
 
     # invokes: Ldev/flexy/controlcenter/GlassLook;->text(I)Ljava/lang/String;
@@ -66,11 +66,11 @@
 
     invoke-virtual {v0, v1}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
-    .line 242
+    .line 243
     :cond_d
     if-eqz p2, :cond_2d
 
-    .line 243
+    .line 244
     int-to-float p2, p1
 
     const/high16 v0, 0x42c80000    # 100.0f
@@ -79,13 +79,13 @@
 
     sput p2, Ldev/flexy/controlcenter/GlassLook;->clarity:F
 
-    .line 244
+    .line 245
     const/4 p2, 0x1
 
     # setter for: Ldev/flexy/controlcenter/GlassLook;->prefsRead:Z
     invoke-static {p2}, Ldev/flexy/controlcenter/GlassLook;->access$102(Z)Z
 
-    .line 245
+    .line 246
     iget-object p2, p0, Ldev/flexy/controlcenter/GlassLook$1;->val$prefs:Landroid/content/SharedPreferences;
 
     invoke-interface {p2}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
@@ -100,13 +100,13 @@
 
     invoke-interface {p1}, Landroid/content/SharedPreferences$Editor;->commit()Z
 
-    .line 246
+    .line 247
     iget-object p1, p0, Ldev/flexy/controlcenter/GlassLook$1;->val$activity:Landroid/app/Activity;
 
     # invokes: Ldev/flexy/controlcenter/GlassLook;->notifyChange(Landroid/app/Activity;)V
     invoke-static {p1}, Ldev/flexy/controlcenter/GlassLook;->access$200(Landroid/app/Activity;)V
 
-    .line 248
+    .line 249
     :cond_2d
     return-void
 .end method

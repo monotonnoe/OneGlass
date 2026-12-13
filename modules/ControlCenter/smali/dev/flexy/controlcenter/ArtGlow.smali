@@ -130,7 +130,7 @@
     .line 90
     nop
 
-    .line 91
+    .line 93
     invoke-virtual {p0}, Landroid/graphics/Bitmap;->getConfig()Landroid/graphics/Bitmap$Config;
 
     move-result-object v0
@@ -141,7 +141,7 @@
 
     if-ne v0, v1, :cond_1b
 
-    .line 92
+    .line 94
     sget-object v0, Landroid/graphics/Bitmap$Config;->ARGB_8888:Landroid/graphics/Bitmap$Config;
 
     invoke-virtual {p0, v0, v2}, Landroid/graphics/Bitmap;->copy(Landroid/graphics/Bitmap$Config;Z)Landroid/graphics/Bitmap;
@@ -153,145 +153,161 @@
     :cond_1b
     move-object v0, p0
 
-    .line 91
+    .line 95
     :goto_1c
+    if-nez v0, :cond_21
+
+    sget p0, Ldev/flexy/controlcenter/ArtGlow;->colour:I
+
+    return p0
+
+    .line 96
+    :cond_21
     const/16 v1, 0x10
 
     const/4 v3, 0x1
 
     invoke-static {v0, v1, v1, v3}, Landroid/graphics/Bitmap;->createScaledBitmap(Landroid/graphics/Bitmap;IIZ)Landroid/graphics/Bitmap;
 
-    move-result-object v0
+    move-result-object v3
 
-    .line 93
-    const-wide/16 v3, 0x0
+    .line 97
+    if-eq v0, p0, :cond_2f
 
-    move v9, v2
+    if-eq v0, v3, :cond_2f
 
-    move v10, v9
+    invoke-virtual {v0}, Landroid/graphics/Bitmap;->recycle()V
 
-    move-wide v5, v3
+    .line 98
+    :cond_2f
+    const-wide/16 v4, 0x0
 
-    move-wide v7, v5
+    move v0, v2
 
-    :goto_29
-    if-ge v9, v1, :cond_55
+    move v10, v0
 
-    .line 94
+    move-wide v6, v4
+
+    move-wide v8, v6
+
+    :goto_35
+    if-ge v0, v1, :cond_61
+
+    .line 99
     move v11, v2
 
-    :goto_2c
-    if-ge v11, v1, :cond_52
+    :goto_38
+    if-ge v11, v1, :cond_5e
 
-    .line 95
-    invoke-virtual {v0, v11, v9}, Landroid/graphics/Bitmap;->getPixel(II)I
+    .line 100
+    invoke-virtual {v3, v11, v0}, Landroid/graphics/Bitmap;->getPixel(II)I
 
     move-result v12
 
-    .line 96
+    .line 101
     invoke-static {v12}, Landroid/graphics/Color;->alpha(I)I
 
     move-result v13
 
     const/16 v14, 0x80
 
-    if-ge v13, v14, :cond_3b
+    if-ge v13, v14, :cond_47
 
-    goto :goto_4f
+    goto :goto_5b
 
-    .line 97
-    :cond_3b
+    .line 102
+    :cond_47
     invoke-static {v12}, Landroid/graphics/Color;->red(I)I
 
     move-result v13
 
     int-to-long v13, v13
 
-    add-long/2addr v3, v13
+    add-long/2addr v4, v13
 
-    .line 98
+    .line 103
     invoke-static {v12}, Landroid/graphics/Color;->green(I)I
 
     move-result v13
 
     int-to-long v13, v13
 
-    add-long/2addr v5, v13
+    add-long/2addr v6, v13
 
-    .line 99
+    .line 104
     invoke-static {v12}, Landroid/graphics/Color;->blue(I)I
 
     move-result v12
 
     int-to-long v12, v12
 
-    add-long/2addr v7, v12
+    add-long/2addr v8, v12
 
-    .line 100
+    .line 105
     add-int/lit8 v10, v10, 0x1
 
-    .line 94
-    :goto_4f
+    .line 99
+    :goto_5b
     add-int/lit8 v11, v11, 0x1
 
-    goto :goto_2c
+    goto :goto_38
 
-    .line 93
-    :cond_52
-    add-int/lit8 v9, v9, 0x1
+    .line 98
+    :cond_5e
+    add-int/lit8 v0, v0, 0x1
 
-    goto :goto_29
+    goto :goto_35
 
-    .line 103
-    :cond_55
-    if-eq v0, p0, :cond_5a
+    .line 108
+    :cond_61
+    if-eq v3, p0, :cond_66
 
-    invoke-virtual {v0}, Landroid/graphics/Bitmap;->recycle()V
+    invoke-virtual {v3}, Landroid/graphics/Bitmap;->recycle()V
 
-    .line 104
-    :cond_5a
+    .line 109
+    :cond_66
     const/4 v0, 0x0
 
-    if-lez v10, :cond_61
+    if-lez v10, :cond_6d
 
-    long-to-float v1, v3
+    long-to-float v1, v4
 
     int-to-float v2, v10
 
     div-float/2addr v1, v2
 
-    goto :goto_62
+    goto :goto_6e
 
-    :cond_61
+    :cond_6d
     move v1, v0
 
-    .line 105
-    :goto_62
-    if-lez v10, :cond_68
+    .line 110
+    :goto_6e
+    if-lez v10, :cond_74
 
-    long-to-float v2, v5
+    long-to-float v2, v6
 
     int-to-float v3, v10
 
     div-float/2addr v2, v3
 
-    goto :goto_69
+    goto :goto_75
 
-    :cond_68
+    :cond_74
     move v2, v0
 
-    .line 106
-    :goto_69
-    if-lez v10, :cond_6e
+    .line 111
+    :goto_75
+    if-lez v10, :cond_7a
 
-    long-to-float v0, v7
+    long-to-float v0, v8
 
     int-to-float v3, v10
 
     div-float/2addr v0, v3
 
-    .line 107
-    :cond_6e
+    .line 112
+    :cond_7a
     const v3, 0x3e991687    # 0.299f
 
     mul-float/2addr v3, v1
@@ -308,27 +324,27 @@
 
     add-float/2addr v3, v4
 
-    .line 108
+    .line 113
     const/high16 v4, 0x430c0000    # 140.0f
 
     cmpl-float v5, v3, v4
 
-    if-lez v5, :cond_86
-
-    .line 109
-    div-float/2addr v4, v3
-
-    .line 110
-    mul-float/2addr v1, v4
-
-    .line 111
-    mul-float/2addr v2, v4
-
-    .line 112
-    mul-float/2addr v0, v4
+    if-lez v5, :cond_92
 
     .line 114
-    :cond_86
+    div-float/2addr v4, v3
+
+    .line 115
+    mul-float/2addr v1, v4
+
+    .line 116
+    mul-float/2addr v2, v4
+
+    .line 117
+    mul-float/2addr v0, v4
+
+    .line 119
+    :cond_92
     invoke-static {v1}, Ljava/lang/Math;->round(F)I
 
     move-result v1
@@ -347,10 +363,10 @@
 
     sput v0, Ldev/flexy/controlcenter/ArtGlow;->colour:I
 
-    .line 115
+    .line 120
     sput-object p0, Ldev/flexy/controlcenter/ArtGlow;->colourOf:Landroid/graphics/Bitmap;
 
-    .line 116
+    .line 121
     sget p0, Ldev/flexy/controlcenter/ArtGlow;->colour:I
 
     return p0

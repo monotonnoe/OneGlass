@@ -30,6 +30,16 @@
     .end annotation
 .end field
 
+.field private static leafCount:I
+
+.field private static leafNet:[Z
+
+.field private static leafView:[Landroid/view/View;
+
+.field private static leafX:[F
+
+.field private static leafY:[F
+
 .field private static lookedAt:J
 
 .field private static ok:Z
@@ -69,7 +79,7 @@
 
     new-array v1, v1, [F
 
-    fill-array-data v1, :array_2e
+    fill-array-data v1, :array_40
 
     invoke-direct {v0, v1}, Landroid/graphics/ColorMatrix;-><init>([F)V
 
@@ -84,9 +94,31 @@
 
     sput-object v0, Ldev/flexy/controlcenter/SysIcons;->INVERT_FILTER:Landroid/graphics/ColorMatrixColorFilter;
 
+    .line 108
+    const/16 v0, 0x10
+
+    new-array v1, v0, [Landroid/view/View;
+
+    sput-object v1, Ldev/flexy/controlcenter/SysIcons;->leafView:[Landroid/view/View;
+
+    .line 109
+    new-array v1, v0, [F
+
+    sput-object v1, Ldev/flexy/controlcenter/SysIcons;->leafX:[F
+
+    .line 110
+    new-array v1, v0, [F
+
+    sput-object v1, Ldev/flexy/controlcenter/SysIcons;->leafY:[F
+
+    .line 111
+    new-array v0, v0, [Z
+
+    sput-object v0, Ldev/flexy/controlcenter/SysIcons;->leafNet:[Z
+
     return-void
 
-    :array_2e
+    :array_40
     .array-data 4
         -0x40800000    # -1.0f
         0x0
@@ -124,7 +156,7 @@
 .method private static byId(Landroid/view/View;Ljava/lang/String;)Landroid/view/View;
     .registers 4
 
-    .line 236
+    .line 253
     :try_start_0
     invoke-virtual {p0}, Landroid/view/View;->getId()I
 
@@ -152,27 +184,27 @@
 
     if-eqz v0, :cond_19
 
-    .line 237
+    .line 254
     return-object p0
 
-    .line 240
+    .line 257
     :cond_19
     goto :goto_1b
 
-    .line 239
+    .line 256
     :catchall_1a
     move-exception v0
 
-    .line 241
+    .line 258
     :goto_1b
     instance-of v0, p0, Landroid/view/ViewGroup;
 
     if-eqz v0, :cond_36
 
-    .line 242
+    .line 259
     check-cast p0, Landroid/view/ViewGroup;
 
-    .line 243
+    .line 260
     const/4 v0, 0x0
 
     :goto_22
@@ -182,7 +214,7 @@
 
     if-ge v0, v1, :cond_36
 
-    .line 244
+    .line 261
     invoke-virtual {p0, v0}, Landroid/view/ViewGroup;->getChildAt(I)Landroid/view/View;
 
     move-result-object v1
@@ -191,180 +223,332 @@
 
     move-result-object v1
 
-    .line 245
+    .line 262
     if-eqz v1, :cond_33
 
-    .line 246
+    .line 263
     return-object v1
 
-    .line 243
+    .line 260
     :cond_33
     add-int/lit8 v0, v0, 0x1
 
     goto :goto_22
 
-    .line 250
+    .line 267
     :cond_36
     const/4 p0, 0x0
 
     return-object p0
 .end method
 
-.method private static collect(Landroid/view/ViewGroup;FILjava/util/List;)V
-    .registers 12
-    .annotation system Ldalvik/annotation/Signature;
-        value = {
-            "(",
-            "Landroid/view/ViewGroup;",
-            "FI",
-            "Ljava/util/List<",
-            "[F>;)V"
-        }
-    .end annotation
+.method private static cuts(F)[F
+    .registers 13
 
-    .line 151
-    const/4 v0, 0x0
+    .line 148
+    new-instance v0, Ljava/util/ArrayList;
 
-    move v1, v0
+    invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V
 
-    :goto_2
-    invoke-virtual {p0}, Landroid/view/ViewGroup;->getChildCount()I
+    .line 149
+    const/4 v1, 0x0
 
-    move-result v2
+    move v2, v1
 
-    if-ge v1, v2, :cond_68
+    :goto_7
+    sget v3, Ldev/flexy/controlcenter/SysIcons;->leafCount:I
 
-    .line 152
-    invoke-virtual {p0, v1}, Landroid/view/ViewGroup;->getChildAt(I)Landroid/view/View;
+    const/4 v4, 0x2
 
-    move-result-object v2
+    const/4 v5, 0x0
 
-    .line 153
-    invoke-virtual {v2}, Landroid/view/View;->getVisibility()I
+    const/4 v6, 0x1
 
-    move-result v3
+    if-ge v2, v3, :cond_3c
 
-    if-nez v3, :cond_65
+    .line 150
+    sget-object v3, Ldev/flexy/controlcenter/SysIcons;->leafX:[F
 
-    invoke-virtual {v2}, Landroid/view/View;->getWidth()I
+    aget v3, v3, v2
 
-    move-result v3
+    sget-object v7, Ldev/flexy/controlcenter/SysIcons;->leafView:[Landroid/view/View;
 
-    if-lez v3, :cond_65
+    aget-object v7, v7, v2
 
-    invoke-virtual {v2}, Landroid/view/View;->getAlpha()F
-
-    move-result v3
-
-    const/4 v4, 0x0
-
-    cmpg-float v3, v3, v4
-
-    if-gtz v3, :cond_22
-
-    .line 154
-    goto :goto_65
-
-    .line 156
-    :cond_22
-    invoke-virtual {v2}, Landroid/view/View;->getLeft()I
-
-    move-result v3
-
-    int-to-float v3, v3
-
-    add-float/2addr v3, p1
-
-    invoke-virtual {v2}, Landroid/view/View;->getTranslationX()F
-
-    move-result v5
-
-    add-float/2addr v3, v5
-
-    invoke-virtual {p0}, Landroid/view/ViewGroup;->getScrollX()I
-
-    move-result v5
-
-    int-to-float v5, v5
-
-    sub-float/2addr v3, v5
-
-    .line 157
-    invoke-static {v2}, Ldev/flexy/controlcenter/SysIcons;->isNetwork(Landroid/view/View;)Z
-
-    move-result v5
-
-    .line 158
-    const/4 v6, 0x3
-
-    if-nez v5, :cond_4e
-
-    if-ge p2, v6, :cond_4e
-
-    instance-of v7, v2, Landroid/view/ViewGroup;
-
-    if-eqz v7, :cond_4e
-
-    invoke-static {v2}, Ldev/flexy/controlcenter/SysIcons;->isIcon(Landroid/view/View;)Z
+    invoke-virtual {v7}, Landroid/view/View;->getTranslationX()F
 
     move-result v7
 
-    if-nez v7, :cond_4e
+    add-float/2addr v3, v7
 
-    .line 159
-    check-cast v2, Landroid/view/ViewGroup;
+    .line 151
+    sget-object v7, Ldev/flexy/controlcenter/SysIcons;->leafView:[Landroid/view/View;
 
-    add-int/lit8 v4, p2, 0x1
+    aget-object v7, v7, v2
 
-    invoke-static {v2, v3, v4, p3}, Ldev/flexy/controlcenter/SysIcons;->collect(Landroid/view/ViewGroup;FILjava/util/List;)V
+    invoke-virtual {v7}, Landroid/view/View;->getWidth()I
 
-    goto :goto_65
+    move-result v7
 
-    .line 161
-    :cond_4e
-    invoke-virtual {v2}, Landroid/view/View;->getWidth()I
+    int-to-float v7, v7
+
+    add-float/2addr v7, v3
+
+    sget-object v8, Ldev/flexy/controlcenter/SysIcons;->leafNet:[Z
+
+    aget-boolean v8, v8, v2
+
+    if-eqz v8, :cond_2d
+
+    const/high16 v5, 0x3f800000    # 1.0f
+
+    :cond_2d
+    const/4 v8, 0x3
+
+    new-array v8, v8, [F
+
+    aput v3, v8, v1
+
+    aput v7, v8, v6
+
+    aput v5, v8, v4
+
+    invoke-virtual {v0, v8}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+
+    .line 149
+    add-int/lit8 v2, v2, 0x1
+
+    goto :goto_7
+
+    .line 153
+    :cond_3c
+    invoke-virtual {v0}, Ljava/util/ArrayList;->isEmpty()Z
 
     move-result v2
 
-    int-to-float v2, v2
+    const/4 v3, 0x0
 
-    add-float/2addr v2, v3
+    if-eqz v2, :cond_44
 
-    if-eqz v5, :cond_58
+    .line 154
+    return-object v3
 
-    const/high16 v4, 0x3f800000    # 1.0f
+    .line 156
+    :cond_44
+    new-instance v2, Ldev/flexy/controlcenter/SysIcons$$ExternalSyntheticLambda0;
 
-    :cond_58
-    new-array v5, v6, [F
+    invoke-direct {v2}, Ldev/flexy/controlcenter/SysIcons$$ExternalSyntheticLambda0;-><init>()V
 
-    aput v3, v5, v0
+    invoke-static {v0, v2}, Ljava/util/Collections;->sort(Ljava/util/List;Ljava/util/Comparator;)V
 
-    const/4 v3, 0x1
+    .line 157
+    new-instance v2, Ljava/util/ArrayList;
 
-    aput v2, v5, v3
+    invoke-direct {v2}, Ljava/util/ArrayList;-><init>()V
 
-    const/4 v2, 0x2
+    .line 158
+    move v7, v1
 
-    aput v4, v5, v2
+    :goto_52
+    invoke-virtual {v0}, Ljava/util/ArrayList;->size()I
 
-    invoke-interface {p3, v5}, Ljava/util/List;->add(Ljava/lang/Object;)Z
+    move-result v8
 
-    .line 151
+    if-ge v7, v8, :cond_ca
+
+    .line 159
+    invoke-virtual {v0, v7}, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
+
+    move-result-object v8
+
+    check-cast v8, [F
+
+    .line 160
+    aget v9, v8, v4
+
+    cmpl-float v9, v9, v5
+
+    if-nez v9, :cond_65
+
+    .line 161
+    goto :goto_c7
+
+    .line 163
     :cond_65
-    :goto_65
-    add-int/lit8 v1, v1, 0x1
-
-    goto :goto_2
+    aget v9, v8, v1
 
     .line 164
-    :cond_68
-    return-void
+    add-int/lit8 v10, v7, 0x1
+
+    invoke-virtual {v0}, Ljava/util/ArrayList;->size()I
+
+    move-result v11
+
+    if-ge v10, v11, :cond_7e
+
+    aget v8, v8, v6
+
+    invoke-virtual {v0, v10}, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
+
+    move-result-object v10
+
+    check-cast v10, [F
+
+    aget v10, v10, v1
+
+    invoke-static {v8, v10}, Ljava/lang/Math;->max(FF)F
+
+    move-result v8
+
+    goto :goto_80
+
+    :cond_7e
+    aget v8, v8, v6
+
+    .line 165
+    :goto_80
+    invoke-virtual {v2}, Ljava/util/ArrayList;->isEmpty()Z
+
+    move-result v10
+
+    if-nez v10, :cond_b9
+
+    invoke-virtual {v2}, Ljava/util/ArrayList;->size()I
+
+    move-result v10
+
+    sub-int/2addr v10, v6
+
+    invoke-virtual {v2, v10}, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
+
+    move-result-object v10
+
+    check-cast v10, Ljava/lang/Float;
+
+    invoke-virtual {v10}, Ljava/lang/Float;->floatValue()F
+
+    move-result v10
+
+    cmpg-float v10, v9, v10
+
+    if-gtz v10, :cond_b9
+
+    .line 166
+    invoke-virtual {v2}, Ljava/util/ArrayList;->size()I
+
+    move-result v9
+
+    sub-int/2addr v9, v6
+
+    invoke-virtual {v2}, Ljava/util/ArrayList;->size()I
+
+    move-result v10
+
+    sub-int/2addr v10, v6
+
+    invoke-virtual {v2, v10}, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
+
+    move-result-object v10
+
+    check-cast v10, Ljava/lang/Float;
+
+    invoke-virtual {v10}, Ljava/lang/Float;->floatValue()F
+
+    move-result v10
+
+    invoke-static {v8, v10}, Ljava/lang/Math;->max(FF)F
+
+    move-result v8
+
+    invoke-static {v8}, Ljava/lang/Float;->valueOf(F)Ljava/lang/Float;
+
+    move-result-object v8
+
+    invoke-virtual {v2, v9, v8}, Ljava/util/ArrayList;->set(ILjava/lang/Object;)Ljava/lang/Object;
+
+    goto :goto_c7
+
+    .line 168
+    :cond_b9
+    invoke-static {v9}, Ljava/lang/Float;->valueOf(F)Ljava/lang/Float;
+
+    move-result-object v9
+
+    invoke-virtual {v2, v9}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+
+    .line 169
+    invoke-static {v8}, Ljava/lang/Float;->valueOf(F)Ljava/lang/Float;
+
+    move-result-object v8
+
+    invoke-virtual {v2, v8}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+
+    .line 158
+    :goto_c7
+    add-int/lit8 v7, v7, 0x1
+
+    goto :goto_52
+
+    .line 172
+    :cond_ca
+    invoke-virtual {v2}, Ljava/util/ArrayList;->isEmpty()Z
+
+    move-result v0
+
+    if-eqz v0, :cond_d1
+
+    .line 173
+    return-object v3
+
+    .line 175
+    :cond_d1
+    invoke-virtual {v2}, Ljava/util/ArrayList;->size()I
+
+    move-result v0
+
+    new-array v3, v0, [F
+
+    .line 176
+    nop
+
+    :goto_d8
+    if-ge v1, v0, :cond_f1
+
+    .line 177
+    invoke-virtual {v2, v1}, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
+
+    move-result-object v4
+
+    check-cast v4, Ljava/lang/Float;
+
+    invoke-virtual {v4}, Ljava/lang/Float;->floatValue()F
+
+    move-result v4
+
+    invoke-static {p0, v4}, Ljava/lang/Math;->min(FF)F
+
+    move-result v4
+
+    invoke-static {v5, v4}, Ljava/lang/Math;->max(FF)F
+
+    move-result v4
+
+    aput v4, v3, v1
+
+    .line 176
+    add-int/lit8 v1, v1, 0x1
+
+    goto :goto_d8
+
+    .line 179
+    :cond_f1
+    return-object v3
 .end method
 
 .method private static darkIcons()Z
     .registers 5
 
-    .line 204
+    .line 221
     sget-object v0, Ldev/flexy/controlcenter/SysIcons;->clock:Ljava/lang/ref/WeakReference;
 
     invoke-virtual {v0}, Ljava/lang/ref/WeakReference;->get()Ljava/lang/Object;
@@ -373,21 +557,21 @@
 
     check-cast v0, Landroid/view/View;
 
-    .line 205
+    .line 222
     instance-of v1, v0, Landroid/widget/TextView;
 
     const/4 v2, 0x0
 
     if-eqz v1, :cond_3b
 
-    .line 206
+    .line 223
     check-cast v0, Landroid/widget/TextView;
 
     invoke-virtual {v0}, Landroid/widget/TextView;->getCurrentTextColor()I
 
     move-result v0
 
-    .line 207
+    .line 224
     invoke-static {v0}, Landroid/graphics/Color;->red(I)I
 
     move-result v1
@@ -426,7 +610,7 @@
 
     div-float/2addr v1, v0
 
-    .line 208
+    .line 225
     const/high16 v0, 0x3f000000    # 0.5f
 
     cmpg-float v0, v1, v0
@@ -438,509 +622,413 @@
     :cond_3a
     return v2
 
-    .line 210
+    .line 227
     :cond_3b
     return v2
 .end method
 
 .method static drawRight(Landroid/graphics/Canvas;Ldev/flexy/controlcenter/CCView;FFF)F
-    .registers 25
+    .registers 20
 
     .line 38
-    move-object/from16 v0, p0
+    move-object v7, p0
 
-    const/4 v7, 0x0
+    const/4 v8, 0x0
 
-    sput-boolean v7, Ldev/flexy/controlcenter/SysIcons;->ok:Z
+    sput-boolean v8, Ldev/flexy/controlcenter/SysIcons;->ok:Z
 
     .line 40
-    :try_start_5
-    sget-object v1, Ldev/flexy/controlcenter/SysIcons;->icons:Ljava/lang/ref/WeakReference;
+    :try_start_4
+    sget-object v0, Ldev/flexy/controlcenter/SysIcons;->icons:Ljava/lang/ref/WeakReference;
 
-    invoke-virtual {v1}, Ljava/lang/ref/WeakReference;->get()Ljava/lang/Object;
+    invoke-virtual {v0}, Ljava/lang/ref/WeakReference;->get()Ljava/lang/Object;
 
-    move-result-object v1
+    move-result-object v0
 
-    check-cast v1, Landroid/view/View;
+    check-cast v0, Landroid/view/View;
 
     .line 41
-    if-eqz v1, :cond_18
+    if-eqz v0, :cond_14
 
-    invoke-virtual {v1}, Landroid/view/View;->isAttachedToWindow()Z
+    invoke-virtual {v0}, Landroid/view/View;->isAttachedToWindow()Z
 
-    move-result v2
+    move-result v1
 
-    if-nez v2, :cond_16
-
-    goto :goto_18
-
-    :cond_16
-    move-object v8, v1
-
-    goto :goto_35
+    if-nez v1, :cond_30
 
     .line 42
-    :cond_18
-    :goto_18
+    :cond_14
     invoke-static {}, Landroid/os/SystemClock;->uptimeMillis()J
 
-    move-result-wide v1
+    move-result-wide v0
 
     .line 43
-    sget-wide v3, Ldev/flexy/controlcenter/SysIcons;->lookedAt:J
+    sget-wide v2, Ldev/flexy/controlcenter/SysIcons;->lookedAt:J
 
-    sub-long v3, v1, v3
+    sub-long v2, v0, v2
 
-    const-wide/16 v5, 0x7d0
+    const-wide/16 v4, 0x7d0
 
-    cmp-long v3, v3, v5
+    cmp-long v2, v2, v4
 
-    if-gez v3, :cond_27
+    if-gez v2, :cond_23
 
     .line 44
     return p2
 
     .line 46
-    :cond_27
-    sput-wide v1, Ldev/flexy/controlcenter/SysIcons;->lookedAt:J
+    :cond_23
+    sput-wide v0, Ldev/flexy/controlcenter/SysIcons;->lookedAt:J
 
     .line 47
     invoke-static {}, Ldev/flexy/controlcenter/SysIcons;->find()V
 
     .line 48
-    sget-object v1, Ldev/flexy/controlcenter/SysIcons;->icons:Ljava/lang/ref/WeakReference;
+    sget-object v0, Ldev/flexy/controlcenter/SysIcons;->icons:Ljava/lang/ref/WeakReference;
 
-    invoke-virtual {v1}, Ljava/lang/ref/WeakReference;->get()Ljava/lang/Object;
+    invoke-virtual {v0}, Ljava/lang/ref/WeakReference;->get()Ljava/lang/Object;
 
-    move-result-object v1
+    move-result-object v0
 
-    check-cast v1, Landroid/view/View;
-
-    move-object v8, v1
+    check-cast v0, Landroid/view/View;
 
     .line 50
-    :goto_35
-    if-eqz v8, :cond_168
+    :cond_30
+    if-eqz v0, :cond_11c
 
-    invoke-virtual {v8}, Landroid/view/View;->getWidth()I
-
-    move-result v1
-
-    if-lez v1, :cond_168
-
-    invoke-virtual {v8}, Landroid/view/View;->getHeight()I
+    invoke-virtual {v0}, Landroid/view/View;->getWidth()I
 
     move-result v1
 
-    if-lez v1, :cond_168
+    if-lez v1, :cond_11c
 
-    instance-of v1, v8, Landroid/view/ViewGroup;
+    invoke-virtual {v0}, Landroid/view/View;->getHeight()I
 
-    if-nez v1, :cond_49
+    move-result v1
 
-    goto/16 :goto_168
+    if-lez v1, :cond_11c
+
+    instance-of v1, v0, Landroid/view/ViewGroup;
+
+    if-nez v1, :cond_44
+
+    goto/16 :goto_11c
 
     .line 53
-    :cond_49
-    move-object v9, v8
+    :cond_44
+    move-object v1, v0
 
-    check-cast v9, Landroid/view/ViewGroup;
+    check-cast v1, Landroid/view/ViewGroup;
 
     .line 54
-    invoke-virtual {v8}, Landroid/view/View;->getWidth()I
-
-    move-result v1
-
-    int-to-float v1, v1
-
-    .line 55
-    move v10, v1
-
-    move v1, v7
-
-    :goto_53
-    invoke-virtual {v9}, Landroid/view/ViewGroup;->getChildCount()I
+    invoke-virtual {v0}, Landroid/view/View;->getWidth()I
 
     move-result v2
 
-    if-ge v1, v2, :cond_7b
+    int-to-float v9, v2
+
+    .line 55
+    invoke-virtual {v0}, Landroid/view/View;->getHeight()I
+
+    move-result v0
+
+    int-to-float v0, v0
 
     .line 56
-    invoke-virtual {v9, v1}, Landroid/view/ViewGroup;->getChildAt(I)Landroid/view/View;
-
-    move-result-object v2
+    sub-float v10, p2, v9
 
     .line 57
-    invoke-virtual {v2}, Landroid/view/View;->getVisibility()I
+    const/high16 v2, 0x40000000    # 2.0f
 
-    move-result v3
+    div-float v2, v0, v2
 
-    if-nez v3, :cond_78
-
-    invoke-virtual {v2}, Landroid/view/View;->getWidth()I
-
-    move-result v3
-
-    if-lez v3, :cond_78
+    sub-float v11, p3, v2
 
     .line 58
-    invoke-virtual {v2}, Landroid/view/View;->getLeft()I
+    sget-object v2, Ldev/flexy/controlcenter/SysIcons;->LAYER:Landroid/graphics/Paint;
+
+    const/high16 v3, 0x3f800000    # 1.0f
+
+    move/from16 v4, p4
+
+    invoke-static {v3, v4}, Ljava/lang/Math;->min(FF)F
 
     move-result v3
 
-    int-to-float v3, v3
+    const/4 v12, 0x0
 
-    invoke-virtual {v2}, Landroid/view/View;->getTranslationX()F
+    invoke-static {v12, v3}, Ljava/lang/Math;->max(FF)F
 
-    move-result v2
+    move-result v3
 
-    add-float/2addr v3, v2
+    const/high16 v4, 0x437f0000    # 255.0f
 
-    invoke-static {v10, v3}, Ljava/lang/Math;->min(FF)F
+    mul-float/2addr v3, v4
 
-    move-result v2
+    invoke-static {v3}, Ljava/lang/Math;->round(F)I
 
-    move v10, v2
+    move-result v3
 
-    .line 55
-    :cond_78
-    add-int/lit8 v1, v1, 0x1
+    invoke-virtual {v2, v3}, Landroid/graphics/Paint;->setAlpha(I)V
 
-    goto :goto_53
-
-    .line 61
-    :cond_7b
-    invoke-virtual {v8}, Landroid/view/View;->getWidth()I
-
-    move-result v1
-
-    int-to-float v11, v1
-
-    .line 62
-    invoke-virtual {v8}, Landroid/view/View;->getHeight()I
-
-    move-result v1
-
-    int-to-float v12, v1
-
-    .line 63
-    sub-float v13, p2, v11
-
-    .line 64
-    const/high16 v1, 0x40000000    # 2.0f
-
-    div-float v1, v12, v1
-
-    sub-float v14, p3, v1
-
-    .line 65
-    sget-object v1, Ldev/flexy/controlcenter/SysIcons;->LAYER:Landroid/graphics/Paint;
-
-    const/high16 v2, 0x3f800000    # 1.0f
-
-    move/from16 v3, p4
-
-    invoke-static {v2, v3}, Ljava/lang/Math;->min(FF)F
-
-    move-result v2
-
-    const/4 v15, 0x0
-
-    invoke-static {v15, v2}, Ljava/lang/Math;->max(FF)F
-
-    move-result v2
-
-    const/high16 v3, 0x437f0000    # 255.0f
-
-    mul-float/2addr v2, v3
-
-    invoke-static {v2}, Ljava/lang/Math;->round(F)I
-
-    move-result v2
-
-    invoke-virtual {v1, v2}, Landroid/graphics/Paint;->setAlpha(I)V
-
-    .line 66
-    sget-object v1, Ldev/flexy/controlcenter/SysIcons;->LAYER:Landroid/graphics/Paint;
+    .line 59
+    sget-object v2, Ldev/flexy/controlcenter/SysIcons;->LAYER:Landroid/graphics/Paint;
 
     invoke-static {}, Ldev/flexy/controlcenter/SysIcons;->darkIcons()Z
 
-    move-result v2
+    move-result v3
 
-    if-eqz v2, :cond_b1
+    const/4 v13, 0x0
 
-    sget-object v2, Ldev/flexy/controlcenter/SysIcons;->INVERT_FILTER:Landroid/graphics/ColorMatrixColorFilter;
+    if-eqz v3, :cond_7e
 
-    goto :goto_b2
+    sget-object v3, Ldev/flexy/controlcenter/SysIcons;->INVERT_FILTER:Landroid/graphics/ColorMatrixColorFilter;
 
-    :cond_b1
-    const/4 v2, 0x0
+    goto :goto_7f
 
-    :goto_b2
-    invoke-virtual {v1, v2}, Landroid/graphics/Paint;->setColorFilter(Landroid/graphics/ColorFilter;)Landroid/graphics/ColorFilter;
+    :cond_7e
+    move-object v3, v13
+
+    :goto_7f
+    invoke-virtual {v2, v3}, Landroid/graphics/Paint;->setColorFilter(Landroid/graphics/ColorFilter;)Landroid/graphics/ColorFilter;
+
+    .line 66
+    sput v8, Ldev/flexy/controlcenter/SysIcons;->leafCount:I
+
+    .line 67
+    invoke-static {v1, v12, v12, v8}, Ldev/flexy/controlcenter/SysIcons;->leaves(Landroid/view/ViewGroup;FFI)V
+
+    .line 68
+    invoke-static {v9}, Ldev/flexy/controlcenter/SysIcons;->cuts(F)[F
+
+    move-result-object v14
 
     .line 69
-    invoke-static {v9, v11}, Ldev/flexy/controlcenter/SysIcons;->network(Landroid/view/ViewGroup;F)[F
-
-    move-result-object v6
+    nop
 
     .line 70
-    const v16, 0x3dcccccd    # 0.1f
+    const v1, 0x3dcccccd    # 0.1f
 
-    mul-float v1, v11, v16
+    mul-float/2addr v1, v9
 
-    sub-float v2, v13, v1
+    sub-float v2, v10, v1
 
-    const v17, 0x3e4ccccd    # 0.2f
+    const v3, 0x3e4ccccd    # 0.2f
 
-    mul-float v3, v12, v17
+    mul-float/2addr v3, v0
 
-    sub-float v3, v14, v3
+    sub-float v3, v11, v3
 
     add-float v4, p2, v1
 
     const v1, 0x3f99999a    # 1.2f
 
-    mul-float v5, v12, v1
+    mul-float/2addr v0, v1
 
-    add-float v18, v14, v5
+    add-float v5, v11, v0
 
-    sget-object v19, Ldev/flexy/controlcenter/SysIcons;->LAYER:Landroid/graphics/Paint;
+    sget-object v6, Ldev/flexy/controlcenter/SysIcons;->LAYER:Landroid/graphics/Paint;
 
-    move-object/from16 v1, p0
-
-    move v7, v5
-
-    move/from16 v5, v18
-
-    move-object v15, v6
-
-    move-object/from16 v6, v19
+    move-object v1, p0
 
     invoke-virtual/range {v1 .. v6}, Landroid/graphics/Canvas;->saveLayer(FFFFLandroid/graphics/Paint;)I
 
     move-result v1
-
-    .line 71
-    if-nez v15, :cond_e8
+    :try_end_a7
+    .catchall {:try_start_4 .. :try_end_a7} :catchall_11d
 
     .line 72
-    invoke-virtual {v0, v13, v14}, Landroid/graphics/Canvas;->translate(FF)V
+    move v0, v8
+
+    :goto_a8
+    :try_start_a8
+    sget v2, Ldev/flexy/controlcenter/SysIcons;->leafCount:I
+
+    if-ge v0, v2, :cond_f6
 
     .line 73
-    invoke-virtual {v8, v0}, Landroid/view/View;->draw(Landroid/graphics/Canvas;)V
+    sget-object v2, Ldev/flexy/controlcenter/SysIcons;->leafNet:[Z
 
-    goto/16 :goto_160
+    aget-boolean v2, v2, v0
 
-    .line 77
-    :cond_e8
-    nop
+    if-eqz v2, :cond_b3
 
-    .line 78
-    const v2, 0x3f8ccccd    # 1.1f
-
-    mul-float/2addr v2, v11
-
-    .line 79
-    array-length v3, v15
-
-    const/4 v4, 0x2
-
-    sub-int/2addr v3, v4
-
-    move v5, v3
-
-    move v3, v2
-
-    const/4 v2, 0x0
-
-    :goto_f3
-    const/4 v6, -0x2
-
-    if-lt v5, v6, :cond_12a
-
-    .line 80
-    if-ltz v5, :cond_fd
-
-    add-int/lit8 v6, v5, 0x1
-
-    aget v6, v15, v6
-
-    goto :goto_100
-
-    :cond_fd
-    neg-float v6, v11
-
-    mul-float v6, v6, v16
-
-    .line 81
-    :goto_100
-    cmpl-float v10, v3, v6
-
-    if-lez v10, :cond_119
-
-    .line 82
-    invoke-virtual/range {p0 .. p0}, Landroid/graphics/Canvas;->save()I
-
-    move-result v10
-
-    .line 83
-    add-float v4, v13, v2
-
-    invoke-virtual {v0, v4, v14}, Landroid/graphics/Canvas;->translate(FF)V
-
-    .line 84
-    neg-float v4, v12
-
-    mul-float v4, v4, v17
-
-    invoke-virtual {v0, v6, v4, v3, v7}, Landroid/graphics/Canvas;->clipRect(FFFF)Z
-
-    .line 85
-    invoke-virtual {v8, v0}, Landroid/view/View;->draw(Landroid/graphics/Canvas;)V
-
-    .line 86
-    invoke-virtual {v0, v10}, Landroid/graphics/Canvas;->restoreToCount(I)V
-
-    .line 88
-    :cond_119
-    if-gez v5, :cond_11c
-
-    .line 89
-    goto :goto_12a
-
-    .line 91
-    :cond_11c
-    add-int/lit8 v3, v5, 0x1
-
-    aget v3, v15, v3
-
-    aget v4, v15, v5
-
-    sub-float/2addr v3, v4
-
-    add-float/2addr v2, v3
-
-    .line 92
-    aget v3, v15, v5
-
-    .line 79
-    add-int/lit8 v5, v5, -0x2
-
-    const/4 v4, 0x2
-
+    .line 74
     goto :goto_f3
 
-    .line 94
-    :cond_12a
-    :goto_12a
-    new-instance v2, Ljava/util/ArrayList;
+    .line 76
+    :cond_b3
+    sget-object v2, Ldev/flexy/controlcenter/SysIcons;->leafView:[Landroid/view/View;
 
-    invoke-direct {v2}, Ljava/util/ArrayList;-><init>()V
+    aget-object v2, v2, v0
+
+    .line 77
+    sget-object v3, Ldev/flexy/controlcenter/SysIcons;->leafX:[F
+
+    aget v3, v3, v0
+
+    invoke-virtual {v2}, Landroid/view/View;->getTranslationX()F
+
+    move-result v4
+
+    add-float/2addr v3, v4
+
+    .line 78
+    if-nez v14, :cond_c4
+
+    move v4, v12
+
+    goto :goto_c8
+
+    :cond_c4
+    invoke-static {v14, v3}, Ldev/flexy/controlcenter/SysIcons;->shiftAt([FF)F
+
+    move-result v4
+
+    .line 79
+    :goto_c8
+    add-float/2addr v3, v4
+
+    invoke-static {v9, v3}, Ljava/lang/Math;->min(FF)F
+
+    move-result v3
+
+    .line 80
+    invoke-virtual {p0}, Landroid/graphics/Canvas;->save()I
+
+    move-result v5
+
+    .line 81
+    sget-object v6, Ldev/flexy/controlcenter/SysIcons;->leafX:[F
+
+    aget v6, v6, v0
+
+    add-float/2addr v6, v10
+
+    add-float/2addr v6, v4
+
+    sget-object v4, Ldev/flexy/controlcenter/SysIcons;->leafY:[F
+
+    aget v4, v4, v0
+
+    add-float/2addr v4, v11
+
+    invoke-virtual {p0, v6, v4}, Landroid/graphics/Canvas;->translate(FF)V
+
+    .line 82
+    invoke-virtual {v2}, Landroid/view/View;->getMatrix()Landroid/graphics/Matrix;
+
+    move-result-object v4
+
+    .line 83
+    invoke-virtual {v4}, Landroid/graphics/Matrix;->isIdentity()Z
+
+    move-result v6
+
+    if-nez v6, :cond_ec
+
+    .line 84
+    invoke-virtual {p0, v4}, Landroid/graphics/Canvas;->concat(Landroid/graphics/Matrix;)V
+
+    .line 86
+    :cond_ec
+    invoke-virtual {v2, p0}, Landroid/view/View;->draw(Landroid/graphics/Canvas;)V
+
+    .line 87
+    invoke-virtual {p0, v5}, Landroid/graphics/Canvas;->restoreToCount(I)V
+    :try_end_f2
+    .catchall {:try_start_a8 .. :try_end_f2} :catchall_10b
+
+    move v9, v3
+
+    .line 72
+    :goto_f3
+    add-int/lit8 v0, v0, 0x1
+
+    goto :goto_a8
+
+    .line 91
+    :cond_f6
+    :try_start_f6
+    invoke-virtual {p0, v1}, Landroid/graphics/Canvas;->restoreToCount(I)V
+
+    .line 92
+    nop
+
+    :goto_fa
+    sget v0, Ldev/flexy/controlcenter/SysIcons;->leafCount:I
+
+    if-ge v8, v0, :cond_105
+
+    .line 93
+    sget-object v0, Ldev/flexy/controlcenter/SysIcons;->leafView:[Landroid/view/View;
+
+    aput-object v13, v0, v8
+
+    .line 92
+    add-int/lit8 v8, v8, 0x1
+
+    goto :goto_fa
 
     .line 95
-    const/4 v3, 0x0
-
-    const/4 v4, 0x0
-
-    invoke-static {v9, v3, v4, v2}, Ldev/flexy/controlcenter/SysIcons;->collect(Landroid/view/ViewGroup;FILjava/util/List;)V
+    :cond_105
+    nop
 
     .line 96
-    nop
-
-    .line 97
-    invoke-virtual {v2}, Ljava/util/ArrayList;->iterator()Ljava/util/Iterator;
-
-    move-result-object v2
-
-    move v10, v11
-
-    :goto_13a
-    invoke-interface {v2}, Ljava/util/Iterator;->hasNext()Z
-
-    move-result v3
-
-    if-eqz v3, :cond_15f
-
-    invoke-interface {v2}, Ljava/util/Iterator;->next()Ljava/lang/Object;
-
-    move-result-object v3
-
-    check-cast v3, [F
-
-    .line 98
-    const/4 v4, 0x2
-
-    aget v5, v3, v4
-
-    const/4 v6, 0x0
-
-    cmpl-float v5, v5, v6
-
-    if-nez v5, :cond_15d
-
-    .line 99
-    const/4 v5, 0x0
-
-    aget v7, v3, v5
-
-    aget v3, v3, v5
-
-    invoke-static {v15, v3}, Ldev/flexy/controlcenter/SysIcons;->shiftAt([FF)F
-
-    move-result v3
-
-    add-float/2addr v7, v3
-
-    invoke-static {v10, v7}, Ljava/lang/Math;->min(FF)F
-
-    move-result v10
-
-    goto :goto_15e
-
-    .line 98
-    :cond_15d
-    const/4 v5, 0x0
-
-    .line 101
-    :goto_15e
-    goto :goto_13a
-
-    .line 102
-    :cond_15f
-    nop
-
-    .line 104
-    :goto_160
-    invoke-virtual {v0, v1}, Landroid/graphics/Canvas;->restoreToCount(I)V
-
-    .line 105
     const/4 v0, 0x1
 
     sput-boolean v0, Ldev/flexy/controlcenter/SysIcons;->ok:Z
-    :try_end_166
-    .catchall {:try_start_5 .. :try_end_166} :catchall_169
 
-    .line 106
-    add-float/2addr v13, v10
+    .line 97
+    add-float/2addr v10, v9
 
-    return v13
+    return v10
 
-    .line 51
-    :cond_168
-    :goto_168
-    return p2
-
-    .line 107
-    :catchall_169
+    .line 91
+    :catchall_10b
     move-exception v0
 
-    .line 108
+    invoke-virtual {p0, v1}, Landroid/graphics/Canvas;->restoreToCount(I)V
+
+    .line 92
+    nop
+
+    :goto_110
+    sget v1, Ldev/flexy/controlcenter/SysIcons;->leafCount:I
+
+    if-ge v8, v1, :cond_11b
+
+    .line 93
+    sget-object v1, Ldev/flexy/controlcenter/SysIcons;->leafView:[Landroid/view/View;
+
+    aput-object v13, v1, v8
+
+    .line 92
+    add-int/lit8 v8, v8, 0x1
+
+    goto :goto_110
+
+    .line 95
+    :cond_11b
+    throw v0
+    :try_end_11c
+    .catchall {:try_start_f6 .. :try_end_11c} :catchall_11d
+
+    .line 51
+    :cond_11c
+    :goto_11c
+    return p2
+
+    .line 98
+    :catchall_11d
+    move-exception v0
+
+    .line 99
     const-string v1, "sys icons"
 
     invoke-static {v1, v0}, Ldev/flexy/controlcenter/XLog;->e(Ljava/lang/String;Ljava/lang/Throwable;)V
 
-    .line 109
+    .line 100
     return p2
 .end method
 
@@ -952,14 +1040,14 @@
         }
     .end annotation
 
-    .line 214
+    .line 231
     const-string v0, "android.view.WindowManagerGlobal"
 
     invoke-static {v0}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
 
     move-result-object v0
 
-    .line 215
+    .line 232
     const/4 v1, 0x0
 
     new-array v2, v1, [Ljava/lang/Class;
@@ -978,26 +1066,26 @@
 
     move-result-object v2
 
-    .line 216
+    .line 233
     const-string v3, "mRoots"
 
     invoke-virtual {v0, v3}, Ljava/lang/Class;->getDeclaredField(Ljava/lang/String;)Ljava/lang/reflect/Field;
 
     move-result-object v0
 
-    .line 217
+    .line 234
     const/4 v3, 0x1
 
     invoke-virtual {v0, v3}, Ljava/lang/reflect/Field;->setAccessible(Z)V
 
-    .line 218
+    .line 235
     invoke-virtual {v0, v2}, Ljava/lang/reflect/Field;->get(Ljava/lang/Object;)Ljava/lang/Object;
 
     move-result-object v0
 
     check-cast v0, Ljava/util/List;
 
-    .line 219
+    .line 236
     invoke-interface {v0}, Ljava/util/List;->iterator()Ljava/util/Iterator;
 
     move-result-object v0
@@ -1014,7 +1102,7 @@
 
     move-result-object v2
 
-    .line 220
+    .line 237
     invoke-virtual {v2}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
 
     move-result-object v3
@@ -1035,7 +1123,7 @@
 
     check-cast v2, Landroid/view/View;
 
-    .line 221
+    .line 238
     if-eqz v2, :cond_2a
 
     invoke-virtual {v2}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
@@ -1054,10 +1142,10 @@
 
     if-nez v3, :cond_5b
 
-    .line 222
+    .line 239
     goto :goto_2a
 
-    .line 224
+    .line 241
     :cond_5b
     const-string v3, "system_icons"
 
@@ -1065,17 +1153,17 @@
 
     move-result-object v3
 
-    .line 225
+    .line 242
     if-eqz v3, :cond_7d
 
-    .line 226
+    .line 243
     new-instance v0, Ljava/lang/ref/WeakReference;
 
     invoke-direct {v0, v3}, Ljava/lang/ref/WeakReference;-><init>(Ljava/lang/Object;)V
 
     sput-object v0, Ldev/flexy/controlcenter/SysIcons;->icons:Ljava/lang/ref/WeakReference;
 
-    .line 227
+    .line 244
     new-instance v0, Ljava/lang/ref/WeakReference;
 
     const-string v1, "clock"
@@ -1088,19 +1176,19 @@
 
     sput-object v0, Ldev/flexy/controlcenter/SysIcons;->clock:Ljava/lang/ref/WeakReference;
 
-    .line 228
+    .line 245
     const-string v0, "sys icons: the status bar\'s system_icons drawn in the panels\' status rows"
 
     invoke-static {v0}, Ldev/flexy/controlcenter/XLog;->i(Ljava/lang/String;)V
 
-    .line 229
+    .line 246
     return-void
 
-    .line 231
+    .line 248
     :cond_7d
     goto :goto_2a
 
-    .line 232
+    .line 249
     :cond_7e
     return-void
 .end method
@@ -1108,7 +1196,7 @@
 .method private static isIcon(Landroid/view/View;)Z
     .registers 2
 
-    .line 167
+    .line 184
     invoke-virtual {p0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
 
     move-result-object p0
@@ -1123,7 +1211,7 @@
 
     move-result-object p0
 
-    .line 168
+    .line 185
     const-string v0, "icon"
 
     invoke-virtual {p0, v0}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
@@ -1164,7 +1252,7 @@
 .method private static isNetwork(Landroid/view/View;)Z
     .registers 6
 
-    .line 172
+    .line 189
     invoke-virtual {p0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
 
     move-result-object v0
@@ -1179,7 +1267,7 @@
 
     move-result-object v0
 
-    .line 173
+    .line 190
     const-string v1, "container"
 
     invoke-virtual {v0, v1}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
@@ -1190,10 +1278,10 @@
 
     if-eqz v1, :cond_18
 
-    .line 174
+    .line 191
     return v2
 
-    .line 176
+    .line 193
     :cond_18
     const-string v1, "wifi"
 
@@ -1215,13 +1303,13 @@
 
     goto :goto_3e
 
-    .line 179
+    .line 196
     :cond_2a
     invoke-static {p0}, Ldev/flexy/controlcenter/SysIcons;->slot(Landroid/view/View;)Ljava/lang/String;
 
     move-result-object p0
 
-    .line 180
+    .line 197
     if-eqz p0, :cond_3d
 
     invoke-virtual {p0, v1}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
@@ -1242,16 +1330,16 @@
     :cond_3d
     return v2
 
-    .line 177
+    .line 194
     :cond_3e
     :goto_3e
     return v4
 .end method
 
-.method static synthetic lambda$network$0([F[F)I
+.method static synthetic lambda$cuts$0([F[F)I
     .registers 3
 
-    .line 123
+    .line 156
     const/4 v0, 0x0
 
     aget p0, p0, v0
@@ -1265,247 +1353,206 @@
     return p0
 .end method
 
-.method private static network(Landroid/view/ViewGroup;F)[F
-    .registers 12
+.method private static leaves(Landroid/view/ViewGroup;FFI)V
+    .registers 11
+
+    .line 116
+    const/4 v0, 0x0
+
+    :goto_1
+    invoke-virtual {p0}, Landroid/view/ViewGroup;->getChildCount()I
+
+    move-result v1
+
+    if-ge v0, v1, :cond_9b
+
+    .line 117
+    invoke-virtual {p0, v0}, Landroid/view/ViewGroup;->getChildAt(I)Landroid/view/View;
+
+    move-result-object v1
 
     .line 118
-    new-instance v0, Ljava/util/ArrayList;
+    invoke-virtual {v1}, Landroid/view/View;->getVisibility()I
 
-    invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V
+    move-result v2
+
+    if-nez v2, :cond_97
+
+    invoke-virtual {v1}, Landroid/view/View;->getWidth()I
+
+    move-result v2
+
+    if-gtz v2, :cond_19
 
     .line 119
-    const/4 v1, 0x0
-
-    const/4 v2, 0x0
-
-    invoke-static {p0, v1, v2, v0}, Ldev/flexy/controlcenter/SysIcons;->collect(Landroid/view/ViewGroup;FILjava/util/List;)V
-
-    .line 120
-    invoke-virtual {v0}, Ljava/util/ArrayList;->isEmpty()Z
-
-    move-result p0
-
-    const/4 v3, 0x0
-
-    if-eqz p0, :cond_12
+    goto/16 :goto_97
 
     .line 121
-    return-object v3
+    :cond_19
+    invoke-virtual {v1}, Landroid/view/View;->getLeft()I
+
+    move-result v2
+
+    int-to-float v2, v2
+
+    add-float/2addr v2, p1
+
+    invoke-virtual {p0}, Landroid/view/ViewGroup;->getScrollX()I
+
+    move-result v3
+
+    int-to-float v3, v3
+
+    sub-float/2addr v2, v3
+
+    .line 122
+    invoke-virtual {v1}, Landroid/view/View;->getTop()I
+
+    move-result v3
+
+    int-to-float v3, v3
+
+    add-float/2addr v3, p2
+
+    invoke-virtual {p0}, Landroid/view/ViewGroup;->getScrollY()I
+
+    move-result v4
+
+    int-to-float v4, v4
+
+    sub-float/2addr v3, v4
 
     .line 123
-    :cond_12
-    new-instance p0, Ldev/flexy/controlcenter/SysIcons$$ExternalSyntheticLambda0;
+    invoke-static {v1}, Ldev/flexy/controlcenter/SysIcons;->isNetwork(Landroid/view/View;)Z
 
-    invoke-direct {p0}, Ldev/flexy/controlcenter/SysIcons$$ExternalSyntheticLambda0;-><init>()V
-
-    invoke-static {v0, p0}, Ljava/util/Collections;->sort(Ljava/util/List;Ljava/util/Comparator;)V
+    move-result v4
 
     .line 124
-    new-instance p0, Ljava/util/ArrayList;
+    if-nez v4, :cond_4c
 
-    invoke-direct {p0}, Ljava/util/ArrayList;-><init>()V
+    const/4 v5, 0x3
+
+    if-ge p3, v5, :cond_4c
+
+    instance-of v5, v1, Landroid/view/ViewGroup;
+
+    if-eqz v5, :cond_4c
+
+    invoke-static {v1}, Ldev/flexy/controlcenter/SysIcons;->isIcon(Landroid/view/View;)Z
+
+    move-result v5
+
+    if-nez v5, :cond_4c
 
     .line 125
-    move v4, v2
+    check-cast v1, Landroid/view/ViewGroup;
 
-    :goto_20
-    invoke-virtual {v0}, Ljava/util/ArrayList;->size()I
+    add-int/lit8 v4, p3, 0x1
 
-    move-result v5
-
-    if-ge v4, v5, :cond_9a
+    invoke-static {v1, v2, v3, v4}, Ldev/flexy/controlcenter/SysIcons;->leaves(Landroid/view/ViewGroup;FFI)V
 
     .line 126
-    invoke-virtual {v0, v4}, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
-
-    move-result-object v5
-
-    check-cast v5, [F
-
-    .line 127
-    const/4 v6, 0x2
-
-    aget v6, v5, v6
-
-    cmpl-float v6, v6, v1
-
-    if-nez v6, :cond_34
+    goto :goto_97
 
     .line 128
-    goto :goto_97
+    :cond_4c
+    sget v5, Ldev/flexy/controlcenter/SysIcons;->leafCount:I
+
+    sget-object v6, Ldev/flexy/controlcenter/SysIcons;->leafView:[Landroid/view/View;
+
+    array-length v6, v6
+
+    if-ne v5, v6, :cond_79
+
+    .line 129
+    sget v5, Ldev/flexy/controlcenter/SysIcons;->leafCount:I
+
+    mul-int/lit8 v5, v5, 0x2
 
     .line 130
-    :cond_34
-    aget v6, v5, v2
+    sget-object v6, Ldev/flexy/controlcenter/SysIcons;->leafView:[Landroid/view/View;
 
-    .line 131
-    add-int/lit8 v7, v4, 0x1
-
-    invoke-virtual {v0}, Ljava/util/ArrayList;->size()I
-
-    move-result v8
-
-    const/4 v9, 0x1
-
-    if-ge v7, v8, :cond_4e
-
-    aget v5, v5, v9
-
-    invoke-virtual {v0, v7}, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
-
-    move-result-object v7
-
-    check-cast v7, [F
-
-    aget v7, v7, v2
-
-    invoke-static {v5, v7}, Ljava/lang/Math;->max(FF)F
-
-    move-result v5
-
-    goto :goto_50
-
-    :cond_4e
-    aget v5, v5, v9
-
-    .line 132
-    :goto_50
-    invoke-virtual {p0}, Ljava/util/ArrayList;->isEmpty()Z
-
-    move-result v7
-
-    if-nez v7, :cond_89
-
-    invoke-virtual {p0}, Ljava/util/ArrayList;->size()I
-
-    move-result v7
-
-    sub-int/2addr v7, v9
-
-    invoke-virtual {p0, v7}, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
-
-    move-result-object v7
-
-    check-cast v7, Ljava/lang/Float;
-
-    invoke-virtual {v7}, Ljava/lang/Float;->floatValue()F
-
-    move-result v7
-
-    cmpg-float v7, v6, v7
-
-    if-gtz v7, :cond_89
-
-    .line 133
-    invoke-virtual {p0}, Ljava/util/ArrayList;->size()I
-
-    move-result v6
-
-    sub-int/2addr v6, v9
-
-    invoke-virtual {p0}, Ljava/util/ArrayList;->size()I
-
-    move-result v7
-
-    sub-int/2addr v7, v9
-
-    invoke-virtual {p0, v7}, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
-
-    move-result-object v7
-
-    check-cast v7, Ljava/lang/Float;
-
-    invoke-virtual {v7}, Ljava/lang/Float;->floatValue()F
-
-    move-result v7
-
-    invoke-static {v5, v7}, Ljava/lang/Math;->max(FF)F
-
-    move-result v5
-
-    invoke-static {v5}, Ljava/lang/Float;->valueOf(F)Ljava/lang/Float;
-
-    move-result-object v5
-
-    invoke-virtual {p0, v6, v5}, Ljava/util/ArrayList;->set(ILjava/lang/Object;)Ljava/lang/Object;
-
-    goto :goto_97
-
-    .line 135
-    :cond_89
-    invoke-static {v6}, Ljava/lang/Float;->valueOf(F)Ljava/lang/Float;
+    invoke-static {v6, v5}, Ljava/util/Arrays;->copyOf([Ljava/lang/Object;I)[Ljava/lang/Object;
 
     move-result-object v6
 
-    invoke-virtual {p0, v6}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+    check-cast v6, [Landroid/view/View;
 
-    .line 136
-    invoke-static {v5}, Ljava/lang/Float;->valueOf(F)Ljava/lang/Float;
+    sput-object v6, Ldev/flexy/controlcenter/SysIcons;->leafView:[Landroid/view/View;
+
+    .line 131
+    sget-object v6, Ldev/flexy/controlcenter/SysIcons;->leafX:[F
+
+    invoke-static {v6, v5}, Ljava/util/Arrays;->copyOf([FI)[F
+
+    move-result-object v6
+
+    sput-object v6, Ldev/flexy/controlcenter/SysIcons;->leafX:[F
+
+    .line 132
+    sget-object v6, Ldev/flexy/controlcenter/SysIcons;->leafY:[F
+
+    invoke-static {v6, v5}, Ljava/util/Arrays;->copyOf([FI)[F
+
+    move-result-object v6
+
+    sput-object v6, Ldev/flexy/controlcenter/SysIcons;->leafY:[F
+
+    .line 133
+    sget-object v6, Ldev/flexy/controlcenter/SysIcons;->leafNet:[Z
+
+    invoke-static {v6, v5}, Ljava/util/Arrays;->copyOf([ZI)[Z
 
     move-result-object v5
 
-    invoke-virtual {p0, v5}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+    sput-object v5, Ldev/flexy/controlcenter/SysIcons;->leafNet:[Z
 
-    .line 125
-    :goto_97
-    add-int/lit8 v4, v4, 0x1
+    .line 135
+    :cond_79
+    sget-object v5, Ldev/flexy/controlcenter/SysIcons;->leafView:[Landroid/view/View;
 
-    goto :goto_20
+    sget v6, Ldev/flexy/controlcenter/SysIcons;->leafCount:I
+
+    aput-object v1, v5, v6
+
+    .line 136
+    sget-object v1, Ldev/flexy/controlcenter/SysIcons;->leafX:[F
+
+    sget v5, Ldev/flexy/controlcenter/SysIcons;->leafCount:I
+
+    aput v2, v1, v5
+
+    .line 137
+    sget-object v1, Ldev/flexy/controlcenter/SysIcons;->leafY:[F
+
+    sget v2, Ldev/flexy/controlcenter/SysIcons;->leafCount:I
+
+    aput v3, v1, v2
+
+    .line 138
+    sget-object v1, Ldev/flexy/controlcenter/SysIcons;->leafNet:[Z
+
+    sget v2, Ldev/flexy/controlcenter/SysIcons;->leafCount:I
+
+    aput-boolean v4, v1, v2
 
     .line 139
-    :cond_9a
-    invoke-virtual {p0}, Ljava/util/ArrayList;->isEmpty()Z
+    sget v1, Ldev/flexy/controlcenter/SysIcons;->leafCount:I
 
-    move-result v0
+    add-int/lit8 v1, v1, 0x1
 
-    if-eqz v0, :cond_a1
+    sput v1, Ldev/flexy/controlcenter/SysIcons;->leafCount:I
 
-    .line 140
-    return-object v3
+    .line 116
+    :cond_97
+    :goto_97
+    add-int/lit8 v0, v0, 0x1
 
-    .line 142
-    :cond_a1
-    invoke-virtual {p0}, Ljava/util/ArrayList;->size()I
+    goto/16 :goto_1
 
-    move-result v0
-
-    new-array v3, v0, [F
-
-    .line 143
-    nop
-
-    :goto_a8
-    if-ge v2, v0, :cond_c1
-
-    .line 144
-    invoke-virtual {p0, v2}, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
-
-    move-result-object v4
-
-    check-cast v4, Ljava/lang/Float;
-
-    invoke-virtual {v4}, Ljava/lang/Float;->floatValue()F
-
-    move-result v4
-
-    invoke-static {p1, v4}, Ljava/lang/Math;->min(FF)F
-
-    move-result v4
-
-    invoke-static {v1, v4}, Ljava/lang/Math;->max(FF)F
-
-    move-result v4
-
-    aput v4, v3, v2
-
-    .line 143
-    add-int/lit8 v2, v2, 0x1
-
-    goto :goto_a8
-
-    .line 146
-    :cond_c1
-    return-object v3
+    .line 141
+    :cond_9b
+    return-void
 .end method
 
 .method static ok()Z
@@ -1520,10 +1567,10 @@
 .method private static shiftAt([FF)F
     .registers 6
 
-    .line 194
+    .line 211
     nop
 
-    .line 195
+    .line 212
     const/4 v0, 0x0
 
     const/4 v1, 0x0
@@ -1535,14 +1582,14 @@
 
     if-ge v2, v3, :cond_17
 
-    .line 196
+    .line 213
     aget v3, p0, v1
 
     cmpl-float v3, v3, p1
 
     if-ltz v3, :cond_14
 
-    .line 197
+    .line 214
     aget v2, p0, v2
 
     aget v3, p0, v1
@@ -1551,13 +1598,13 @@
 
     add-float/2addr v0, v2
 
-    .line 195
+    .line 212
     :cond_14
     add-int/lit8 v1, v1, 0x2
 
     goto :goto_3
 
-    .line 200
+    .line 217
     :cond_17
     return v0
 .end method
@@ -1565,7 +1612,7 @@
 .method private static slot(Landroid/view/View;)Ljava/lang/String;
     .registers 6
 
-    .line 185
+    .line 202
     const/4 v0, 0x0
 
     :try_start_1
@@ -1589,7 +1636,7 @@
 
     move-result-object p0
 
-    .line 186
+    .line 203
     instance-of v1, p0, Ljava/lang/String;
 
     if-eqz v1, :cond_1b
@@ -1603,10 +1650,10 @@
     :cond_1b
     return-object v0
 
-    .line 187
+    .line 204
     :catchall_1c
     move-exception p0
 
-    .line 188
+    .line 205
     return-object v0
 .end method

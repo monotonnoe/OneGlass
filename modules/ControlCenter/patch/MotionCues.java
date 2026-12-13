@@ -171,6 +171,15 @@ final class MotionCues {
         }
         moving = false;
         avg = 0f;
+        // 3.26: started here if System UI had no context yet when the module registered (the
+        // switch then did nothing until System UI restarted: apply() had no handler).
+        if (!receiver) {
+            try {
+                start();
+            } catch (Throwable t) {
+                XLog.e("motion cues: start", t);
+            }
+        }
         apply();
     }
 

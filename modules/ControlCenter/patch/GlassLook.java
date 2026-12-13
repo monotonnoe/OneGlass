@@ -27,7 +27,8 @@ final class GlassLook {
     private static final int TINT_SOLID = 0xff48484a;
     private static boolean prefsRead;
 
-    private static final Glass.Look[] POOL = new Glass.Look[32];
+    // 3.26: 128 (a group keeps its look until it is drawn; 32 could be reused under it in a busy frame).
+    private static final Glass.Look[] POOL = new Glass.Look[128];
     private static int next;
 
     private GlassLook() {

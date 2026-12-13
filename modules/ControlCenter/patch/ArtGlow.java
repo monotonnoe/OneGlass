@@ -88,8 +88,13 @@ final class ArtGlow {
         long g = 0;
         long b = 0;
         int n = 0;
-        Bitmap s = Bitmap.createScaledBitmap(art.getConfig() == Bitmap.Config.HARDWARE
-                ? art.copy(Bitmap.Config.ARGB_8888, false) : art, 16, 16, true);
+        // 3.26: a hardware cover's software copy is given back too (it was left to the GC, a
+        // full-size bitmap for every new cover).
+        Bitmap soft = art.getConfig() == Bitmap.Config.HARDWARE
+                ? art.copy(Bitmap.Config.ARGB_8888, false) : art;
+        if (soft == null) return colour;
+        Bitmap s = Bitmap.createScaledBitmap(soft, 16, 16, true);
+        if (soft != art && soft != s) soft.recycle();
         for (int y = 0; y < 16; y++) {
             for (int x = 0; x < 16; x++) {
                 int p = s.getPixel(x, y);

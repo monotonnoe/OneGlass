@@ -67,7 +67,7 @@
 
     sput-boolean v0, Ldev/flexy/controlcenter/MotionCues;->screenOn:Z
 
-    .line 235
+    .line 244
     new-instance v0, Ldev/flexy/controlcenter/MotionCues$15;
 
     invoke-direct {v0}, Ldev/flexy/controlcenter/MotionCues$15;-><init>()V
@@ -180,15 +180,15 @@
 .method private static apply()V
     .registers 2
 
-    .line 206
+    .line 215
     sget-object v0, Ldev/flexy/controlcenter/MotionCues;->h:Landroid/os/Handler;
 
     if-nez v0, :cond_5
 
-    .line 207
+    .line 216
     return-void
 
-    .line 209
+    .line 218
     :cond_5
     sget-object v0, Ldev/flexy/controlcenter/MotionCues;->h:Landroid/os/Handler;
 
@@ -198,14 +198,14 @@
 
     invoke-virtual {v0, v1}, Landroid/os/Handler;->post(Ljava/lang/Runnable;)Z
 
-    .line 231
+    .line 240
     return-void
 .end method
 
 .method private static hideDots()V
     .registers 2
 
-    .line 385
+    .line 394
     sget-boolean v0, Ldev/flexy/controlcenter/MotionCues;->shown:Z
 
     if-eqz v0, :cond_1b
@@ -216,13 +216,13 @@
 
     goto :goto_1b
 
-    .line 388
+    .line 397
     :cond_9
     const/4 v0, 0x0
 
     sput-boolean v0, Ldev/flexy/controlcenter/MotionCues;->shown:Z
 
-    .line 390
+    .line 399
     :try_start_c
     sget-object v0, Ldev/flexy/controlcenter/MotionCues;->wm:Landroid/view/WindowManager;
 
@@ -232,23 +232,23 @@
     :try_end_13
     .catchall {:try_start_c .. :try_end_13} :catchall_14
 
-    .line 393
+    .line 402
     goto :goto_1a
 
-    .line 391
+    .line 400
     :catchall_14
     move-exception v0
 
-    .line 392
+    .line 401
     const-string v1, "motion cues: remove"
 
     invoke-static {v1, v0}, Ldev/flexy/controlcenter/XLog;->e(Ljava/lang/String;Ljava/lang/Throwable;)V
 
-    .line 394
+    .line 403
     :goto_1a
     return-void
 
-    .line 386
+    .line 395
     :cond_1b
     :goto_1b
     return-void
@@ -257,15 +257,15 @@
 .method private static listen(Z)V
     .registers 6
 
-    .line 257
+    .line 266
     sget-object v0, Ldev/flexy/controlcenter/MotionCues;->ctx:Landroid/content/Context;
 
     if-nez v0, :cond_5
 
-    .line 258
+    .line 267
     return-void
 
-    .line 260
+    .line 269
     :cond_5
     sget-boolean v0, Ldev/flexy/controlcenter/MotionCues;->listening:Z
 
@@ -275,10 +275,10 @@
 
     if-ne v0, p0, :cond_e
 
-    .line 261
+    .line 270
     return-void
 
-    .line 263
+    .line 272
     :cond_e
     sget-object v0, Ldev/flexy/controlcenter/MotionCues;->ctx:Landroid/content/Context;
 
@@ -290,7 +290,7 @@
 
     check-cast v0, Landroid/hardware/SensorManager;
 
-    .line 264
+    .line 273
     if-nez v0, :cond_1c
 
     const/4 v1, 0x0
@@ -304,34 +304,34 @@
 
     move-result-object v1
 
-    .line 265
+    .line 274
     :goto_22
     if-nez v1, :cond_25
 
-    .line 266
+    .line 275
     return-void
 
-    .line 268
+    .line 277
     :cond_25
     sget-boolean v2, Ldev/flexy/controlcenter/MotionCues;->listening:Z
 
     if-eqz v2, :cond_31
 
-    .line 269
+    .line 278
     sget-object v2, Ldev/flexy/controlcenter/MotionCues;->SENSOR:Landroid/hardware/SensorEventListener;
 
     invoke-virtual {v0, v2}, Landroid/hardware/SensorManager;->unregisterListener(Landroid/hardware/SensorEventListener;)V
 
-    .line 270
+    .line 279
     const/4 v2, 0x0
 
     sput-boolean v2, Ldev/flexy/controlcenter/MotionCues;->listening:Z
 
-    .line 272
+    .line 281
     :cond_31
     if-eqz p0, :cond_3b
 
-    .line 273
+    .line 282
     sget-object v2, Ldev/flexy/controlcenter/MotionCues;->SENSOR:Landroid/hardware/SensorEventListener;
 
     const/4 v3, 0x1
@@ -342,7 +342,7 @@
 
     goto :goto_47
 
-    .line 274
+    .line 283
     :cond_3b
     sget-object v2, Ldev/flexy/controlcenter/MotionCues;->SENSOR:Landroid/hardware/SensorEventListener;
 
@@ -357,15 +357,15 @@
     :goto_47
     sput-boolean v0, Ldev/flexy/controlcenter/MotionCues;->listening:Z
 
-    .line 275
+    .line 284
     sput-boolean p0, Ldev/flexy/controlcenter/MotionCues;->listenFast:Z
 
-    .line 276
+    .line 285
     const-wide/16 v0, 0x0
 
     sput-wide v0, Ldev/flexy/controlcenter/MotionCues;->lastTick:J
 
-    .line 277
+    .line 286
     return-void
 .end method
 
@@ -566,12 +566,12 @@
 .method private static onAccel(FFFJ)V
     .registers 12
 
-    .line 291
+    .line 300
     invoke-static {}, Landroid/os/SystemClock;->uptimeMillis()J
 
     move-result-wide v0
 
-    .line 293
+    .line 302
     sget-wide v2, Ldev/flexy/controlcenter/MotionCues;->lastTick:J
 
     const-wide/16 v4, 0x0
@@ -607,20 +607,20 @@
 
     move-result v2
 
-    .line 294
+    .line 303
     :goto_24
     sput-wide p3, Ldev/flexy/controlcenter/MotionCues;->lastTick:J
 
-    .line 296
+    .line 305
     nop
 
-    .line 297
+    .line 306
     nop
 
-    .line 298
+    .line 307
     nop
 
-    .line 300
+    .line 309
     const/4 p3, 0x0
 
     :try_start_2a
@@ -639,11 +639,11 @@
     :cond_35
     const/4 p4, 0x0
 
-    .line 301
+    .line 310
     :goto_36
     if-eqz p4, :cond_3d
 
-    .line 302
+    .line 311
     invoke-virtual {p4}, Landroid/view/Display;->getRotation()I
 
     move-result p4
@@ -652,22 +652,22 @@
 
     goto :goto_3e
 
-    .line 301
+    .line 310
     :cond_3d
     move p4, p3
 
-    .line 306
+    .line 315
     :goto_3e
     goto :goto_41
 
-    .line 304
+    .line 313
     :catchall_3f
     move-exception p4
 
-    .line 305
+    .line 314
     move p4, p3
 
-    .line 307
+    .line 316
     :goto_41
     packed-switch p4, :pswitch_data_c8
 
@@ -677,41 +677,41 @@
 
     goto :goto_52
 
-    .line 317
+    .line 326
     :pswitch_47
     nop
 
-    .line 318
+    .line 327
     neg-float p4, p0
 
-    .line 319
+    .line 328
     move v3, p4
 
     move p4, p1
 
     goto :goto_52
 
-    .line 313
+    .line 322
     :pswitch_4c
     neg-float p4, p0
 
-    .line 314
+    .line 323
     neg-float v3, p1
 
-    .line 315
+    .line 324
     goto :goto_52
 
-    .line 309
+    .line 318
     :pswitch_4f
     neg-float p4, p1
 
-    .line 310
+    .line 319
     nop
 
-    .line 311
+    .line 320
     move v3, p0
 
-    .line 323
+    .line 332
     :goto_52
     mul-float/2addr p0, p0
 
@@ -731,14 +731,14 @@
 
     double-to-float p0, p0
 
-    .line 324
+    .line 333
     sget p1, Ldev/flexy/controlcenter/MotionCues;->mode:I
 
     const/4 p2, 0x2
 
     if-ne p1, p2, :cond_b2
 
-    .line 326
+    .line 335
     sget p1, Ldev/flexy/controlcenter/MotionCues;->avg:F
 
     sget p2, Ldev/flexy/controlcenter/MotionCues;->avg:F
@@ -761,7 +761,7 @@
 
     sput p1, Ldev/flexy/controlcenter/MotionCues;->avg:F
 
-    .line 327
+    .line 336
     sget-boolean p0, Ldev/flexy/controlcenter/MotionCues;->moving:Z
 
     if-nez p0, :cond_8b
@@ -774,26 +774,26 @@
 
     if-lez p0, :cond_8b
 
-    .line 328
+    .line 337
     const/4 p0, 0x1
 
     sput-boolean p0, Ldev/flexy/controlcenter/MotionCues;->moving:Z
 
-    .line 329
+    .line 338
     sput-wide v4, Ldev/flexy/controlcenter/MotionCues;->calmSince:J
 
-    .line 330
+    .line 339
     invoke-static {}, Ldev/flexy/controlcenter/MotionCues;->apply()V
 
     goto :goto_b2
 
-    .line 331
+    .line 340
     :cond_8b
     sget-boolean p0, Ldev/flexy/controlcenter/MotionCues;->moving:Z
 
     if-eqz p0, :cond_b2
 
-    .line 332
+    .line 341
     sget p0, Ldev/flexy/controlcenter/MotionCues;->avg:F
 
     const p1, 0x3e0f5c29    # 0.14f
@@ -802,19 +802,19 @@
 
     if-gez p0, :cond_b0
 
-    .line 333
+    .line 342
     sget-wide p0, Ldev/flexy/controlcenter/MotionCues;->calmSince:J
 
     cmp-long p0, p0, v4
 
     if-nez p0, :cond_a1
 
-    .line 334
+    .line 343
     sput-wide v0, Ldev/flexy/controlcenter/MotionCues;->calmSince:J
 
     goto :goto_b2
 
-    .line 335
+    .line 344
     :cond_a1
     sget-wide p0, Ldev/flexy/controlcenter/MotionCues;->calmSince:J
 
@@ -826,19 +826,19 @@
 
     if-lez p0, :cond_b2
 
-    .line 336
+    .line 345
     sput-boolean p3, Ldev/flexy/controlcenter/MotionCues;->moving:Z
 
-    .line 337
+    .line 346
     invoke-static {}, Ldev/flexy/controlcenter/MotionCues;->apply()V
 
     goto :goto_b2
 
-    .line 340
+    .line 349
     :cond_b0
     sput-wide v4, Ldev/flexy/controlcenter/MotionCues;->calmSince:J
 
-    .line 344
+    .line 353
     :cond_b2
     :goto_b2
     sget-object p0, Ldev/flexy/controlcenter/MotionCues;->dots:Ldev/flexy/controlcenter/MotionCues$Dots;
@@ -849,7 +849,7 @@
 
     if-eqz p0, :cond_c6
 
-    .line 345
+    .line 354
     sget-object p0, Ldev/flexy/controlcenter/MotionCues;->dots:Ldev/flexy/controlcenter/MotionCues$Dots;
 
     const p1, 0x3dcccccd    # 0.1f
@@ -860,7 +860,7 @@
 
     invoke-virtual {p0, p4, v3, p1}, Ldev/flexy/controlcenter/MotionCues$Dots;->feed(FFF)V
 
-    .line 347
+    .line 356
     :cond_c6
     return-void
 
@@ -1009,17 +1009,42 @@
 
     sput p0, Ldev/flexy/controlcenter/MotionCues;->avg:F
 
-    .line 174
+    .line 176
+    sget-boolean p0, Ldev/flexy/controlcenter/MotionCues;->receiver:Z
+
+    if-nez p0, :cond_39
+
+    .line 178
+    :try_start_2f
+    invoke-static {}, Ldev/flexy/controlcenter/MotionCues;->start()V
+    :try_end_32
+    .catchall {:try_start_2f .. :try_end_32} :catchall_33
+
+    .line 181
+    goto :goto_39
+
+    .line 179
+    :catchall_33
+    move-exception p0
+
+    .line 180
+    const-string v0, "motion cues: start"
+
+    invoke-static {v0, p0}, Ldev/flexy/controlcenter/XLog;->e(Ljava/lang/String;Ljava/lang/Throwable;)V
+
+    .line 183
+    :cond_39
+    :goto_39
     invoke-static {}, Ldev/flexy/controlcenter/MotionCues;->apply()V
 
-    .line 175
+    .line 184
     return-void
 .end method
 
 .method private static showDots()V
     .registers 11
 
-    .line 352
+    .line 361
     sget-boolean v0, Ldev/flexy/controlcenter/MotionCues;->shown:Z
 
     if-nez v0, :cond_75
@@ -1030,13 +1055,13 @@
 
     goto :goto_75
 
-    .line 355
+    .line 364
     :cond_9
     sget-object v0, Ldev/flexy/controlcenter/MotionCues;->wm:Landroid/view/WindowManager;
 
     if-nez v0, :cond_19
 
-    .line 356
+    .line 365
     sget-object v0, Ldev/flexy/controlcenter/MotionCues;->ctx:Landroid/content/Context;
 
     const-string v1, "window"
@@ -1049,13 +1074,13 @@
 
     sput-object v0, Ldev/flexy/controlcenter/MotionCues;->wm:Landroid/view/WindowManager;
 
-    .line 358
+    .line 367
     :cond_19
     sget-object v0, Ldev/flexy/controlcenter/MotionCues;->dots:Ldev/flexy/controlcenter/MotionCues$Dots;
 
     if-nez v0, :cond_26
 
-    .line 359
+    .line 368
     new-instance v0, Ldev/flexy/controlcenter/MotionCues$Dots;
 
     sget-object v1, Ldev/flexy/controlcenter/MotionCues;->ctx:Landroid/content/Context;
@@ -1064,7 +1089,7 @@
 
     sput-object v0, Ldev/flexy/controlcenter/MotionCues;->dots:Ldev/flexy/controlcenter/MotionCues$Dots;
 
-    .line 361
+    .line 370
     :cond_26
     const/16 v0, 0x7e1
 
@@ -1076,7 +1101,7 @@
 
     move-result-object v0
 
-    .line 362
+    .line 371
     const/4 v1, 0x0
 
     :goto_31
@@ -1086,7 +1111,7 @@
 
     aget v9, v0, v1
 
-    .line 364
+    .line 373
     :try_start_36
     new-instance v10, Landroid/view/WindowManager$LayoutParams;
 
@@ -1104,41 +1129,41 @@
 
     invoke-direct/range {v3 .. v8}, Landroid/view/WindowManager$LayoutParams;-><init>(IIIII)V
 
-    .line 372
+    .line 381
     iput v2, v10, Landroid/view/WindowManager$LayoutParams;->layoutInDisplayCutoutMode:I
 
-    .line 373
+    .line 382
     const-string v2, "OneGlassMotionCues"
 
     invoke-virtual {v10, v2}, Landroid/view/WindowManager$LayoutParams;->setTitle(Ljava/lang/CharSequence;)V
 
-    .line 374
+    .line 383
     sget-object v2, Ldev/flexy/controlcenter/MotionCues;->wm:Landroid/view/WindowManager;
 
     sget-object v3, Ldev/flexy/controlcenter/MotionCues;->dots:Ldev/flexy/controlcenter/MotionCues$Dots;
 
     invoke-interface {v2, v3, v10}, Landroid/view/WindowManager;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 375
+    .line 384
     const/4 v2, 0x1
 
     sput-boolean v2, Ldev/flexy/controlcenter/MotionCues;->shown:Z
 
-    .line 376
+    .line 385
     sget-object v2, Ldev/flexy/controlcenter/MotionCues;->dots:Ldev/flexy/controlcenter/MotionCues$Dots;
 
     invoke-virtual {v2}, Ldev/flexy/controlcenter/MotionCues$Dots;->fadeIn()V
     :try_end_59
     .catchall {:try_start_36 .. :try_end_59} :catchall_5a
 
-    .line 377
+    .line 386
     return-void
 
-    .line 378
+    .line 387
     :catchall_5a
     move-exception v2
 
-    .line 379
+    .line 388
     new-instance v3, Ljava/lang/StringBuilder;
 
     invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
@@ -1159,16 +1184,16 @@
 
     invoke-static {v3, v2}, Ldev/flexy/controlcenter/XLog;->e(Ljava/lang/String;Ljava/lang/Throwable;)V
 
-    .line 362
+    .line 371
     add-int/lit8 v1, v1, 0x1
 
     goto :goto_31
 
-    .line 382
+    .line 391
     :cond_74
     return-void
 
-    .line 353
+    .line 362
     :cond_75
     :goto_75
     return-void
@@ -1177,12 +1202,12 @@
 .method private static start()V
     .registers 4
 
-    .line 178
+    .line 187
     invoke-static {}, Ldev/flexy/controlcenter/Controls;->context()Landroid/content/Context;
 
     move-result-object v0
 
-    .line 179
+    .line 188
     if-eqz v0, :cond_50
 
     sget-boolean v1, Ldev/flexy/controlcenter/MotionCues;->receiver:Z
@@ -1191,11 +1216,11 @@
 
     goto :goto_50
 
-    .line 182
+    .line 191
     :cond_b
     sput-object v0, Ldev/flexy/controlcenter/MotionCues;->ctx:Landroid/content/Context;
 
-    .line 183
+    .line 192
     new-instance v1, Landroid/os/Handler;
 
     invoke-static {}, Landroid/os/Looper;->getMainLooper()Landroid/os/Looper;
@@ -1206,34 +1231,34 @@
 
     sput-object v1, Ldev/flexy/controlcenter/MotionCues;->h:Landroid/os/Handler;
 
-    .line 184
+    .line 193
     const/4 v1, 0x1
 
     sput-boolean v1, Ldev/flexy/controlcenter/MotionCues;->receiver:Z
 
-    .line 185
+    .line 194
     new-instance v2, Landroid/content/IntentFilter;
 
     invoke-direct {v2}, Landroid/content/IntentFilter;-><init>()V
 
-    .line 186
+    .line 195
     const-string v3, "android.intent.action.SCREEN_ON"
 
     invoke-virtual {v2, v3}, Landroid/content/IntentFilter;->addAction(Ljava/lang/String;)V
 
-    .line 187
+    .line 196
     const-string v3, "android.intent.action.SCREEN_OFF"
 
     invoke-virtual {v2, v3}, Landroid/content/IntentFilter;->addAction(Ljava/lang/String;)V
 
-    .line 188
+    .line 197
     new-instance v3, Ldev/flexy/controlcenter/MotionCues$13;
 
     invoke-direct {v3}, Ldev/flexy/controlcenter/MotionCues$13;-><init>()V
 
     invoke-virtual {v0, v3, v2}, Landroid/content/Context;->registerReceiver(Landroid/content/BroadcastReceiver;Landroid/content/IntentFilter;)Landroid/content/Intent;
 
-    .line 196
+    .line 205
     :try_start_32
     const-string v2, "power"
 
@@ -1243,7 +1268,7 @@
 
     check-cast v0, Landroid/os/PowerManager;
 
-    .line 197
+    .line 206
     if-eqz v0, :cond_45
 
     invoke-virtual {v0}, Landroid/os/PowerManager;->isInteractive()Z
@@ -1268,24 +1293,24 @@
     :try_end_48
     .catchall {:try_start_32 .. :try_end_48} :catchall_49
 
-    .line 200
+    .line 209
     goto :goto_4c
 
-    .line 198
+    .line 207
     :catchall_49
     move-exception v0
 
-    .line 199
+    .line 208
     sput-boolean v1, Ldev/flexy/controlcenter/MotionCues;->screenOn:Z
 
-    .line 201
+    .line 210
     :goto_4c
     invoke-static {}, Ldev/flexy/controlcenter/MotionCues;->apply()V
 
-    .line 202
+    .line 211
     return-void
 
-    .line 180
+    .line 189
     :cond_50
     :goto_50
     return-void
@@ -1294,7 +1319,7 @@
 .method private static unlisten()V
     .registers 2
 
-    .line 280
+    .line 289
     sget-boolean v0, Ldev/flexy/controlcenter/MotionCues;->listening:Z
 
     if-eqz v0, :cond_1e
@@ -1305,13 +1330,13 @@
 
     goto :goto_1e
 
-    .line 283
+    .line 292
     :cond_9
     const/4 v0, 0x0
 
     sput-boolean v0, Ldev/flexy/controlcenter/MotionCues;->listening:Z
 
-    .line 284
+    .line 293
     sget-object v0, Ldev/flexy/controlcenter/MotionCues;->ctx:Landroid/content/Context;
 
     const-string v1, "sensor"
@@ -1322,19 +1347,19 @@
 
     check-cast v0, Landroid/hardware/SensorManager;
 
-    .line 285
+    .line 294
     if-eqz v0, :cond_1d
 
-    .line 286
+    .line 295
     sget-object v1, Ldev/flexy/controlcenter/MotionCues;->SENSOR:Landroid/hardware/SensorEventListener;
 
     invoke-virtual {v0, v1}, Landroid/hardware/SensorManager;->unregisterListener(Landroid/hardware/SensorEventListener;)V
 
-    .line 288
+    .line 297
     :cond_1d
     return-void
 
-    .line 281
+    .line 290
     :cond_1e
     :goto_1e
     return-void

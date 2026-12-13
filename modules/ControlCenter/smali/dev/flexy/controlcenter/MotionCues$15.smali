@@ -21,7 +21,7 @@
 .method constructor <init>()V
     .registers 1
 
-    .line 235
+    .line 244
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -32,14 +32,14 @@
 .method public onAccuracyChanged(Landroid/hardware/Sensor;I)V
     .registers 3
 
-    .line 247
+    .line 256
     return-void
 .end method
 
 .method public onSensorChanged(Landroid/hardware/SensorEvent;)V
     .registers 7
 
-    .line 239
+    .line 248
     :try_start_0
     iget-object v0, p1, Landroid/hardware/SensorEvent;->values:[F
 
@@ -66,19 +66,19 @@
     :try_end_14
     .catchall {:try_start_0 .. :try_end_14} :catchall_15
 
-    .line 242
+    .line 251
     goto :goto_1b
 
-    .line 240
+    .line 249
     :catchall_15
     move-exception p1
 
-    .line 241
+    .line 250
     const-string v0, "motion cues: sensor"
 
     invoke-static {v0, p1}, Ldev/flexy/controlcenter/XLog;->e(Ljava/lang/String;Ljava/lang/Throwable;)V
 
-    .line 243
+    .line 252
     :goto_1b
     return-void
 .end method

@@ -79,6 +79,14 @@ final class PanelSpring implements Choreographer.FrameCallback {
     }
 
     private static void release(float x, float y, float v, float width, boolean programmatic) {
+        if (Float.isNaN(downX) || Float.isNaN(x) || !(width > 0.0f)) {
+            // 3.26: no drag begun (or no width): a spring towards NaN never settled and kept posting frames.
+            lift(x, y);
+            return;
+        }
+        if (Float.isNaN(v) || Float.isInfinite(v)) {
+            v = 0.0f;
+        }
         try {
             float travel = x - downX;
             float dir = Math.signum(travel != 0.0f ? travel : v);

@@ -26,7 +26,7 @@
 
     check-cast p2, [F
 
-    invoke-static {p1, p2}, Ldev/flexy/controlcenter/SysIcons;->lambda$network$0([F[F)I
+    invoke-static {p1, p2}, Ldev/flexy/controlcenter/SysIcons;->lambda$cuts$0([F[F)I
 
     move-result p1
 
