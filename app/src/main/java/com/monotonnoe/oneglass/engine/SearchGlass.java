@@ -214,21 +214,24 @@ final class SearchGlass extends Drawable implements Drawable.Callback {
         this.glass.wideShare = 0.0f;
         this.glass.lensK = 1.73f;
         if (startsWith && IconBlur.iosUncoloured()) {
-            // The pill whatever the glass opacity. 9.21: the face as the user's reference pill,
-            // the backdrop 5.6 % darker with no veil (it was a veil lighter than the backdrop
-            // at night, fill 13 of 255 on black). More milk is the milkiness setting's.
-            float min2 = 0.25f;
-            this.glass.faceGain = 0.944f;
-            this.glass.faceOffset = 0f;
-            this.glass.wideShare = min2;
-            this.glass.saturation = 1.04f * Config.glassSaturation;
-            this.glass.lensHeight = Math.min(HOME_PILL_RIM, (0.215f * Config.lensHeight) / 0.09f);
-            this.glass.lensAmount = (0.405f * Config.lensAmount) / 0.46f;
-            this.glass.lensK = 1.8f;
+            // The pill whatever the glass opacity. 9.28: fitted from scratch to iOS 26's own
+            // pill on the user's 1080 px reference (see LiquidGlass.iosPillLook): the wallpaper
+            // barely blurred (a gaussian of 0.97 px: its grain and the line through it show
+            // sharp), saturated x 1.22, then x 0.925 + 0.019 (a little milk, none of the colour
+            // under it laid over); a narrow strong lens: 12 px in from the edge (0.162 of the
+            // height), pulling up to 26 px (0.355), the circle map's exponent 1.57. At the
+            // default settings; each follows its own setting from there.
+            this.glass.faceGain = 0.925f;
+            this.glass.faceOffset = 0.019f;
+            this.glass.wideShare = 0f;
+            this.glass.saturation = (1.22f / 1.5f) * Config.glassSaturation;
+            this.glass.lensHeight = Math.min(HOME_PILL_RIM, (0.162f * Config.lensHeight) / 0.22f);
+            this.glass.lensAmount = (0.355f * Config.lensAmount) / 0.4f;
+            this.glass.lensK = 1.57f;
             this.glass.iosLook = true;
             this.glass.iosPill = true;
             this.glass.adaptive = false;
-            f3 = LiquidGlass.iosBlur(0.043f, Math.min(rectF.width(), rectF.height()), 1.0f);
+            f3 = LiquidGlass.iosBlur(0.00439f, Math.min(rectF.width(), rectF.height()), 1.0f);
             i = 0;
         } else {
             i = max;

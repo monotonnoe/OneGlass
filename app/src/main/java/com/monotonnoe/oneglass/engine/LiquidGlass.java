@@ -82,13 +82,13 @@ final class LiquidGlass {
     static final float IOS_LENS_K = 1.73f;
     static final float IOS_LIT_POW = 4.6f;
     /**
-     * The exponent of the search pill's ends, |x|^n + |y|^n = r^n: fitted to iOS's pill (2.1
-     * to 2.2 fit it best; a circle, 2, and the icons' 2.61 both fit worse).
+     * The exponent of the search pill's ends, |x|^n + |y|^n = r^n. 9.28: half circles (2; the
+     * fit to iOS 26's pill on the user's 1080 px reference gave 2.01), the shader's own ends.
      */
-    static final float IOS_PILL_CORNER_N = 2.2f;
+    static final float IOS_PILL_CORNER_N = 2.0f;
     static final float IOS_PILL_FACE = 0.71f;
     static final float IOS_PILL_GAIN = 0.93f;
-    static final float IOS_PILL_HAIRLINE = 1.1f;
+    static final float IOS_PILL_HAIRLINE = 1.556f;
     static final float IOS_PILL_LENS_AMOUNT = 0.405f;
     static final float IOS_PILL_LENS_HEIGHT = 0.215f;
     static final float IOS_PILL_LENS_K = 1.8f;
@@ -1610,48 +1610,52 @@ final class LiquidGlass {
     }
 
     /**
-     * The search pill's shape, rim and glow, fitted to iOS's own pill: a dark-mode iPhone home
-     * screen scaled to 547 px wide (one of its pixels is 1.974 of a 1080 px screen's; its dock
-     * matches CellGlass's large-dock proportions exactly). The shader on that black backdrop,
-     * scaled the same way, matches the screenshot's pill to its JPEG noise (rms 2.1 levels of
-     * 255; the 8.71 look, 5.0). On black: fill 13, the rim 66-72 at the top and bottom, 2-3 px
-     * in from the edge, faint at the ends, and a short glow inside it. The ends are half
-     * superellipses ({@link #IOS_PILL_CORNER_N}), not half circles.
-     * <p>
-     * 9.21: the overlays refitted to the user's reference (a 1080 px home screen, the pill on a
-     * light lavender blur): a dark hairline at the ends (53 % at the far left and right, as the
-     * sine squared of the edge's angle, none on the top and the bottom), a narrower brighter
-     * rim on the top and the bottom, a softer and longer glow; the simulated shader matches it
-     * to 9 levels rms (the 9.20 look, 19).
+     * The search pill's rim, glow and hairline, fitted from scratch (9.28) to iOS 26's own
+     * "Cerca" pill on the user's reference: a 1080 x 2346 px iPhone home screen, the pill 174.4
+     * x 73.6 px over a dark purple wallpaper with a light diagonal line through it. The shader,
+     * simulated over the wallpaper rebuilt from around the pill (the line's centre a quadratic
+     * through the outside, its profile averaged there), was fitted to every pixel of the pill
+     * but its text: 6.2 levels of 255 rms in RGB (the 9.21 look on it: 16.7). Three starts gave
+     * the same values. Measured there:
+     * <ul>
+     * <li>the ends are half circles (the exponent fitted 2.01);</li>
+     * <li>the rim: brightest 0.9 px inside the edge, fading over 2.1 px, brightened to x 1.01
+     * + 0.24; the full rim where the light falls (the top and the bottom, |n.light| to the 5.2),
+     * 13 % of it at the ends;</li>
+     * <li>the glow inside it: 0.13 at the edge, falling off over 12.8 px;</li>
+     * <li>the dark hairline just outside: 0.78 at its darkest, 1.0 px out, 1.1 px wide, as the
+     * edge's angle's sine to the 2.34 (the ends; none on the top and the bottom).</li>
+     * </ul>
+     * The rest (blur, colour, lens) is {@link SearchGlass}'s.
      */
     static float iosPillLook(float[] v, float px, float lensK) {
         v[0] = 0f;
-        // The rim: brightest 2.85 px inside the edge, fading over 2.33 px either side.
-        v[1] = 2.85f * px;
-        v[2] = Math.max(1f, 1.9f * px);
-        // The dark hairline just outside the edge (on black it shows nowhere).
-        v[3] = 0.49f * px;
-        v[4] = Math.max(1f, 1.3f * px);
-        // A fifth of the rim where the light does not fall (the ends); c * 1.15 + 0.04.
-        v[5] = 0.2f;
-        v[6] = 1.15f;
-        v[7] = 0.04f;
+        // The rim: brightest 0.9 px inside the edge, fading over 2.14 px either side.
+        v[1] = 0.9f * px;
+        v[2] = Math.max(1f, 2.14f * px);
+        // The dark hairline just outside the edge.
+        v[3] = 1.01f * px;
+        v[4] = Math.max(1f, 1.12f * px);
+        // 13 % of the rim where the light does not fall (the ends); c * 1.014 + 0.242.
+        v[5] = 0.13f;
+        v[6] = 1.014f;
+        v[7] = 0.242f;
         v[8] = Math.min(1f, Config.glassRim);
-        // The glow inside the rim: 0.12 at the edge, falling off over 9 px.
-        v[9] = 0.12f;
-        v[10] = 9f * px;
-        // The dark hairline: 0.55 at the default hairline setting (0.5), at most 1.
+        // The glow inside the rim: 0.132 at the edge, falling off over 12.8 px.
+        v[9] = 0.132f;
+        v[10] = 12.8f * px;
+        // The dark hairline: 0.78 at the default hairline setting (0.5), at most 1.
         v[11] = Math.min(1f, IOS_PILL_HAIRLINE * Config.glassHairline);
-        v[12] = 40f * px + 1f;
+        v[12] = 52f * px + 1f;
         v[16] = lensK;
         v[17] = 0f;
-        // The light on the top and the bottom: |n.light| to the 2.8.
-        v[18] = 2.8f;
-        // Superellipse ends (the corner as big as it gets: half the height).
+        // The light on the top and the bottom: |n.light| to the 5.2.
+        v[18] = 5.2f;
+        // Half circle ends.
         v[19] = IOS_PILL_CORNER_N;
         v[20] = 1f;
-        // The hairline at the ends: the sine of the edge's angle squared.
-        v[21] = 2f;
+        // The hairline at the ends: the sine of the edge's angle to the 2.34.
+        v[21] = 2.34f;
         return v[11] > 0f ? v[3] + v[4] + 0.5f : 0f;
     }
 

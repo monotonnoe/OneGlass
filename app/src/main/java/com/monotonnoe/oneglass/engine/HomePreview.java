@@ -530,7 +530,7 @@ final class HomePreview extends FrameLayout {
             drawGlass(canvas, 8, this.tmp, Config.corner * this.tmp.width(), Config.glassFolders && z2, min, f, i, z, false);
             drawFolderContent(canvas);
             drawLabel(canvas, this.ui.context.getString(R.string.preview_folder), this.folder);
-            drawGlass(canvas, 9, this.pill, this.pill.height() / 2.0f, Config.glassSearch && z2, (0.215f * Config.lensHeight) / 0.09f, (0.405f * Config.lensAmount) / 0.46f, i, z, true);
+            drawGlass(canvas, 9, this.pill, this.pill.height() / 2.0f, Config.glassSearch && z2, Math.min(0.5f, (0.162f * Config.lensHeight) / 0.22f), (0.355f * Config.lensAmount) / 0.4f, i, z, true);
             drawPillContent(canvas);
         }
     }
@@ -589,12 +589,12 @@ final class HomePreview extends FrameLayout {
             i5 = 0;
             i6 = 0;
         } else if (z3 && (i8 == 0 || !coloured(i8))) {
-            float min = Math.min(2.0f, i2 / 38.0f);
+            // 9.28: as the Home screen's pill (SearchGlass), whatever the glass opacity.
             this.samples[i].iosLook = true;
             this.samples[i].iosPill = true;
-            this.samples[i].gain = 1.0f - (0.04000002f * min);
-            this.samples[i].lift = (z2 ? 0.051f : 0.02f) * min;
-            this.samples[i].lensK = 1.8f;
+            this.samples[i].gain = 0.925f;
+            this.samples[i].lift = 0.019f;
+            this.samples[i].lensK = 1.57f;
             i5 = i4;
             i6 = 0;
         } else if (z3 || !IconBlur.isWhiteVeil(i3)) {
