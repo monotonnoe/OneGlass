@@ -1277,7 +1277,7 @@
 
     move/from16 v1, p5
 
-    invoke-static {v2, v0, v1}, Ldev/flexy/controlcenter/ContinuousCorners;->path(Landroid/graphics/Path;Landroid/graphics/RectF;F)Landroid/graphics/Path;
+    invoke-static {v2, v0, v1}, Ldev/flexy/controlcenter/Capsule;->path(Landroid/graphics/Path;Landroid/graphics/RectF;F)Landroid/graphics/Path;
 
     .line 1150
     move-object/from16 v0, p0
@@ -5050,6 +5050,12 @@
     move-result v0
 
     invoke-static {v1, v0}, Ljava/lang/Math;->max(FF)F
+
+    move-result v0
+
+    iget-object v6, p0, Ldev/flexy/controlcenter/FocusList;->from:Landroid/graphics/RectF;
+
+    invoke-static {p1, v6, v0, v2}, Ldev/flexy/controlcenter/PanelPlace;->shiftPt(Ldev/flexy/controlcenter/CCView;Landroid/graphics/RectF;FF)F
 
     move-result v0
 

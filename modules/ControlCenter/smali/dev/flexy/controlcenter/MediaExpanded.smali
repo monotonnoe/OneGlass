@@ -621,6 +621,16 @@
 
     .line 104
     :cond_6a
+    mul-float v1, v10, v2
+
+    add-float/2addr v1, v5
+
+    iget-object v7, p0, Ldev/flexy/controlcenter/MediaExpanded;->from:Landroid/graphics/RectF;
+
+    invoke-static {p1, v7, v0, v1}, Ldev/flexy/controlcenter/PanelPlace;->shiftPx(Ldev/flexy/controlcenter/CCView;Landroid/graphics/RectF;FF)F
+
+    move-result v0
+
     iget-object v1, p0, Ldev/flexy/controlcenter/MediaExpanded;->to:Landroid/graphics/RectF;
 
     div-float v6, v4, v8
@@ -636,7 +646,7 @@
     invoke-virtual {v1, v6, v0, v4, v5}, Landroid/graphics/RectF;->set(FFFF)V
 
     .line 105
-    const v0, 0x41ef3333    # 29.9f
+    const v0, 0x41e2cccd    # 28.35f
 
     mul-float/2addr v0, v2
 
@@ -1277,7 +1287,7 @@
     invoke-virtual {p1, v1}, Ldev/flexy/controlcenter/CCView;->gridRect(Landroid/graphics/RectF;)Landroid/graphics/RectF;
 
     .line 68
-    const v1, 0x41ef3333    # 29.9f
+    const v1, 0x41e2cccd    # 28.35f
 
     mul-float/2addr v0, v1
 

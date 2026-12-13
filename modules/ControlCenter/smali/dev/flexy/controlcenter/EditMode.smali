@@ -2823,7 +2823,7 @@
 
     if-lt v0, v1, :cond_9c
 
-    const v0, 0x41ef3333    # 29.9f
+    const v0, 0x41e2cccd    # 28.35f
 
     invoke-virtual {p1}, Ldev/flexy/controlcenter/CCView;->pt()F
 
@@ -5194,7 +5194,7 @@
 
     if-lt v2, v3, :cond_116
 
-    const v2, 0x41ef3333    # 29.9f
+    const v2, 0x41e2cccd    # 28.35f
 
     mul-float/2addr v2, v11
 
@@ -8759,7 +8759,7 @@
 
     move-result v2
 
-    invoke-static {v0, v1, v2}, Ldev/flexy/controlcenter/ContinuousCorners;->path(Landroid/graphics/Path;Landroid/graphics/RectF;F)Landroid/graphics/Path;
+    invoke-static {v0, v1, v2}, Ldev/flexy/controlcenter/Capsule;->path(Landroid/graphics/Path;Landroid/graphics/RectF;F)Landroid/graphics/Path;
 
     .line 733
     sget-object v0, Ldev/flexy/controlcenter/EditMode;->RING_PATH:Landroid/graphics/Path;

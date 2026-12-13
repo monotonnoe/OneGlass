@@ -8,7 +8,7 @@
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Ldev/flexy/controlcenter/NotifCenter;->closeTo(FFZ)V
+    value = Ldev/flexy/controlcenter/NotifCenter;->stepOpen()V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -22,20 +22,16 @@
 
 .field final synthetic val$from:F
 
-.field final synthetic val$to:F
-
 
 # direct methods
-.method constructor <init>(Ldev/flexy/controlcenter/NotifCenter;FF)V
-    .registers 4
+.method constructor <init>(Ldev/flexy/controlcenter/NotifCenter;F)V
+    .registers 3
     .annotation system Ldalvik/annotation/MethodParameters;
         accessFlags = {
             0x8010,
-            0x1010,
             0x1010
         }
         names = {
-            null,
             null,
             null
         }
@@ -47,10 +43,8 @@
         }
     .end annotation
 
-    .line 815
+    .line 705
     iput p2, p0, Ldev/flexy/controlcenter/NotifCenter$4;->val$from:F
-
-    iput p3, p0, Ldev/flexy/controlcenter/NotifCenter$4;->val$to:F
 
     iput-object p1, p0, Ldev/flexy/controlcenter/NotifCenter$4;->this$0:Ldev/flexy/controlcenter/NotifCenter;
 
@@ -62,18 +56,12 @@
 
 # virtual methods
 .method public onAnimationUpdate(Landroid/animation/ValueAnimator;)V
-    .registers 6
+    .registers 5
 
-    .line 818
+    .line 708
     iget-object v0, p0, Ldev/flexy/controlcenter/NotifCenter$4;->this$0:Ldev/flexy/controlcenter/NotifCenter;
 
     iget v1, p0, Ldev/flexy/controlcenter/NotifCenter$4;->val$from:F
-
-    iget v2, p0, Ldev/flexy/controlcenter/NotifCenter$4;->val$to:F
-
-    iget v3, p0, Ldev/flexy/controlcenter/NotifCenter$4;->val$from:F
-
-    sub-float/2addr v2, v3
 
     invoke-virtual {p1}, Landroid/animation/ValueAnimator;->getAnimatedValue()Ljava/lang/Object;
 
@@ -85,18 +73,25 @@
 
     move-result p1
 
-    mul-float/2addr v2, p1
+    const/high16 v2, 0x3f800000    # 1.0f
 
-    add-float/2addr v1, v2
+    sub-float/2addr v2, p1
 
-    # invokes: Ldev/flexy/controlcenter/NotifCenter;->setCloseLift(F)V
-    invoke-static {v0, v1}, Ldev/flexy/controlcenter/NotifCenter;->access$600(Ldev/flexy/controlcenter/NotifCenter;F)V
+    mul-float/2addr v1, v2
 
-    .line 819
+    # setter for: Ldev/flexy/controlcenter/NotifCenter;->openL:F
+    invoke-static {v0, v1}, Ldev/flexy/controlcenter/NotifCenter;->access$502(Ldev/flexy/controlcenter/NotifCenter;F)F
+
+    .line 709
+    iget-object p1, p0, Ldev/flexy/controlcenter/NotifCenter$4;->this$0:Ldev/flexy/controlcenter/NotifCenter;
+
+    invoke-virtual {p1}, Ldev/flexy/controlcenter/NotifCenter;->invalidate()V
+
+    .line 710
     iget-object p1, p0, Ldev/flexy/controlcenter/NotifCenter$4;->this$0:Ldev/flexy/controlcenter/NotifCenter;
 
     invoke-static {p1}, Ldev/flexy/controlcenter/HiFps;->on(Landroid/view/View;)V
 
-    .line 820
+    .line 711
     return-void
 .end method

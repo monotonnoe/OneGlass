@@ -88,7 +88,7 @@ final class LiquidGlass {
     static final float IOS_PILL_CORNER_N = 2.2f;
     static final float IOS_PILL_FACE = 0.71f;
     static final float IOS_PILL_GAIN = 0.93f;
-    static final float IOS_PILL_HAIRLINE = 0.15f;
+    static final float IOS_PILL_HAIRLINE = 1.1f;
     static final float IOS_PILL_LENS_AMOUNT = 0.405f;
     static final float IOS_PILL_LENS_HEIGHT = 0.215f;
     static final float IOS_PILL_LENS_K = 1.8f;
@@ -1617,33 +1617,41 @@ final class LiquidGlass {
      * 255; the 8.71 look, 5.0). On black: fill 13, the rim 66-72 at the top and bottom, 2-3 px
      * in from the edge, faint at the ends, and a short glow inside it. The ends are half
      * superellipses ({@link #IOS_PILL_CORNER_N}), not half circles.
+     * <p>
+     * 9.21: the overlays refitted to the user's reference (a 1080 px home screen, the pill on a
+     * light lavender blur): a dark hairline at the ends (53 % at the far left and right, as the
+     * sine squared of the edge's angle, none on the top and the bottom), a narrower brighter
+     * rim on the top and the bottom, a softer and longer glow; the simulated shader matches it
+     * to 9 levels rms (the 9.20 look, 19).
      */
     static float iosPillLook(float[] v, float px, float lensK) {
         v[0] = 0f;
         // The rim: brightest 2.85 px inside the edge, fading over 2.33 px either side.
         v[1] = 2.85f * px;
-        v[2] = Math.max(1f, 2.33f * px);
+        v[2] = Math.max(1f, 1.9f * px);
         // The dark hairline just outside the edge (on black it shows nowhere).
         v[3] = 0.49f * px;
         v[4] = Math.max(1f, 1.3f * px);
-        // An eighth of the rim where the light does not fall (the ends); c * 1.23 + 0.062.
-        v[5] = 0.121f;
-        v[6] = 1.23f;
-        v[7] = 0.062f;
+        // A fifth of the rim where the light does not fall (the ends); c * 1.15 + 0.04.
+        v[5] = 0.2f;
+        v[6] = 1.15f;
+        v[7] = 0.04f;
         v[8] = Math.min(1f, Config.glassRim);
-        // The glow inside the rim: 0.211 at the edge, falling off over 4.8 px.
-        v[9] = 0.211f;
-        v[10] = 4.8f * px;
-        v[11] = IOS_PILL_HAIRLINE * Math.min(1f, Config.glassHairline);
+        // The glow inside the rim: 0.12 at the edge, falling off over 9 px.
+        v[9] = 0.12f;
+        v[10] = 9f * px;
+        // The dark hairline: 0.55 at the default hairline setting (0.5), at most 1.
+        v[11] = Math.min(1f, IOS_PILL_HAIRLINE * Config.glassHairline);
         v[12] = 40f * px + 1f;
         v[16] = lensK;
         v[17] = 0f;
-        // The light on the top and the bottom: |n.light| to the 4.48.
-        v[18] = 4.48f;
+        // The light on the top and the bottom: |n.light| to the 2.8.
+        v[18] = 2.8f;
         // Superellipse ends (the corner as big as it gets: half the height).
         v[19] = IOS_PILL_CORNER_N;
         v[20] = 1f;
-        v[21] = 2.8f;
+        // The hairline at the ends: the sine of the edge's angle squared.
+        v[21] = 2f;
         return v[11] > 0f ? v[3] + v[4] + 0.5f : 0f;
     }
 

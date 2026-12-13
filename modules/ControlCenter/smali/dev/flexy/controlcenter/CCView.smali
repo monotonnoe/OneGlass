@@ -13862,7 +13862,7 @@
     .line 5545
     iget-object v1, p0, Ldev/flexy/controlcenter/CCView;->path:Landroid/graphics/Path;
 
-    invoke-static {v1, p3, p4}, Ldev/flexy/controlcenter/ContinuousCorners;->path(Landroid/graphics/Path;Landroid/graphics/RectF;F)Landroid/graphics/Path;
+    invoke-static {v1, p3, p4}, Ldev/flexy/controlcenter/Capsule;->path(Landroid/graphics/Path;Landroid/graphics/RectF;F)Landroid/graphics/Path;
 
     .line 5546
     iget-object v1, p0, Ldev/flexy/controlcenter/CCView;->path:Landroid/graphics/Path;
@@ -13967,7 +13967,7 @@
 
     sub-float v0, p4, v0
 
-    invoke-static {v1, v2, v0}, Ldev/flexy/controlcenter/ContinuousCorners;->path(Landroid/graphics/Path;Landroid/graphics/RectF;F)Landroid/graphics/Path;
+    invoke-static {v1, v2, v0}, Ldev/flexy/controlcenter/Capsule;->path(Landroid/graphics/Path;Landroid/graphics/RectF;F)Landroid/graphics/Path;
 
     .line 5559
     iget-object v0, p0, Ldev/flexy/controlcenter/CCView;->path:Landroid/graphics/Path;
@@ -28181,7 +28181,7 @@
     .line 5948
     iget-object v0, p0, Ldev/flexy/controlcenter/CCView;->path:Landroid/graphics/Path;
 
-    invoke-static {v0, p3, p4}, Ldev/flexy/controlcenter/ContinuousCorners;->path(Landroid/graphics/Path;Landroid/graphics/RectF;F)Landroid/graphics/Path;
+    invoke-static {v0, p3, p4}, Ldev/flexy/controlcenter/Capsule;->path(Landroid/graphics/Path;Landroid/graphics/RectF;F)Landroid/graphics/Path;
 
     .line 5949
     iget-object v0, p0, Ldev/flexy/controlcenter/CCView;->path:Landroid/graphics/Path;
@@ -29223,7 +29223,7 @@
     .line 5902
     iget-object v0, p0, Ldev/flexy/controlcenter/CCView;->path:Landroid/graphics/Path;
 
-    invoke-static {v0, p2, p3}, Ldev/flexy/controlcenter/ContinuousCorners;->path(Landroid/graphics/Path;Landroid/graphics/RectF;F)Landroid/graphics/Path;
+    invoke-static {v0, p2, p3}, Ldev/flexy/controlcenter/Capsule;->path(Landroid/graphics/Path;Landroid/graphics/RectF;F)Landroid/graphics/Path;
 
     .line 5903
     iget-object v0, p0, Ldev/flexy/controlcenter/CCView;->path:Landroid/graphics/Path;
@@ -29282,7 +29282,7 @@
     .registers 3
 
     .prologue
-    const v1, 0x416fd70a    # 14.99f
+    const v1, 0x4125eb85    # 10.37f
 
     .line 2155
     iget-boolean v0, p0, Ldev/flexy/controlcenter/CCView;->landscape:Z
@@ -30355,7 +30355,7 @@
 
     .line 2214
     :cond_23
-    const v0, 0x439f5852    # 318.69f
+    const v0, 0x43986a3d    # 304.83f
 
     .line 2215
     iget v1, p0, Ldev/flexy/controlcenter/CCView;->frameX:F
@@ -33522,7 +33522,7 @@
 
     iget-object v0, p0, Ldev/flexy/controlcenter/CCView;->path:Landroid/graphics/Path;
 
-    invoke-static {v0, p2, p4}, Ldev/flexy/controlcenter/ContinuousCorners;->path(Landroid/graphics/Path;Landroid/graphics/RectF;F)Landroid/graphics/Path;
+    invoke-static {v0, p2, p4}, Ldev/flexy/controlcenter/Capsule;->path(Landroid/graphics/Path;Landroid/graphics/RectF;F)Landroid/graphics/Path;
 
     .line 5917
     :goto_9

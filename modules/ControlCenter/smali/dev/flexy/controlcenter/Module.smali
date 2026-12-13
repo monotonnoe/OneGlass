@@ -282,9 +282,8 @@
 
     .prologue
     .line 169
-    invoke-virtual {p0}, Ldev/flexy/controlcenter/Module;->isPlatter()Z
-
-    move-result v0
+    # 3.11: every module's shape is continuous (Capsule: iOS's capsule ends; circles stay circles)
+    const/4 v0, 0x1
 
     return v0
 .end method
@@ -701,7 +700,7 @@
 
     .line 162
     :goto_1c
-    const v1, 0x41ef3333    # 29.9f
+    const v1, 0x41e2cccd    # 28.35f
 
     invoke-virtual {p1}, Ldev/flexy/controlcenter/CCView;->pt()F
 

@@ -8,7 +8,7 @@
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Ldev/flexy/controlcenter/NotifCenter;->bandBack(F)Z
+    value = Ldev/flexy/controlcenter/NotifCenter;->endPage(Landroid/view/MotionEvent;FZ)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -20,13 +20,13 @@
 # instance fields
 .field final synthetic this$0:Ldev/flexy/controlcenter/NotifCenter;
 
-.field final synthetic val$end:F
+.field final synthetic val$jump:Z
 
-.field final synthetic val$from:F
+.field final synthetic val$jumped:[Z
 
 
 # direct methods
-.method constructor <init>(Ldev/flexy/controlcenter/NotifCenter;FF)V
+.method constructor <init>(Ldev/flexy/controlcenter/NotifCenter;Z[Z)V
     .registers 4
     .annotation system Ldalvik/annotation/MethodParameters;
         accessFlags = {
@@ -47,10 +47,10 @@
         }
     .end annotation
 
-    .line 4876
-    iput p2, p0, Ldev/flexy/controlcenter/NotifCenter$20;->val$from:F
+    .line 4821
+    iput-boolean p2, p0, Ldev/flexy/controlcenter/NotifCenter$20;->val$jump:Z
 
-    iput p3, p0, Ldev/flexy/controlcenter/NotifCenter$20;->val$end:F
+    iput-object p3, p0, Ldev/flexy/controlcenter/NotifCenter$20;->val$jumped:[Z
 
     iput-object p1, p0, Ldev/flexy/controlcenter/NotifCenter$20;->this$0:Ldev/flexy/controlcenter/NotifCenter;
 
@@ -62,18 +62,10 @@
 
 # virtual methods
 .method public onAnimationUpdate(Landroid/animation/ValueAnimator;)V
-    .registers 6
+    .registers 5
 
-    .line 4879
+    .line 4824
     iget-object v0, p0, Ldev/flexy/controlcenter/NotifCenter$20;->this$0:Ldev/flexy/controlcenter/NotifCenter;
-
-    iget v1, p0, Ldev/flexy/controlcenter/NotifCenter$20;->val$from:F
-
-    iget v2, p0, Ldev/flexy/controlcenter/NotifCenter$20;->val$end:F
-
-    iget v3, p0, Ldev/flexy/controlcenter/NotifCenter$20;->val$from:F
-
-    sub-float/2addr v2, v3
 
     invoke-virtual {p1}, Landroid/animation/ValueAnimator;->getAnimatedValue()Ljava/lang/Object;
 
@@ -85,18 +77,63 @@
 
     move-result p1
 
-    mul-float/2addr v2, p1
+    # invokes: Ldev/flexy/controlcenter/NotifCenter;->setPageTx(F)V
+    invoke-static {v0, p1}, Ldev/flexy/controlcenter/NotifCenter;->access$4100(Ldev/flexy/controlcenter/NotifCenter;F)V
 
-    add-float/2addr v1, v2
+    .line 4826
+    iget-boolean p1, p0, Ldev/flexy/controlcenter/NotifCenter$20;->val$jump:Z
 
-    # setter for: Ldev/flexy/controlcenter/NotifCenter;->scrollY:F
-    invoke-static {v0, v1}, Ldev/flexy/controlcenter/NotifCenter;->access$4502(Ldev/flexy/controlcenter/NotifCenter;F)F
+    if-eqz p1, :cond_3d
 
-    .line 4880
+    iget-object p1, p0, Ldev/flexy/controlcenter/NotifCenter$20;->val$jumped:[Z
+
+    const/4 v0, 0x0
+
+    aget-boolean p1, p1, v0
+
+    if-nez p1, :cond_3d
+
     iget-object p1, p0, Ldev/flexy/controlcenter/NotifCenter$20;->this$0:Ldev/flexy/controlcenter/NotifCenter;
 
-    invoke-virtual {p1}, Ldev/flexy/controlcenter/NotifCenter;->invalidate()V
+    # getter for: Ldev/flexy/controlcenter/NotifCenter;->pageTx:F
+    invoke-static {p1}, Ldev/flexy/controlcenter/NotifCenter;->access$4200(Ldev/flexy/controlcenter/NotifCenter;)F
 
-    .line 4881
+    move-result p1
+
+    invoke-static {p1}, Ljava/lang/Math;->abs(F)F
+
+    move-result p1
+
+    iget-object v1, p0, Ldev/flexy/controlcenter/NotifCenter$20;->this$0:Ldev/flexy/controlcenter/NotifCenter;
+
+    invoke-virtual {v1}, Ldev/flexy/controlcenter/NotifCenter;->getWidth()I
+
+    move-result v1
+
+    int-to-float v1, v1
+
+    const v2, 0x3f666666    # 0.9f
+
+    mul-float/2addr v1, v2
+
+    cmpl-float p1, p1, v1
+
+    if-ltz p1, :cond_3d
+
+    .line 4827
+    iget-object p1, p0, Ldev/flexy/controlcenter/NotifCenter$20;->val$jumped:[Z
+
+    const/4 v1, 0x1
+
+    aput-boolean v1, p1, v0
+
+    .line 4828
+    iget-object p1, p0, Ldev/flexy/controlcenter/NotifCenter$20;->this$0:Ldev/flexy/controlcenter/NotifCenter;
+
+    # invokes: Ldev/flexy/controlcenter/NotifCenter;->switchToControlCenter()V
+    invoke-static {p1}, Ldev/flexy/controlcenter/NotifCenter;->access$4300(Ldev/flexy/controlcenter/NotifCenter;)V
+
+    .line 4830
+    :cond_3d
     return-void
 .end method

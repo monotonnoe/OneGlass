@@ -1554,7 +1554,7 @@
     .line 600
     if-eqz v8, :cond_8c
 
-    const v3, 0x41ef3333    # 29.9f
+    const v3, 0x41e2cccd    # 28.35f
 
     mul-float v3, v3, v28
 

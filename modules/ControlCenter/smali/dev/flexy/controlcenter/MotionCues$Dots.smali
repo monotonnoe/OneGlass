@@ -46,7 +46,7 @@
 .method static constructor <clinit>()V
     .registers 2
 
-    .line 380
+    .line 407
     const/4 v0, 0x7
 
     new-array v1, v0, [F
@@ -55,7 +55,7 @@
 
     sput-object v1, Ldev/flexy/controlcenter/MotionCues$Dots;->LEFT:[F
 
-    .line 381
+    .line 408
     new-array v0, v0, [F
 
     fill-array-data v0, :array_22
@@ -90,10 +90,10 @@
 .method constructor <init>(Landroid/content/Context;)V
     .registers 4
 
-    .line 394
+    .line 421
     invoke-direct {p0, p1}, Landroid/view/View;-><init>(Landroid/content/Context;)V
 
-    .line 382
+    .line 409
     new-instance v0, Landroid/graphics/Paint;
 
     const/4 v1, 0x1
@@ -102,14 +102,14 @@
 
     iput-object v0, p0, Ldev/flexy/controlcenter/MotionCues$Dots;->fill:Landroid/graphics/Paint;
 
-    .line 383
+    .line 410
     new-instance v0, Landroid/graphics/Paint;
 
     invoke-direct {v0, v1}, Landroid/graphics/Paint;-><init>(I)V
 
     iput-object v0, p0, Ldev/flexy/controlcenter/MotionCues$Dots;->ring:Landroid/graphics/Paint;
 
-    .line 395
+    .line 422
     invoke-virtual {p1}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
 
     move-result-object p1
@@ -122,33 +122,33 @@
 
     iput p1, p0, Ldev/flexy/controlcenter/MotionCues$Dots;->d:F
 
-    .line 396
+    .line 423
     iget-object p1, p0, Ldev/flexy/controlcenter/MotionCues$Dots;->fill:Landroid/graphics/Paint;
 
     const v0, -0xd000001
 
     invoke-virtual {p1, v0}, Landroid/graphics/Paint;->setColor(I)V
 
-    .line 397
+    .line 424
     iget-object p1, p0, Ldev/flexy/controlcenter/MotionCues$Dots;->ring:Landroid/graphics/Paint;
 
     const/high16 v0, 0x40000000    # 2.0f
 
     invoke-virtual {p1, v0}, Landroid/graphics/Paint;->setColor(I)V
 
-    .line 398
+    .line 425
     const/4 p1, 0x0
 
     invoke-virtual {p0, p1}, Ldev/flexy/controlcenter/MotionCues$Dots;->setWillNotDraw(Z)V
 
-    .line 399
+    .line 426
     return-void
 .end method
 
 .method private static clamp(FF)F
     .registers 4
 
-    .line 425
+    .line 452
     neg-float v0, p1
 
     cmpg-float v1, p0, v0
@@ -174,7 +174,7 @@
 .method private dot(Landroid/graphics/Canvas;FFF)V
     .registers 7
 
-    .line 450
+    .line 477
     const v0, 0x3f666666    # 0.9f
 
     iget v1, p0, Ldev/flexy/controlcenter/MotionCues$Dots;->d:F
@@ -187,12 +187,12 @@
 
     invoke-virtual {p1, p2, p3, v1, v0}, Landroid/graphics/Canvas;->drawCircle(FFFLandroid/graphics/Paint;)V
 
-    .line 451
+    .line 478
     iget-object v0, p0, Ldev/flexy/controlcenter/MotionCues$Dots;->fill:Landroid/graphics/Paint;
 
     invoke-virtual {p1, p2, p3, p4, v0}, Landroid/graphics/Canvas;->drawCircle(FFFLandroid/graphics/Paint;)V
 
-    .line 452
+    .line 479
     return-void
 .end method
 
@@ -201,14 +201,14 @@
 .method fadeIn()V
     .registers 3
 
-    .line 402
+    .line 429
     invoke-static {}, Landroid/os/SystemClock;->uptimeMillis()J
 
     move-result-wide v0
 
     iput-wide v0, p0, Ldev/flexy/controlcenter/MotionCues$Dots;->shownAt:J
 
-    .line 403
+    .line 430
     const/4 v0, 0x0
 
     iput v0, p0, Ldev/flexy/controlcenter/MotionCues$Dots;->vy:F
@@ -223,17 +223,17 @@
 
     iput v0, p0, Ldev/flexy/controlcenter/MotionCues$Dots;->ox:F
 
-    .line 404
+    .line 431
     invoke-virtual {p0}, Ldev/flexy/controlcenter/MotionCues$Dots;->invalidate()V
 
-    .line 405
+    .line 432
     return-void
 .end method
 
 .method feed(FFF)V
     .registers 8
 
-    .line 410
+    .line 437
     const/high16 v0, 0x40e00000    # 7.0f
 
     mul-float/2addr v0, p3
@@ -244,7 +244,7 @@
 
     move-result v0
 
-    .line 411
+    .line 438
     iget v1, p0, Ldev/flexy/controlcenter/MotionCues$Dots;->fx:F
 
     iget v2, p0, Ldev/flexy/controlcenter/MotionCues$Dots;->fx:F
@@ -257,7 +257,7 @@
 
     iput v1, p0, Ldev/flexy/controlcenter/MotionCues$Dots;->fx:F
 
-    .line 412
+    .line 439
     iget p1, p0, Ldev/flexy/controlcenter/MotionCues$Dots;->fy:F
 
     iget v1, p0, Ldev/flexy/controlcenter/MotionCues$Dots;->fy:F
@@ -270,7 +270,7 @@
 
     iput p1, p0, Ldev/flexy/controlcenter/MotionCues$Dots;->fy:F
 
-    .line 413
+    .line 440
     iget p1, p0, Ldev/flexy/controlcenter/MotionCues$Dots;->fx:F
 
     neg-float p1, p1
@@ -293,7 +293,7 @@
 
     move-result p1
 
-    .line 414
+    .line 441
     iget v0, p0, Ldev/flexy/controlcenter/MotionCues$Dots;->fy:F
 
     mul-float/2addr v0, p2
@@ -310,13 +310,13 @@
 
     move-result p2
 
-    .line 415
+    .line 442
     nop
 
-    .line 416
+    .line 443
     nop
 
-    .line 417
+    .line 444
     iget v0, p0, Ldev/flexy/controlcenter/MotionCues$Dots;->vx:F
 
     iget v1, p0, Ldev/flexy/controlcenter/MotionCues$Dots;->ox:F
@@ -341,7 +341,7 @@
 
     iput v0, p0, Ldev/flexy/controlcenter/MotionCues$Dots;->vx:F
 
-    .line 418
+    .line 445
     iget p1, p0, Ldev/flexy/controlcenter/MotionCues$Dots;->vy:F
 
     iget v0, p0, Ldev/flexy/controlcenter/MotionCues$Dots;->oy:F
@@ -362,7 +362,7 @@
 
     iput p1, p0, Ldev/flexy/controlcenter/MotionCues$Dots;->vy:F
 
-    .line 419
+    .line 446
     iget p1, p0, Ldev/flexy/controlcenter/MotionCues$Dots;->ox:F
 
     iget p2, p0, Ldev/flexy/controlcenter/MotionCues$Dots;->vx:F
@@ -373,7 +373,7 @@
 
     iput p1, p0, Ldev/flexy/controlcenter/MotionCues$Dots;->ox:F
 
-    .line 420
+    .line 447
     iget p1, p0, Ldev/flexy/controlcenter/MotionCues$Dots;->oy:F
 
     iget p2, p0, Ldev/flexy/controlcenter/MotionCues$Dots;->vy:F
@@ -384,27 +384,27 @@
 
     iput p1, p0, Ldev/flexy/controlcenter/MotionCues$Dots;->oy:F
 
-    .line 421
+    .line 448
     invoke-virtual {p0}, Ldev/flexy/controlcenter/MotionCues$Dots;->postInvalidateOnAnimation()V
 
-    .line 422
+    .line 449
     return-void
 .end method
 
 .method protected onDraw(Landroid/graphics/Canvas;)V
     .registers 14
 
-    .line 430
+    .line 457
     invoke-virtual {p0}, Ldev/flexy/controlcenter/MotionCues$Dots;->getWidth()I
 
     move-result v0
 
-    .line 431
+    .line 458
     invoke-virtual {p0}, Ldev/flexy/controlcenter/MotionCues$Dots;->getHeight()I
 
     move-result v1
 
-    .line 432
+    .line 459
     invoke-static {}, Landroid/os/SystemClock;->uptimeMillis()J
 
     move-result-wide v2
@@ -425,7 +425,7 @@
 
     move-result v2
 
-    .line 433
+    .line 460
     iget-object v4, p0, Ldev/flexy/controlcenter/MotionCues$Dots;->fill:Landroid/graphics/Paint;
 
     const/high16 v5, 0x43720000    # 242.0f
@@ -436,7 +436,7 @@
 
     invoke-virtual {v4, v5}, Landroid/graphics/Paint;->setAlpha(I)V
 
-    .line 434
+    .line 461
     iget-object v4, p0, Ldev/flexy/controlcenter/MotionCues$Dots;->ring:Landroid/graphics/Paint;
 
     const/high16 v5, 0x42800000    # 64.0f
@@ -447,14 +447,14 @@
 
     invoke-virtual {v4, v5}, Landroid/graphics/Paint;->setAlpha(I)V
 
-    .line 435
+    .line 462
     const v4, 0x40466666    # 3.1f
 
     iget v5, p0, Ldev/flexy/controlcenter/MotionCues$Dots;->d:F
 
     mul-float/2addr v5, v4
 
-    .line 436
+    .line 463
     iget v4, p0, Ldev/flexy/controlcenter/MotionCues$Dots;->d:F
 
     const/high16 v6, 0x41500000    # 13.0f
@@ -465,7 +465,7 @@
 
     add-float/2addr v4, v7
 
-    .line 437
+    .line 464
     int-to-float v0, v0
 
     iget v7, p0, Ldev/flexy/controlcenter/MotionCues$Dots;->d:F
@@ -478,7 +478,7 @@
 
     add-float/2addr v0, v6
 
-    .line 438
+    .line 465
     sget-object v6, Ldev/flexy/controlcenter/MotionCues$Dots;->LEFT:[F
 
     array-length v7, v6
@@ -492,7 +492,7 @@
 
     aget v10, v6, v9
 
-    .line 439
+    .line 466
     int-to-float v11, v1
 
     mul-float/2addr v11, v10
@@ -503,12 +503,12 @@
 
     invoke-direct {p0, p1, v4, v11, v5}, Ldev/flexy/controlcenter/MotionCues$Dots;->dot(Landroid/graphics/Canvas;FFF)V
 
-    .line 438
+    .line 465
     add-int/lit8 v9, v9, 0x1
 
     goto :goto_46
 
-    .line 441
+    .line 468
     :cond_55
     sget-object v4, Ldev/flexy/controlcenter/MotionCues$Dots;->RIGHT:[F
 
@@ -519,7 +519,7 @@
 
     aget v7, v4, v8
 
-    .line 442
+    .line 469
     int-to-float v9, v1
 
     mul-float/2addr v9, v7
@@ -530,21 +530,21 @@
 
     invoke-direct {p0, p1, v0, v9, v5}, Ldev/flexy/controlcenter/MotionCues$Dots;->dot(Landroid/graphics/Canvas;FFF)V
 
-    .line 441
+    .line 468
     add-int/lit8 v8, v8, 0x1
 
     goto :goto_58
 
-    .line 444
+    .line 471
     :cond_67
     cmpg-float p1, v2, v3
 
     if-gez p1, :cond_6e
 
-    .line 445
+    .line 472
     invoke-virtual {p0}, Ldev/flexy/controlcenter/MotionCues$Dots;->postInvalidateOnAnimation()V
 
-    .line 447
+    .line 474
     :cond_6e
     return-void
 .end method

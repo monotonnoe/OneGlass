@@ -4,7 +4,7 @@
 
 | Модуль | Пакет | Версия | Что делает | Подпись сборки |
 |---|---|---|---|---|
-| [ControlCenter](ControlCenter/) | `dev.flexy.controlcenter` | 3.08 | Пункт управления iOS вместо быстрых настроек System UI и центр уведомлений iOS | ключ OneGlass |
+| [ControlCenter](ControlCenter/) | `dev.flexy.controlcenter` | 3.27 (3.26 + правки для Fold) | Пункт управления iOS вместо быстрых настроек System UI и центр уведомлений iOS | ключ OneGlass |
 | [ControlCenter-2.73-fold](ControlCenter-2.73-fold/) | `dev.flexy.controlcenter` | 2.73 + правки | Сборка 2.73 с правками под Galaxy Z Fold: внутренний экран, колонка уведомлений, переходы за пальцем | ключ OneGlass |
 | [SquareWidgets](SquareWidgets/) | `dev.flexy.squarewidgets` | 1.31 | Квадратные виджеты и сетка iOS на рабочем столе One UI Home | ключ OneGlass |
 | [SearchPill](SearchPill/) | `dev.flexy.searchpill` | 1.17 | Капсула «Поиск» над доком One UI Home | исходный ключ `searchpill` (APK без изменений) |

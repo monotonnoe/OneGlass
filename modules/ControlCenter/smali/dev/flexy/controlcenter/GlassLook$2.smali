@@ -32,7 +32,7 @@
         }
     .end annotation
 
-    .line 252
+    .line 253
     iput-object p1, p0, Ldev/flexy/controlcenter/GlassLook$2;->val$prefs:Landroid/content/SharedPreferences;
 
     iput-object p2, p0, Ldev/flexy/controlcenter/GlassLook$2;->val$activity:Landroid/app/Activity;
@@ -47,7 +47,7 @@
 .method public onChanged(Z)V
     .registers 4
 
-    .line 255
+    .line 256
     iget-object v0, p0, Ldev/flexy/controlcenter/GlassLook$2;->val$prefs:Landroid/content/SharedPreferences;
 
     invoke-interface {v0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
@@ -62,12 +62,12 @@
 
     invoke-interface {p1}, Landroid/content/SharedPreferences$Editor;->commit()Z
 
-    .line 256
+    .line 257
     iget-object p1, p0, Ldev/flexy/controlcenter/GlassLook$2;->val$activity:Landroid/app/Activity;
 
     # invokes: Ldev/flexy/controlcenter/GlassLook;->notifyChange(Landroid/app/Activity;)V
     invoke-static {p1}, Ldev/flexy/controlcenter/GlassLook;->access$200(Landroid/app/Activity;)V
 
-    .line 257
+    .line 258
     return-void
 .end method

@@ -8,7 +8,7 @@
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Ldev/flexy/controlcenter/NotifCenter;->slideTab(IF)V
+    value = Ldev/flexy/controlcenter/NotifCenter;->bandBack(F)Z
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -20,9 +20,9 @@
 # instance fields
 .field final synthetic this$0:Ldev/flexy/controlcenter/NotifCenter;
 
-.field final synthetic val$from:F
+.field final synthetic val$end:F
 
-.field final synthetic val$to:F
+.field final synthetic val$from:F
 
 
 # direct methods
@@ -47,10 +47,10 @@
         }
     .end annotation
 
-    .line 5424
+    .line 4933
     iput p2, p0, Ldev/flexy/controlcenter/NotifCenter$22;->val$from:F
 
-    iput p3, p0, Ldev/flexy/controlcenter/NotifCenter$22;->val$to:F
+    iput p3, p0, Ldev/flexy/controlcenter/NotifCenter$22;->val$end:F
 
     iput-object p1, p0, Ldev/flexy/controlcenter/NotifCenter$22;->this$0:Ldev/flexy/controlcenter/NotifCenter;
 
@@ -64,12 +64,12 @@
 .method public onAnimationUpdate(Landroid/animation/ValueAnimator;)V
     .registers 6
 
-    .line 5427
+    .line 4936
     iget-object v0, p0, Ldev/flexy/controlcenter/NotifCenter$22;->this$0:Ldev/flexy/controlcenter/NotifCenter;
 
     iget v1, p0, Ldev/flexy/controlcenter/NotifCenter$22;->val$from:F
 
-    iget v2, p0, Ldev/flexy/controlcenter/NotifCenter$22;->val$to:F
+    iget v2, p0, Ldev/flexy/controlcenter/NotifCenter$22;->val$end:F
 
     iget v3, p0, Ldev/flexy/controlcenter/NotifCenter$22;->val$from:F
 
@@ -89,14 +89,14 @@
 
     add-float/2addr v1, v2
 
-    # setter for: Ldev/flexy/controlcenter/NotifCenter;->tabPos:F
-    invoke-static {v0, v1}, Ldev/flexy/controlcenter/NotifCenter;->access$5102(Ldev/flexy/controlcenter/NotifCenter;F)F
+    # setter for: Ldev/flexy/controlcenter/NotifCenter;->scrollY:F
+    invoke-static {v0, v1}, Ldev/flexy/controlcenter/NotifCenter;->access$4602(Ldev/flexy/controlcenter/NotifCenter;F)F
 
-    .line 5428
+    .line 4937
     iget-object p1, p0, Ldev/flexy/controlcenter/NotifCenter$22;->this$0:Ldev/flexy/controlcenter/NotifCenter;
 
     invoke-virtual {p1}, Ldev/flexy/controlcenter/NotifCenter;->invalidate()V
 
-    .line 5429
+    .line 4938
     return-void
 .end method

@@ -611,6 +611,12 @@
     invoke-virtual {v4, v5, v6, v0, v1}, Landroid/graphics/RectF;->set(FFFF)V
 
     .line 390
+    iget-object v0, p0, Ldev/flexy/controlcenter/Panel;->from:Landroid/graphics/RectF;
+
+    iget-object v1, p0, Ldev/flexy/controlcenter/Panel;->to:Landroid/graphics/RectF;
+
+    invoke-static {p1, v0, v1}, Ldev/flexy/controlcenter/PanelPlace;->shiftRect(Ldev/flexy/controlcenter/CCView;Landroid/graphics/RectF;Landroid/graphics/RectF;)V
+
     return-void
 .end method
 

@@ -18,7 +18,7 @@
 .method constructor <init>()V
     .registers 1
 
-    .line 1143
+    .line 1135
     invoke-direct {p0}, Lde/robv/android/xposed/XC_MethodHook;-><init>()V
 
     return-void
@@ -26,45 +26,45 @@
 
 
 # virtual methods
-.method protected beforeHookedMethod(Lde/robv/android/xposed/XC_MethodHook$MethodHookParam;)V
+.method protected afterHookedMethod(Lde/robv/android/xposed/XC_MethodHook$MethodHookParam;)V
     .registers 3
 
-    .line 1146
-    # getter for: Ldev/flexy/controlcenter/NotifCenter;->self:Ljava/lang/ref/WeakReference;
-    invoke-static {}, Ldev/flexy/controlcenter/NotifCenter;->access$000()Ljava/lang/ref/WeakReference;
-
-    move-result-object v0
-
-    invoke-virtual {v0}, Ljava/lang/ref/WeakReference;->get()Ljava/lang/Object;
-
-    move-result-object v0
-
-    check-cast v0, Ldev/flexy/controlcenter/NotifCenter;
-
-    .line 1147
-    if-eqz v0, :cond_1f
-
-    # getter for: Ldev/flexy/controlcenter/NotifCenter;->shown:Z
-    invoke-static {v0}, Ldev/flexy/controlcenter/NotifCenter;->access$100(Ldev/flexy/controlcenter/NotifCenter;)Z
-
-    move-result v0
-
-    if-eqz v0, :cond_1f
-
+    .line 1139
+    :try_start_0
     iget-object v0, p1, Lde/robv/android/xposed/XC_MethodHook$MethodHookParam;->thisObject:Ljava/lang/Object;
 
-    invoke-static {v0}, Ldev/flexy/controlcenter/NotifCenter;->isHidden(Ljava/lang/Object;)Z
+    instance-of v0, v0, Landroid/service/notification/NotificationListenerService;
 
-    move-result v0
+    if-eqz v0, :cond_d
 
-    if-eqz v0, :cond_1f
+    .line 1140
+    iget-object p1, p1, Lde/robv/android/xposed/XC_MethodHook$MethodHookParam;->thisObject:Ljava/lang/Object;
 
-    .line 1148
-    sget-object v0, Ljava/lang/Boolean;->FALSE:Ljava/lang/Boolean;
+    check-cast p1, Landroid/service/notification/NotificationListenerService;
 
-    invoke-virtual {p1, v0}, Lde/robv/android/xposed/XC_MethodHook$MethodHookParam;->setResult(Ljava/lang/Object;)V
+    # setter for: Ldev/flexy/controlcenter/NotifCenter;->listener:Landroid/service/notification/NotificationListenerService;
+    invoke-static {p1}, Ldev/flexy/controlcenter/NotifCenter;->access$1002(Landroid/service/notification/NotificationListenerService;)Landroid/service/notification/NotificationListenerService;
 
-    .line 1150
-    :cond_1f
+    .line 1142
+    :cond_d
+    # invokes: Ldev/flexy/controlcenter/NotifCenter;->changed()V
+    invoke-static {}, Ldev/flexy/controlcenter/NotifCenter;->access$1100()V
+    :try_end_10
+    .catchall {:try_start_0 .. :try_end_10} :catchall_11
+
+    .line 1145
+    goto :goto_17
+
+    .line 1143
+    :catchall_11
+    move-exception p1
+
+    .line 1144
+    const-string v0, "notification center: listener"
+
+    invoke-static {v0, p1}, Ldev/flexy/controlcenter/XLog;->e(Ljava/lang/String;Ljava/lang/Throwable;)V
+
+    .line 1146
+    :goto_17
     return-void
 .end method

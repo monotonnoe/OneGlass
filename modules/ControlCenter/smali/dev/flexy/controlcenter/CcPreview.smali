@@ -862,7 +862,7 @@
 
     const v4, 0x4288dc29    # 68.43f
 
-    const v5, 0x416fd70a    # 14.99f
+    const v5, 0x4125eb85    # 10.37f
 
     .line 334
     iget v0, p0, Ldev/flexy/controlcenter/CcPreview;->gridLeft:F
@@ -2793,7 +2793,7 @@
 
     iget-object v1, p0, Ldev/flexy/controlcenter/CcPreview;->r:Landroid/graphics/RectF;
 
-    const v2, 0x41ef3333    # 29.9f
+    const v2, 0x41e2cccd    # 28.35f
 
     iget v3, p0, Ldev/flexy/controlcenter/CcPreview;->k:F
 
@@ -2944,7 +2944,7 @@
 
     iget-object v1, p0, Ldev/flexy/controlcenter/CcPreview;->r:Landroid/graphics/RectF;
 
-    const v2, 0x41ef3333    # 29.9f
+    const v2, 0x41e2cccd    # 28.35f
 
     iget v3, p0, Ldev/flexy/controlcenter/CcPreview;->k:F
 
@@ -3023,7 +3023,7 @@
 
     mul-float/2addr v2, v3
 
-    invoke-static {v0, v1, v2}, Ldev/flexy/controlcenter/ContinuousCorners;->path(Landroid/graphics/Path;Landroid/graphics/RectF;F)Landroid/graphics/Path;
+    invoke-static {v0, v1, v2}, Ldev/flexy/controlcenter/Capsule;->path(Landroid/graphics/Path;Landroid/graphics/RectF;F)Landroid/graphics/Path;
 
     move-result-object v0
 

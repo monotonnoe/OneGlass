@@ -21,7 +21,7 @@
 .method constructor <init>()V
     .registers 1
 
-    .line 88
+    .line 89
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -32,12 +32,12 @@
 .method public get()Ljava/lang/String;
     .registers 3
 
-    .line 91
+    .line 92
     invoke-static {}, Ldev/flexy/controlcenter/MotionCues;->mode()I
 
     move-result v0
 
-    .line 92
+    .line 93
     const/4 v1, 0x2
 
     if-ne v0, v1, :cond_10
@@ -52,7 +52,7 @@
 
     goto :goto_20
 
-    .line 93
+    .line 94
     :cond_10
     const/4 v1, 0x1
 
@@ -74,7 +74,7 @@
 
     move-result-object v0
 
-    .line 92
+    .line 93
     :goto_20
     return-object v0
 .end method

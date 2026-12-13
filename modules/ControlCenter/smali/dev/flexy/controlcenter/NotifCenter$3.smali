@@ -8,7 +8,7 @@
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Ldev/flexy/controlcenter/NotifCenter;->stepOpen()V
+    value = Ldev/flexy/controlcenter/NotifCenter;->homeBack(F)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -43,7 +43,7 @@
         }
     .end annotation
 
-    .line 695
+    .line 594
     iput p2, p0, Ldev/flexy/controlcenter/NotifCenter$3;->val$from:F
 
     iput-object p1, p0, Ldev/flexy/controlcenter/NotifCenter$3;->this$0:Ldev/flexy/controlcenter/NotifCenter;
@@ -58,7 +58,7 @@
 .method public onAnimationUpdate(Landroid/animation/ValueAnimator;)V
     .registers 5
 
-    .line 698
+    .line 597
     iget-object v0, p0, Ldev/flexy/controlcenter/NotifCenter$3;->this$0:Ldev/flexy/controlcenter/NotifCenter;
 
     iget v1, p0, Ldev/flexy/controlcenter/NotifCenter$3;->val$from:F
@@ -79,19 +79,9 @@
 
     mul-float/2addr v1, v2
 
-    # setter for: Ldev/flexy/controlcenter/NotifCenter;->openL:F
-    invoke-static {v0, v1}, Ldev/flexy/controlcenter/NotifCenter;->access$502(Ldev/flexy/controlcenter/NotifCenter;F)F
+    # invokes: Ldev/flexy/controlcenter/NotifCenter;->setHomeLift(F)V
+    invoke-static {v0, v1}, Ldev/flexy/controlcenter/NotifCenter;->access$400(Ldev/flexy/controlcenter/NotifCenter;F)V
 
-    .line 699
-    iget-object p1, p0, Ldev/flexy/controlcenter/NotifCenter$3;->this$0:Ldev/flexy/controlcenter/NotifCenter;
-
-    invoke-virtual {p1}, Ldev/flexy/controlcenter/NotifCenter;->invalidate()V
-
-    .line 700
-    iget-object p1, p0, Ldev/flexy/controlcenter/NotifCenter$3;->this$0:Ldev/flexy/controlcenter/NotifCenter;
-
-    invoke-static {p1}, Ldev/flexy/controlcenter/HiFps;->on(Landroid/view/View;)V
-
-    .line 701
+    .line 598
     return-void
 .end method

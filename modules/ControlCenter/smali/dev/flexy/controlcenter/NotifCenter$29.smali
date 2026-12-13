@@ -3,7 +3,7 @@
 .source "NotifCenter.java"
 
 # interfaces
-.implements Landroid/widget/TextView$OnEditorActionListener;
+.implements Ljava/lang/Runnable;
 
 
 # annotations
@@ -20,18 +20,34 @@
 # instance fields
 .field final synthetic this$0:Ldev/flexy/controlcenter/NotifCenter;
 
-.field final synthetic val$go:Ljava/lang/Runnable;
+.field final synthetic val$ac:Landroid/app/Notification$Action;
+
+.field final synthetic val$d:Landroid/app/Dialog;
+
+.field final synthetic val$field:Landroid/widget/EditText;
+
+.field final synthetic val$input:Landroid/app/RemoteInput;
+
+.field final synthetic val$it:Ldev/flexy/controlcenter/NotifCenter$Item;
 
 
 # direct methods
-.method constructor <init>(Ldev/flexy/controlcenter/NotifCenter;Ljava/lang/Runnable;)V
-    .registers 3
+.method constructor <init>(Ldev/flexy/controlcenter/NotifCenter;Landroid/widget/EditText;Ldev/flexy/controlcenter/NotifCenter$Item;Landroid/app/Notification$Action;Landroid/app/RemoteInput;Landroid/app/Dialog;)V
+    .registers 7
     .annotation system Ldalvik/annotation/MethodParameters;
         accessFlags = {
             0x8010,
+            0x1010,
+            0x1010,
+            0x1010,
+            0x1010,
             0x1010
         }
         names = {
+            null,
+            null,
+            null,
+            null,
             null,
             null
         }
@@ -43,8 +59,16 @@
         }
     .end annotation
 
-    .line 5872
-    iput-object p2, p0, Ldev/flexy/controlcenter/NotifCenter$29;->val$go:Ljava/lang/Runnable;
+    .line 5914
+    iput-object p2, p0, Ldev/flexy/controlcenter/NotifCenter$29;->val$field:Landroid/widget/EditText;
+
+    iput-object p3, p0, Ldev/flexy/controlcenter/NotifCenter$29;->val$it:Ldev/flexy/controlcenter/NotifCenter$Item;
+
+    iput-object p4, p0, Ldev/flexy/controlcenter/NotifCenter$29;->val$ac:Landroid/app/Notification$Action;
+
+    iput-object p5, p0, Ldev/flexy/controlcenter/NotifCenter$29;->val$input:Landroid/app/RemoteInput;
+
+    iput-object p6, p0, Ldev/flexy/controlcenter/NotifCenter$29;->val$d:Landroid/app/Dialog;
 
     iput-object p1, p0, Ldev/flexy/controlcenter/NotifCenter$29;->this$0:Ldev/flexy/controlcenter/NotifCenter;
 
@@ -55,27 +79,68 @@
 
 
 # virtual methods
-.method public onEditorAction(Landroid/widget/TextView;ILandroid/view/KeyEvent;)Z
-    .registers 4
+.method public run()V
+    .registers 9
 
-    .line 5876
-    const/4 p1, 0x4
+    .line 5917
+    iget-object v0, p0, Ldev/flexy/controlcenter/NotifCenter$29;->val$field:Landroid/widget/EditText;
 
-    if-ne p2, p1, :cond_a
+    invoke-virtual {v0}, Landroid/widget/EditText;->getText()Landroid/text/Editable;
 
-    .line 5877
-    iget-object p1, p0, Ldev/flexy/controlcenter/NotifCenter$29;->val$go:Ljava/lang/Runnable;
+    move-result-object v0
 
-    invoke-interface {p1}, Ljava/lang/Runnable;->run()V
+    .line 5918
+    if-eqz v0, :cond_31
 
-    .line 5878
-    const/4 p1, 0x1
+    invoke-interface {v0}, Ljava/lang/CharSequence;->toString()Ljava/lang/String;
 
-    return p1
+    move-result-object v1
 
-    .line 5880
-    :cond_a
-    const/4 p1, 0x0
+    invoke-virtual {v1}, Ljava/lang/String;->trim()Ljava/lang/String;
 
-    return p1
+    move-result-object v1
+
+    invoke-virtual {v1}, Ljava/lang/String;->isEmpty()Z
+
+    move-result v1
+
+    if-eqz v1, :cond_17
+
+    goto :goto_31
+
+    .line 5919
+    :cond_17
+    iget-object v2, p0, Ldev/flexy/controlcenter/NotifCenter$29;->this$0:Ldev/flexy/controlcenter/NotifCenter;
+
+    iget-object v3, p0, Ldev/flexy/controlcenter/NotifCenter$29;->val$it:Ldev/flexy/controlcenter/NotifCenter$Item;
+
+    iget-object v4, p0, Ldev/flexy/controlcenter/NotifCenter$29;->val$ac:Landroid/app/Notification$Action;
+
+    iget-object v5, p0, Ldev/flexy/controlcenter/NotifCenter$29;->val$input:Landroid/app/RemoteInput;
+
+    invoke-interface {v0}, Ljava/lang/CharSequence;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Ljava/lang/String;->trim()Ljava/lang/String;
+
+    move-result-object v6
+
+    const/4 v7, 0x0
+
+    # invokes: Ldev/flexy/controlcenter/NotifCenter;->sendReply(Ldev/flexy/controlcenter/NotifCenter$Item;Landroid/app/Notification$Action;Landroid/app/RemoteInput;Ljava/lang/CharSequence;Z)V
+    invoke-static/range {v2 .. v7}, Ldev/flexy/controlcenter/NotifCenter;->access$5500(Ldev/flexy/controlcenter/NotifCenter;Ldev/flexy/controlcenter/NotifCenter$Item;Landroid/app/Notification$Action;Landroid/app/RemoteInput;Ljava/lang/CharSequence;Z)V
+
+    .line 5920
+    iget-object v0, p0, Ldev/flexy/controlcenter/NotifCenter$29;->val$d:Landroid/app/Dialog;
+
+    invoke-virtual {v0}, Landroid/app/Dialog;->dismiss()V
+
+    .line 5921
+    return-void
+
+    .line 5918
+    :cond_31
+    :goto_31
+    return-void
 .end method
