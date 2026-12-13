@@ -54,7 +54,7 @@ final class Grid {
     private static long bestSeenAt;
     private static boolean labelFailed;
     private static boolean labelLogged;
-    private static final float[] LARGE = {0.2371f, 0.23519f, 0.1476f, 0.07906f, 0.2239f, 0.2208f, 0.922f};
+    private static final float[] LARGE = {0.2361f, 0.2357f, 0.14585f, 0.102f, 0.223f, 0.223f, 0.9233f};
     private static final float[] SMALL = {0.2285f, 0.2466f, 0.1575f, 0.0991f, 0.2218f, 0.2187f, 0.9209f};
     private static long sizeCheckedAt = -1000;
     private static long sizeFileTime = -1;

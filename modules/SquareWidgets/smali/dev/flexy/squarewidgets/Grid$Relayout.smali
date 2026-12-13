@@ -25,13 +25,13 @@
 .method constructor <init>(Landroid/view/View;)V
     .registers 2
 
-    .line 798
+    .line 808
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    .line 799
+    .line 809
     iput-object p1, p0, Ldev/flexy/squarewidgets/Grid$Relayout;->view:Landroid/view/View;
 
-    .line 800
+    .line 810
     return-void
 .end method
 
@@ -40,11 +40,11 @@
 .method public run()V
     .registers 2
 
-    .line 804
+    .line 814
     iget-object v0, p0, Ldev/flexy/squarewidgets/Grid$Relayout;->view:Landroid/view/View;
 
     invoke-virtual {v0}, Landroid/view/View;->requestLayout()V
 
-    .line 805
+    .line 815
     return-void
 .end method

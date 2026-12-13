@@ -52,10 +52,20 @@ import java.util.WeakHashMap;
  * ({@code files/datastore/com.sec.android.app.launcher.common.prefs.preferences_pb}, key
  * {@code pref_item_size_level_key}: 0 small, 1 medium, 2 large); Entry's grid constants are
  * read from here ({@link #colPitch()} and the others).
+ *
+ * <p>1.34: the large-icon grid measured on an iOS 26 large-icon iPhone home screen (1.31's
+ * was where 1.28 drew it): icons 0.1872 of the width, columns 0.2361 apart and centred, rows
+ * 0.2357 apart from 0.1020 of the height (a widget's top is a row's), the dock's icons 0.2230
+ * apart at 0.9233 of the height.
  */
 final class Grid {
-    /** Large icons (1.31), shares of the screen's width (FIRST_ROW, DOCK_Y: of its height). */
-    private static final float[] LARGE = {0.2371f, 0.23519f, 0.1476f, 0.07906f, 0.2239f, 0.2208f, 0.922f};
+    /**
+     * Large icons (1.34: iOS 26, measured on a large-icon iPhone home screen, 942 x 2048 px):
+     * icons 176.3 px, columns every 222.4 px centred on the screen, rows from 209.0 every 222.0;
+     * the dock's icons at 1891.0, 210.1 apart. Shares of the screen's width (FIRST_ROW, DOCK_Y:
+     * of its height).
+     */
+    private static final float[] LARGE = {0.2361f, 0.2357f, 0.14585f, 0.1020f, 0.2230f, 0.2230f, 0.9233f};
     /**
      * Small icons (iOS 26, 943 x 2048 px): icons 145 px, columns at 148.5 + 215.5 n, rows
      * from 203 every 232.5; the dock's icons at 1886 every 206.25.
