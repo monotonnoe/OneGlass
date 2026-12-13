@@ -22,6 +22,8 @@ LSPosed-модуль для **One UI** (One UI Home + System UI): Liquid Glass. 
 
 В папке [`modules/`](modules/) лежат исходники и сборки ControlCenter, SquareWidgets и SearchPill, восстановленные из APK.
 
+[`storeicons/`](storeicons/) — App Store Icons: собирает на телефоне пак иконок из иконок App Store для Theme Park (Good Lock). Сборка: `dist/StoreIcons-1.0.apk`.
+
 ## Подпись
 
 Все сборки подписываются одним постоянным ключом из папки `signing/` (`oneglass.p12`, PKCS12, alias `oneglass`, пароль в `password.txt`), поэтому новая версия ставится поверх старой. Ключ лежит в публичном репозитории, значит подписать им APK может кто угодно: ставьте OneGlass только из этого репозитория.

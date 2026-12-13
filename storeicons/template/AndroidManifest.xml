@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The icon pack that StoreIcons fills on the phone: an ADW/Nova-format pack (res/xml/appfilter.xml,
+     assets/appfilter.xml, drawables i0..iN), which Theme Park (Good Lock) and other launchers read.
+     It has no code: the activity only carries the icon-pack intent filters. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.monotonnoe.storeicons.pack">
+
+    <application
+        android:allowBackup="false"
+        android:hasCode="false"
+        android:icon="@drawable/ic_pack"
+        android:label="App Store Icons">
+
+        <activity
+            android:name="com.monotonnoe.storeicons.pack.IconPack"
+            android:exported="true"
+            android:label="App Store Icons">
+            <intent-filter>
+                <action android:name="org.adw.launcher.THEMES" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="org.adw.launcher.icons.ACTION_PICK_ICON" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="com.novalauncher.THEME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="com.gau.go.launcherex.theme" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="com.teslacoilsw.launcher.THEME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="com.anddoes.launcher.THEME" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="com.fede.launcher.THEME_ICONPACK" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="com.teslacoilsw.launcher.THEME" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="com.novalauncher.category.CUSTOM_ICON_PICKER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
