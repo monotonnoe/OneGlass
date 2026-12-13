@@ -36,15 +36,15 @@
 .method private constructor <init>()V
     .registers 2
 
-    .line 291
+    .line 697
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    .line 292
+    .line 698
     const/4 v0, -0x1
 
     iput v0, p0, Ldev/flexy/squarewidgets/Grid$Tally;->tile:I
 
-    .line 295
+    .line 701
     new-instance v0, Ljava/util/HashMap;
 
     invoke-direct {v0}, Ljava/util/HashMap;-><init>()V
@@ -57,7 +57,7 @@
 .method synthetic constructor <init>(Ldev/flexy/squarewidgets/Grid$1;)V
     .registers 2
 
-    .line 291
+    .line 697
     invoke-direct {p0}, Ldev/flexy/squarewidgets/Grid$Tally;-><init>()V
 
     return-void
@@ -68,7 +68,7 @@
 .method add(IF)V
     .registers 5
 
-    .line 304
+    .line 710
     iget v0, p0, Ldev/flexy/squarewidgets/Grid$Tally;->count:I
 
     const/4 v1, 0x1
@@ -77,10 +77,10 @@
 
     iput v0, p0, Ldev/flexy/squarewidgets/Grid$Tally;->count:I
 
-    .line 305
+    .line 711
     iput p2, p0, Ldev/flexy/squarewidgets/Grid$Tally;->top:F
 
-    .line 306
+    .line 712
     iget-object p2, p0, Ldev/flexy/squarewidgets/Grid$Tally;->margins:Ljava/util/Map;
 
     invoke-static {p1}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
@@ -93,7 +93,7 @@
 
     check-cast p2, [I
 
-    .line 307
+    .line 713
     if-nez p2, :cond_24
 
     iget-object p2, p0, Ldev/flexy/squarewidgets/Grid$Tally;->margins:Ljava/util/Map;
@@ -110,7 +110,7 @@
 
     goto :goto_2a
 
-    .line 308
+    .line 714
     :cond_24
     const/4 p1, 0x0
 
@@ -120,7 +120,7 @@
 
     aput v0, p2, p1
 
-    .line 309
+    .line 715
     :goto_2a
     return-void
 .end method
@@ -128,27 +128,27 @@
 .method copy(Ldev/flexy/squarewidgets/Grid$Tally;)V
     .registers 6
 
-    .line 312
+    .line 718
     iget v0, p1, Ldev/flexy/squarewidgets/Grid$Tally;->tile:I
 
     iput v0, p0, Ldev/flexy/squarewidgets/Grid$Tally;->tile:I
 
-    .line 313
+    .line 719
     iget v0, p1, Ldev/flexy/squarewidgets/Grid$Tally;->count:I
 
     iput v0, p0, Ldev/flexy/squarewidgets/Grid$Tally;->count:I
 
-    .line 314
+    .line 720
     iget v0, p1, Ldev/flexy/squarewidgets/Grid$Tally;->top:F
 
     iput v0, p0, Ldev/flexy/squarewidgets/Grid$Tally;->top:F
 
-    .line 315
+    .line 721
     iget-object v0, p0, Ldev/flexy/squarewidgets/Grid$Tally;->margins:Ljava/util/Map;
 
     invoke-interface {v0}, Ljava/util/Map;->clear()V
 
-    .line 316
+    .line 722
     iget-object p1, p1, Ldev/flexy/squarewidgets/Grid$Tally;->margins:Ljava/util/Map;
 
     invoke-interface {p1}, Ljava/util/Map;->entrySet()Ljava/util/Set;
@@ -172,7 +172,7 @@
 
     check-cast v0, Ljava/util/Map$Entry;
 
-    .line 317
+    .line 723
     iget-object v1, p0, Ldev/flexy/squarewidgets/Grid$Tally;->margins:Ljava/util/Map;
 
     invoke-interface {v0}, Ljava/util/Map$Entry;->getKey()Ljava/lang/Object;
@@ -197,10 +197,10 @@
 
     invoke-interface {v1, v2, v0}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 
-    .line 318
+    .line 724
     goto :goto_1b
 
-    .line 319
+    .line 725
     :cond_40
     return-void
 .end method
@@ -208,7 +208,7 @@
 .method icon()[F
     .registers 5
 
-    .line 339
+    .line 745
     iget v0, p0, Ldev/flexy/squarewidgets/Grid$Tally;->tile:I
 
     if-lez v0, :cond_2a
@@ -219,7 +219,7 @@
 
     goto :goto_2a
 
-    .line 340
+    .line 746
     :cond_9
     invoke-virtual {p0}, Ldev/flexy/squarewidgets/Grid$Tally;->margin()I
 
@@ -233,7 +233,7 @@
 
     move-result v0
 
-    .line 341
+    .line 747
     iget v1, p0, Ldev/flexy/squarewidgets/Grid$Tally;->top:F
 
     int-to-float v0, v0
@@ -264,7 +264,7 @@
 
     return-object v0
 
-    .line 339
+    .line 745
     :cond_2a
     :goto_2a
     const/4 v0, 0x0
@@ -275,13 +275,13 @@
 .method margin()I
     .registers 8
 
-    .line 323
+    .line 729
     nop
 
-    .line 324
+    .line 730
     nop
 
-    .line 325
+    .line 731
     iget-object v0, p0, Ldev/flexy/squarewidgets/Grid$Tally;->margins:Ljava/util/Map;
 
     invoke-interface {v0}, Ljava/util/Map;->entrySet()Ljava/util/Set;
@@ -311,7 +311,7 @@
 
     check-cast v4, Ljava/util/Map$Entry;
 
-    .line 326
+    .line 732
     invoke-interface {v4}, Ljava/util/Map$Entry;->getKey()Ljava/lang/Object;
 
     move-result-object v5
@@ -322,7 +322,7 @@
 
     move-result v5
 
-    .line 327
+    .line 733
     invoke-interface {v4}, Ljava/util/Map$Entry;->getValue()Ljava/lang/Object;
 
     move-result-object v4
@@ -331,14 +331,14 @@
 
     aget v4, v4, v2
 
-    .line 328
+    .line 734
     const/4 v6, 0x1
 
     if-gt v5, v6, :cond_31
 
     goto :goto_f
 
-    .line 329
+    .line 735
     :cond_31
     if-gt v4, v3, :cond_37
 
@@ -346,20 +346,20 @@
 
     if-ge v5, v1, :cond_3a
 
-    .line 330
+    .line 736
     :cond_37
     nop
 
-    .line 331
+    .line 737
     move v3, v4
 
     move v1, v5
 
-    .line 333
+    .line 739
     :cond_3a
     goto :goto_f
 
-    .line 334
+    .line 740
     :cond_3b
     if-ltz v1, :cond_3e
 
@@ -385,19 +385,19 @@
 .method restart(I)V
     .registers 2
 
-    .line 298
+    .line 704
     iput p1, p0, Ldev/flexy/squarewidgets/Grid$Tally;->tile:I
 
-    .line 299
+    .line 705
     const/4 p1, 0x0
 
     iput p1, p0, Ldev/flexy/squarewidgets/Grid$Tally;->count:I
 
-    .line 300
+    .line 706
     iget-object p1, p0, Ldev/flexy/squarewidgets/Grid$Tally;->margins:Ljava/util/Map;
 
     invoke-interface {p1}, Ljava/util/Map;->clear()V
 
-    .line 301
+    .line 707
     return-void
 .end method

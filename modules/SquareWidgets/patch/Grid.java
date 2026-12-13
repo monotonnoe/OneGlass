@@ -1,7 +1,13 @@
 package dev.flexy.squarewidgets;
 
+import android.appwidget.AppWidgetHostView;
 import android.content.Context;
+import android.graphics.Paint;
+import android.graphics.Rect;
+import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
+import android.text.TextUtils;
+import android.util.TypedValue;
 import android.os.SystemClock;
 import android.view.View;
 import android.view.ViewGroup;
@@ -11,9 +17,15 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import de.robv.android.xposed.XC_MethodHook;
+import de.robv.android.xposed.XposedBridge;
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.WeakHashMap;
 
 /**
@@ -59,12 +71,15 @@ final class Grid {
 
     private static final String SETTINGS = "datastore/com.sec.android.app.launcher.common.prefs.preferences_pb";
     private static final String SIZE_KEY = "pref_item_size_level_key";
+    private static final String LABEL_KEY = "pref_icon_label_key";
     private static final long SIZE_CHECK_MS = 1000;
     private static long sizeCheckedAt = -SIZE_CHECK_MS;
     private static long sizeFileTime = -1;
     private static long sizeFileLength = -1;
     /** One UI's icon size: -1 unknown, 0 small, 1 medium, 2 large. */
     private static int sizeLevel = -1;
+    /** One UI's "Show app names" (icon labels), shown unless the setting says otherwise. */
+    private static boolean labels = true;
     private static float[] grid = LARGE;
 
     /** A smaller picture for this long, in this many icons: the icons changed size. */
@@ -80,6 +95,23 @@ final class Grid {
     private static final Tally SMALLER = new Tally();
     private static long bestSeenAt;
     private static final Map<ViewGroup, Boolean> PAGES = new WeakHashMap<>();
+
+    /** iOS 26 (1080 x 2346 px): widgets 926 px wide over icons spanning 907.5 px. */
+    private static final float WIDGET_WIDE = 1.0204f;
+    /** iOS's app names: capitals 20.65 px of 1080, the baseline 40.4 px below the squircle. */
+    private static final float LABEL_CAP = 0.01912f;
+    private static final float LABEL_BASELINE = 0.0374f;
+    /** A widget's name: the baseline 41.4 px of 1080 below the widget. */
+    private static final float WIDGET_LABEL_BASELINE = 0.0383f;
+    private static final Map<TextView, State> STATE = new WeakHashMap<>();
+    private static final Map<TextView, Float> TRANSLATED = new WeakHashMap<>();
+    private static final Map<View, Boolean> PENDING = new WeakHashMap<>();
+    private static final Map<Object, Float> CAPS = new HashMap<>();
+    private static final Set<Class<?>> HOOKED_CLASSES = new HashSet<>();
+    private static final Set<Method> HOOKED_METHODS = new HashSet<>();
+    private static final Map<Class<?>, Method> SIZE_METHOD = new HashMap<>();
+    private static boolean labelFailed;
+    private static boolean labelLogged;
 
     private Grid() {
     }
@@ -118,8 +150,13 @@ final class Grid {
         if (now - sizeCheckedAt < SIZE_CHECK_MS) return grid;
         sizeCheckedAt = now;
         int was = sizeLevel;
+        boolean labelsWere = labels;
         sizeLevel = readSize();
         float[] g = sizeLevel == 0 || sizeLevel == 1 ? SMALL : LARGE;
+        if (labelsWere != labels) {
+            Entry.access$100("1.33: One UI's app names " + (labels ? "shown" : "hidden"), null);
+            if (g == grid) layOutAgain();
+        }
         if (was != sizeLevel || g != grid) {
             boolean changed = g != grid;
             grid = g;
@@ -137,7 +174,10 @@ final class Grid {
                     .getMethod("currentApplication").invoke(null);
             if (c == null) return sizeLevel;
             File f = new File(c.getFilesDir(), SETTINGS);
-            if (!f.isFile()) return -1;
+            if (!f.isFile()) {
+                labels = true;
+                return -1;
+            }
             long t = f.lastModified();
             long n = f.length();
             if (t == sizeFileTime && n == sizeFileLength) return sizeLevel;
@@ -149,16 +189,21 @@ final class Grid {
             }
             sizeFileTime = t;
             sizeFileLength = n;
-            int v = sizeIn(b, got);
+            // One UI's defaults: labels shown.
+            labels = valueIn(b, got, LABEL_KEY, 1) != 0;
+            long v = valueIn(b, got, SIZE_KEY, 3);
             // One UI's default: medium.
-            return v < 0 ? 1 : Math.min(2, v);
+            return v < 0 ? 1 : (int) Math.min(2, v);
         } catch (Throwable t) {
             return -1;
         }
     }
 
-    /** The PreferenceMap's {1: key, 2: Value} entry for SIZE_KEY: the Value's integer (field 3). */
-    private static int sizeIn(byte[] b, int end) {
+    /**
+     * The PreferenceMap's {1: key, 2: Value} entry for {@code key}: the Value's varint field
+     * {@code field} (1 boolean, 3 integer), -1 when the entry is not there.
+     */
+    private static long valueIn(byte[] b, int end, String key, int field) {
         int[] p = {0};
         while (p[0] < end) {
             long tag = varint(b, p, end);
@@ -172,7 +217,7 @@ final class Grid {
             int e = (int) (p[0] + len);
             if ((tag >>> 3) == 1) {
                 boolean ours = false;
-                int value = -1;
+                long value = -1;
                 int[] q = {p[0]};
                 while (q[0] < e) {
                     long t = varint(b, q, e);
@@ -182,15 +227,15 @@ final class Grid {
                         if (l < 0 || q[0] + l > e) break;
                         int ee = (int) (q[0] + l);
                         if ((t >>> 3) == 1) {
-                            ours = l == SIZE_KEY.length()
-                                    && SIZE_KEY.equals(new String(b, q[0], (int) l, StandardCharsets.UTF_8));
+                            ours = l == key.length()
+                                    && key.equals(new String(b, q[0], (int) l, StandardCharsets.UTF_8));
                         } else if ((t >>> 3) == 2) {
                             int[] r = {q[0]};
                             while (r[0] < ee) {
                                 long vt = varint(b, r, ee);
                                 if (vt < 0) break;
-                                if ((vt >>> 3) == 3 && (vt & 7) == 0) {
-                                    value = (int) varint(b, r, ee);
+                                if ((vt >>> 3) == field && (vt & 7) == 0) {
+                                    value = varint(b, r, ee);
                                     break;
                                 }
                                 if (!skip(b, r, ee, (int) (vt & 7))) break;
@@ -249,7 +294,368 @@ final class Grid {
             if (p != null) sample(Math.round(p[0]), p[1], own[0]);
         }
         float[] b = best;
-        return b != null ? b : own;
+        float[] icon = b != null ? b : own;
+        try {
+            label(view, icon);
+        } catch (Throwable t) {
+            if (!labelFailed) {
+                labelFailed = true;
+                Entry.access$100("1.33: app name", t);
+            }
+        }
+        return icon;
+    }
+
+    /**
+     * Entry.square(): a widget's width. iOS's widgets are 2 % wider than the icons they span
+     * (iOS 26, 1080 x 2346 px: a 4 x 2 widget 926 px wide over icons spanning 907.5 px), as tall.
+     */
+    static int wide(int width, int[] spans) {
+        if (grid() != SMALL || spans == null || spans.length < 1 || spans[0] < 2) return width;
+        return Math.round(width * WIDGET_WIDE);
+    }
+
+    /** On while One UI shows app names and its icons are small or medium (iOS's small icons). */
+    private static boolean iosLabels() {
+        return grid() == SMALL && labels;
+    }
+
+    /**
+     * The app name under an icon, or the name under a widget, as iOS 26 draws it (1080 x 2346
+     * px): capitals 20.65 px tall (SF Pro at about 29 px), no shadow, one line; the baseline
+     * 40.4 px below the icon's squircle, 41.4 px below the widget.
+     */
+    private static void label(View cellChild, float[] icon) {
+        View root = cellChild.getRootView();
+        if (root == null || root.getHeight() <= root.getWidth()) return;
+        int w = root.getWidth();
+        boolean on = iosLabels();
+        View host = widgetIn(cellChild, 0);
+        if (host != null) {
+            TextView name = widgetName(cellChild);
+            if (name != null) {
+                style(name, on, w);
+                if (on || TRANSLATED.containsKey(name)) {
+                    if (PENDING.put(cellChild, Boolean.TRUE) == null) {
+                        cellChild.post(new WidgetName(cellChild));
+                    }
+                }
+            }
+            return;
+        }
+        TextView tv = iconView(cellChild, 0);
+        if (tv == null) return;
+        if (!style(tv, on, w) || icon == null || icon.length < 2) return;
+        Drawable d = tv.getCompoundDrawables()[1];
+        if (d == null || d.getBounds().isEmpty()) return;
+        float squircleBottom = icon[0] + icon[1] - topIn(tv, cellChild);
+        Paint.FontMetricsInt fm = tv.getPaint().getFontMetricsInt();
+        int firstBaseline = tv.getIncludeFontPadding() ? -fm.top : -fm.ascent;
+        int pad = Math.round(squircleBottom + LABEL_BASELINE * w - tv.getPaddingTop()
+                - d.getBounds().height() - firstBaseline);
+        State s = STATE.get(tv);
+        if (s != null) {
+            s.pad = pad;
+            if (tv.getCompoundDrawablePadding() != pad) tv.setCompoundDrawablePadding(pad);
+        }
+    }
+
+    /**
+     * iOS's type on an app name (on) or One UI's back (off, if it was ours). True when the
+     * name is in iOS's type now.
+     */
+    private static boolean style(TextView tv, boolean on, int w) {
+        State s = STATE.get(tv);
+        if (!on) {
+            if (s != null) {
+                // One UI's own type back, where it is still ours.
+                STATE.remove(tv);
+                Method resize = SIZE_METHOD.get(tv.getClass());
+                if (resize != null) {
+                    try {
+                        resize.invoke(tv, tv.getHeight());
+                    } catch (Throwable t) {
+                        tv.setTextSize(TypedValue.COMPLEX_UNIT_PX, s.oneUiSize);
+                    }
+                } else if (Math.abs(tv.getTextSize() - s.size) < 0.5f) {
+                    tv.setTextSize(TypedValue.COMPLEX_UNIT_PX, s.oneUiSize);
+                }
+                if (s.pad != Integer.MIN_VALUE && tv.getCompoundDrawablePadding() == s.pad) {
+                    tv.setCompoundDrawablePadding(s.oneUiPad);
+                }
+                if (tv.getShadowRadius() == 0f && s.shadowRadius != 0f) {
+                    tv.setShadowLayer(s.shadowRadius, s.shadowDx, s.shadowDy, s.shadowColor);
+                }
+                if (tv.getMaxLines() == 1 && s.maxLines != 1) tv.setMaxLines(s.maxLines);
+                if (tv.getEllipsize() == TextUtils.TruncateAt.END) tv.setEllipsize(s.ellipsize);
+            }
+            return false;
+        }
+        float size = tv.getTextSize();
+        if (tv.getVisibility() != View.VISIBLE || size < 1f || tv.getText() == null
+                || tv.getText().length() == 0) {
+            return false;
+        }
+        if (s == null) {
+            hookClass(tv.getClass());
+            s = new State();
+            s.size = -1f;
+            s.oneUiSize = size;
+            s.oneUiPad = tv.getCompoundDrawablePadding();
+            s.shadowRadius = tv.getShadowRadius();
+            s.shadowDx = tv.getShadowDx();
+            s.shadowDy = tv.getShadowDy();
+            s.shadowColor = tv.getShadowColor();
+            s.maxLines = tv.getMaxLines();
+            s.ellipsize = tv.getEllipsize();
+            STATE.put(tv, s);
+        } else {
+            keepOneUi(tv, s);
+        }
+        s.size = LABEL_CAP * w / capRatio(tv.getPaint());
+        if (tv.getCompoundDrawables()[1] != null && s.pad == Integer.MIN_VALUE) {
+            s.pad = tv.getCompoundDrawablePadding();
+        }
+        applyOurs(tv, s);
+        if (!labelLogged) {
+            labelLogged = true;
+            Entry.access$100("1.33: app names as iOS's: " + Math.round(s.size) + " px (One UI "
+                    + Math.round(s.oneUiSize) + " px), " + tv.getClass().getName(), null);
+        }
+        return true;
+    }
+
+    /** What One UI set since we last did is its own: kept, to give back. */
+    private static void keepOneUi(TextView tv, State s) {
+        if (s.size > 0f && Math.abs(tv.getTextSize() - s.size) >= 0.5f) s.oneUiSize = tv.getTextSize();
+        if (s.pad != Integer.MIN_VALUE && tv.getCompoundDrawablePadding() != s.pad) {
+            s.oneUiPad = tv.getCompoundDrawablePadding();
+        }
+        if (tv.getShadowRadius() != 0f) {
+            s.shadowRadius = tv.getShadowRadius();
+            s.shadowDx = tv.getShadowDx();
+            s.shadowDy = tv.getShadowDy();
+            s.shadowColor = tv.getShadowColor();
+        }
+        if (tv.getMaxLines() != 1) s.maxLines = tv.getMaxLines();
+        if (tv.getEllipsize() != TextUtils.TruncateAt.END) s.ellipsize = tv.getEllipsize();
+    }
+
+    /** iOS's type: each setting only where it differs (a TextView lays out again on each). */
+    private static void applyOurs(TextView tv, State s) {
+        if (s.size > 0f && Math.abs(tv.getTextSize() - s.size) >= 0.5f) {
+            tv.setTextSize(TypedValue.COMPLEX_UNIT_PX, s.size);
+        }
+        if (tv.getShadowRadius() != 0f) tv.setShadowLayer(0f, 0f, 0f, 0);
+        if (tv.getMaxLines() != 1) tv.setMaxLines(1);
+        if (tv.getEllipsize() != TextUtils.TruncateAt.END) tv.setEllipsize(TextUtils.TruncateAt.END);
+        if (s.pad != Integer.MIN_VALUE && tv.getCompoundDrawablePadding() != s.pad) {
+            tv.setCompoundDrawablePadding(s.pad);
+        }
+    }
+
+    /**
+     * One UI sets an app name's size again on every layout (IconViewImpl.onLayout ->
+     * setSizeWithHideOption), its gap under the icon with each icon (setIconIntoPosition) and its
+     * type with each style (setItemStyle; a widget name's LabelView.setStyleData). While a name
+     * is in iOS's type, the size is not set again and the rest is set back to ours at once
+     * (setting it from the layout would lay the page out again and again).
+     */
+    private static void hookClass(Class<?> c) {
+        if (!HOOKED_CLASSES.add(c)) return;
+        Method size = find(c, "setSizeWithHideOption", Integer.TYPE);
+        if (size != null) {
+            SIZE_METHOD.put(c, size);
+            hookOnce(size, KEEP_SIZE);
+        }
+        for (String name : new String[]{"setIconIntoPosition", "setItemStyle", "setStyleData"}) {
+            for (Class<?> k = c; k != null && k != TextView.class; k = k.getSuperclass()) {
+                for (Method m : k.getDeclaredMethods()) {
+                    if (m.getName().equals(name) && !Modifier.isAbstract(m.getModifiers())) {
+                        hookOnce(m, RESTYLE);
+                    }
+                }
+            }
+        }
+    }
+
+    private static Method find(Class<?> c, String name, Class<?>... args) {
+        for (Class<?> k = c; k != null && k != TextView.class; k = k.getSuperclass()) {
+            try {
+                Method m = k.getDeclaredMethod(name, args);
+                m.setAccessible(true);
+                return m;
+            } catch (NoSuchMethodException e) {
+                // the superclass
+            }
+        }
+        return null;
+    }
+
+    private static void hookOnce(Method m, XC_MethodHook hook) {
+        if (!HOOKED_METHODS.add(m)) return;
+        try {
+            XposedBridge.hookMethod(m, hook);
+            Entry.access$100("1.33: app names kept in iOS's type in " + m.getDeclaringClass().getName()
+                    + "#" + m.getName(), null);
+        } catch (Throwable t) {
+            Entry.access$100("1.33: hook " + m, t);
+        }
+    }
+
+    private static final XC_MethodHook KEEP_SIZE = new XC_MethodHook() {
+        @Override
+        protected void beforeHookedMethod(MethodHookParam param) {
+            Object o = param.thisObject;
+            if (!(o instanceof TextView)) return;
+            State s = STATE.get(o);
+            if (s == null || s.size <= 0f || !iosLabels()) return;
+            param.setResult(null);
+            TextView tv = (TextView) o;
+            if (Math.abs(tv.getTextSize() - s.size) >= 0.5f) tv.setTextSize(TypedValue.COMPLEX_UNIT_PX, s.size);
+        }
+    };
+
+    private static final XC_MethodHook RESTYLE = new XC_MethodHook() {
+        @Override
+        protected void afterHookedMethod(MethodHookParam param) {
+            Object o = param.thisObject;
+            if (!(o instanceof TextView)) return;
+            State s = STATE.get(o);
+            if (s == null || !iosLabels()) return;
+            try {
+                keepOneUi((TextView) o, s);
+                applyOurs((TextView) o, s);
+            } catch (Throwable t) {
+                if (!labelFailed) {
+                    labelFailed = true;
+                    Entry.access$100("1.33: app name style", t);
+                }
+            }
+        }
+    };
+
+    /** Capital height / text size of this paint's typeface. */
+    private static float capRatio(Paint paint) {
+        Typeface tf = paint.getTypeface();
+        Object key = tf != null ? tf : Typeface.DEFAULT;
+        Float r = CAPS.get(key);
+        if (r != null) return r;
+        Paint p = new Paint(paint);
+        p.setTextSize(200f);
+        Rect b = new Rect();
+        p.getTextBounds("H", 0, 1, b);
+        float ratio = b.height() > 0 ? b.height() / 200f : 0.705f;
+        if (ratio < 0.4f || ratio > 0.95f) ratio = 0.705f;
+        CAPS.put(key, ratio);
+        return ratio;
+    }
+
+    /** The app name of an app or folder: its TextView with the icon on top. */
+    private static TextView iconView(View v, int depth) {
+        if (v.getVisibility() != View.VISIBLE) return null;
+        if (v instanceof TextView) {
+            Drawable d = ((TextView) v).getCompoundDrawables()[1];
+            return d != null ? (TextView) v : null;
+        }
+        if (depth >= MAX_DEPTH || !(v instanceof ViewGroup)) return null;
+        ViewGroup g = (ViewGroup) v;
+        for (int i = 0; i < g.getChildCount(); i++) {
+            TextView t = iconView(g.getChildAt(i), depth + 1);
+            if (t != null) return t;
+        }
+        return null;
+    }
+
+    private static View widgetIn(View v, int depth) {
+        if (v instanceof AppWidgetHostView) return v;
+        if (depth >= MAX_DEPTH || !(v instanceof ViewGroup)) return null;
+        ViewGroup g = (ViewGroup) v;
+        for (int i = 0; i < g.getChildCount(); i++) {
+            View h = widgetIn(g.getChildAt(i), depth + 1);
+            if (h != null) return h;
+        }
+        return null;
+    }
+
+    /** One UI's widget name (LabeledContainerView's LabelView): a TextView child of the cell. */
+    private static TextView widgetName(View cellChild) {
+        if (!(cellChild instanceof ViewGroup)) return null;
+        ViewGroup g = (ViewGroup) cellChild;
+        for (int i = 0; i < g.getChildCount(); i++) {
+            View c = g.getChildAt(i);
+            if (c instanceof TextView && c.getClass().getName().endsWith("LabelView")) return (TextView) c;
+        }
+        return null;
+    }
+
+    /** Top of {@code v} in {@code ancestor}, as laid out. */
+    private static float topIn(View v, View ancestor) {
+        float y = 0;
+        while (v != null && v != ancestor) {
+            y += v.getTop();
+            Object p = v.getParent();
+            v = p instanceof View ? (View) p : null;
+        }
+        return y;
+    }
+
+    /** After the widget's cell is laid out: its name moved under the widget, as on iOS. */
+    private static final class WidgetName implements Runnable {
+        private final View cellChild;
+
+        WidgetName(View cellChild) {
+            this.cellChild = cellChild;
+        }
+
+        @Override
+        public void run() {
+            PENDING.remove(cellChild);
+            try {
+                TextView name = widgetName(cellChild);
+                View host = widgetIn(cellChild, 0);
+                if (name == null) return;
+                float dy = 0f;
+                View root = cellChild.getRootView();
+                if (host != null && iosLabels() && STATE.containsKey(name) && root != null
+                        && root.getHeight() > root.getWidth() && name.getBaseline() > 0) {
+                    float pivot = host.isPivotSet() ? host.getPivotY() : host.getHeight() / 2f;
+                    float bottom = topIn(host, cellChild) + host.getTranslationY() + pivot
+                            + (host.getHeight() - pivot) * host.getScaleY();
+                    dy = Math.round(bottom + WIDGET_LABEL_BASELINE * root.getWidth()
+                            - (topIn(name, cellChild) + name.getBaseline()));
+                }
+                Float was = TRANSLATED.get(name);
+                if (dy == 0f && was == null) return;
+                if (was != null && Math.abs(name.getTranslationY() - was) > 0.5f) {
+                    // Something else moved the name since (an animation): leave it.
+                    TRANSLATED.remove(name);
+                    return;
+                }
+                if (name.getTranslationY() != dy) name.setTranslationY(dy);
+                if (dy == 0f) TRANSLATED.remove(name);
+                else TRANSLATED.put(name, dy);
+            } catch (Throwable t) {
+                if (!labelFailed) {
+                    labelFailed = true;
+                    Entry.access$100("1.33: widget name", t);
+                }
+            }
+        }
+    }
+
+    /** An app name in iOS's type: what One UI had, to give back, and what was set. */
+    private static final class State {
+        float size;
+        int pad = Integer.MIN_VALUE;
+        float oneUiSize;
+        int oneUiPad;
+        float shadowRadius;
+        float shadowDx;
+        float shadowDy;
+        int shadowColor;
+        int maxLines;
+        TextUtils.TruncateAt ellipsize;
     }
 
     /** One icon: the height of its picture, the picture's top and its opaque top in its cell. */

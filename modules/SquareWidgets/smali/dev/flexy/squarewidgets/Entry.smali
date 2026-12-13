@@ -4566,6 +4566,10 @@
 
     move-result v3
 
+    invoke-static {v3, v13}, Ldev/flexy/squarewidgets/Grid;->wide(I[I)I
+
+    move-result v3
+
     .line 361
     const/4 v5, 0x0
 

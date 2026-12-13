@@ -1,4 +1,4 @@
-# SquareWidgets 1.32
+# SquareWidgets 1.33
 
 LSPosed-модуль `dev.flexy.squarewidgets` для One UI Home: квадратные виджеты и сетка iOS. Виджеты выравниваются по иконкам, иконки и док стоят на расстояниях iOS. Восстановлен из `SquareWidgets-1.28.apk` (versionCode 29).
 
@@ -35,15 +35,27 @@ LSPosed-модуль `dev.flexy.squarewidgets` для One UI Home: квадра�
 - В `Entry.smali` константы сетки заменены вызовами `Grid.colPitch()`, `rowPitch()`, `firstCol()`, `firstRow()`, `dockPitch3()`, `dockPitch4()`, `dockY()` (шаг 5 в `patch_smali.py`).
 - Версия 1.32 (versionCode 33).
 
+**1.33.** Подписи как на iPhone в режиме с названиями приложений.
+- Включается, когда в One UI Home показаны названия приложений (ключ `pref_icon_label_key` в том же файле настроек, по умолчанию включено) и иконки маленькие или средние. При больших иконках и без названий всё как в 1.32.
+- Размеры сняты со скриншота iPhone с iOS 26 (1080 × 2346 px):
+  - высота заглавных букв 20.65 px, то есть 0.01912 ширины экрана (около 29 px для SF Pro). Размер шрифта подбирается по высоте буквы «H» в шрифте телефона;
+  - базовая линия подписи на 40.4 px (0.0374 ширины) ниже скругления иконки;
+  - одна строка, длинное название обрезается многоточием, тени нет. Цвет остаётся от One UI.
+- Название под виджетом (если в One UI включены названия виджетов) получает тот же шрифт и встаёт на 41.4 px (0.0383 ширины) ниже виджета: в iOS 26 это 41 px под виджетом. Сдвиг задаётся через `translationY`, разметку One UI модуль не трогает.
+- Виджеты шириной от двух столбцов на 2 % шире иконок, которые они занимают: на iPhone виджет 4 × 2 шириной 926 px стоит над иконками, занимающими 907.5 px. Высота прежняя, она совпадает с iOS.
+- One UI задаёт размер подписи при каждой раскладке (`IconViewImpl.onLayout` → `setSizeWithHideOption`), а отступ и стиль — при смене иконки и стиля (`setIconIntoPosition`, `setItemStyle`, у подписи виджета `LabelView.setStyleData`). Пока подпись в стиле iOS, первый вызов пропускается, после остальных модуль сразу возвращает свои значения. Иначе страница раскладывалась бы заново без конца. Значения One UI запоминаются и возвращаются, когда режим выключается.
+- Код в `Grid.java`: `label()`, `style()`, `wide()`; в `Entry.smali` ширина виджета проходит через `Grid.wide()` (шаг 6 в `patch_smali.py`). Для компиляции `Grid.java` теперь нужен ещё `api-82.jar` (Xposed API).
+- Версия 1.33 (versionCode 34).
+
 Остальной код не менялся: `patch/smali.diff` содержит все отличия от 1.28.
 
 ## Что в папке
 
-- `SquareWidgets-1.32.apk` — готовая сборка.
-- `smali/` — весь код модуля в smali, с изменениями 1.29–1.32. Из него собирается APK (`build.sh`).
-- `decompiled/` — исходники на Java, полученные jadx из 1.32. Только для чтения.
+- `SquareWidgets-1.33.apk` — готовая сборка.
+- `smali/` — весь код модуля в smali, с изменениями 1.29–1.33. Из него собирается APK (`build.sh`).
+- `decompiled/` — исходники на Java, полученные jadx из 1.33. Только для чтения.
 - `patch/` — новый класс `Grid.java` и заглушка `EntryStub.java`, по которой он компилируется; `smali.diff` (все изменения относительно 1.28); `patch_smali.py` (как изменения вносились в smali 1.28); `axml_version.py` (смена версии в бинарном манифесте).
-- `base/` — бинарный манифест (уже с версией 1.32), `resources.arsc` и `assets/xposed_init` из исходного APK.
+- `base/` — бинарный манифест (уже с версией 1.33), `resources.arsc` и `assets/xposed_init` из исходного APK.
 
 ## Сборка
 
@@ -54,10 +66,10 @@ BUILD_TOOLS=/path/to/build-tools/35.0.0 SMALI_JARS=/path/to/smali-jars \
 KEYSTORE=../../signing/oneglass.p12 KEY_ALIAS=oneglass KEYSTORE_PASS_FILE=../../signing/password.txt ./build.sh
 ```
 
-Результат — `out/SquareWidgets.apk`, по содержимому тот же, что `SquareWidgets-1.32.apk`.
+Результат — `out/SquareWidgets.apk`, по содержимому тот же, что `SquareWidgets-1.33.apk`.
 
-Если меняешь `patch/Grid.java`: скомпилируй его с заглушкой (`javac -source 8 -target 8 -cp android.jar Grid.java EntryStub.java`), переведи `Grid*.class` в dex (`d8 --min-api 31`) и в smali (`baksmali d`), затем замени файлы `smali/dev/flexy/squarewidgets/Grid*.smali`.
+Если меняешь `patch/Grid.java`: скомпилируй его с заглушкой (`javac -source 8 -target 8 -cp android.jar:api-82.jar Grid.java EntryStub.java`), переведи `Grid*.class` в dex (`d8 --min-api 31`) и в smali (`baksmali d`), затем замени файлы `smali/dev/flexy/squarewidgets/Grid*.smali`.
 
 ## Подпись
 
-Исходный модуль подписан ключом `CN=squarewidgets`. Этого ключа здесь нет, поэтому начиная с 1.29 модуль подписан ключом OneGlass (`CN=OneGlass`, папка `signing/` этого репозитория). Поверх 1.28 он не встанет: сначала удали старый SquareWidgets. Версии 1.29–1.32 ставятся друг на друга.
+Исходный модуль подписан ключом `CN=squarewidgets`. Этого ключа здесь нет, поэтому начиная с 1.29 модуль подписан ключом OneGlass (`CN=OneGlass`, папка `signing/` этого репозитория). Поверх 1.28 он не встанет: сначала удали старый SquareWidgets. Версии 1.29–1.33 ставятся друг на друга.

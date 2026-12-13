@@ -337,11 +337,11 @@ public final class Entry implements IXposedHookLoadPackage {
                 float f4 = metrics[1];
                 Math.max(0.0f, min - f4);
                 int round = Math.round((min * (spans[1] - 1)) + f4);
-                int round2 = Math.round((colPitch * (spans[0] - 1)) + f4);
+                int wide = Grid.wide(Math.round((colPitch * (spans[0] - 1)) + f4), spans);
                 if (spans[0] == spans[1]) {
-                    round2 = round;
+                    wide = round;
                 }
-                int min2 = Math.min(round2, cellChild.getWidth());
+                int min2 = Math.min(wide, cellChild.getWidth());
                 int min3 = Math.min(round, cellChild.getHeight());
                 int min4 = spans[0] == spans[1] ? Math.min(min3, min2) : min3;
                 int i2 = 0;
@@ -356,13 +356,13 @@ public final class Entry implements IXposedHookLoadPackage {
                     i3 = ((View) parent).getTop() + i;
                     parent = parent.getParent();
                 }
-                float round3 = Math.round((cellChild.getWidth() - min2) / 2.0f) - i2;
-                float round4 = Math.round(metrics[0] + ((min4 - min4) / 2.0f)) - i;
+                float round2 = Math.round((cellChild.getWidth() - min2) / 2.0f) - i2;
+                float round3 = Math.round(metrics[0] + ((min4 - min4) / 2.0f)) - i;
                 float scaleX = view.getScaleX() > 0.0f ? view.getScaleX() : 1.0f;
                 float scaleY = view.getScaleY() > 0.0f ? view.getScaleY() : 1.0f;
-                int round5 = Math.round(min2 / scaleX);
-                int round6 = Math.round(min4 / scaleY);
-                int[] iArr2 = {Math.round(round3 - ((view.isPivotSet() ? view.getPivotX() : round5 / 2.0f) * (1.0f - scaleX))), Math.round(round4 - ((1.0f - scaleY) * (view.isPivotSet() ? view.getPivotY() : round6 / 2.0f))), round5, round6, 1, Math.round(round3), Math.round(round4)};
+                int round4 = Math.round(min2 / scaleX);
+                int round5 = Math.round(min4 / scaleY);
+                int[] iArr2 = {Math.round(round2 - ((view.isPivotSet() ? view.getPivotX() : round4 / 2.0f) * (1.0f - scaleX))), Math.round(round3 - ((1.0f - scaleY) * (view.isPivotSet() ? view.getPivotY() : round5 / 2.0f))), round4, round5, 1, Math.round(round2), Math.round(round3)};
                 float f5 = metrics[0];
                 RETRIES.remove(view);
                 f = scaleX;

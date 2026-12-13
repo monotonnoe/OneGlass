@@ -73,5 +73,27 @@ def getter(m):
         m.group(1), GETTERS[m.group(3)], m.group(1), m.group(2))
 t, n = re.subn(r'^( +)const (v\d+), (0x[0-9a-f]+)    # [0-9.]+f$', getter, t, flags=re.M)
 assert t.count('Ldev/flexy/squarewidgets/Grid;->') - t.count('->child(') - t.count('->metrics(') == 9
+# 6. 1.33: a widget's width from Grid.wide (iOS's widgets are 2 % wider than the icons they span).
+t = patch_method(t, '.method private static square(Lde/robv/android/xposed/XC_MethodHook$MethodHookParam;)V',
+                 '''    mul-float/2addr v3, v5
+
+    add-float/2addr v3, v8
+
+    invoke-static {v3}, Ljava/lang/Math;->round(F)I
+
+    move-result v3
+''',
+                 '''    mul-float/2addr v3, v5
+
+    add-float/2addr v3, v8
+
+    invoke-static {v3}, Ljava/lang/Math;->round(F)I
+
+    move-result v3
+
+    invoke-static {v3, v13}, Ldev/flexy/squarewidgets/Grid;->wide(I[I)I
+
+    move-result v3
+''')
 open(p, 'w', encoding='utf-8').write(t)
 print('patched')
