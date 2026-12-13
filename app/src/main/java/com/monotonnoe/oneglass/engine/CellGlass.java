@@ -1,6 +1,7 @@
 package com.monotonnoe.oneglass.engine;
 
 import android.appwidget.AppWidgetHostView;
+import android.content.Context;
 import android.content.res.Resources;
 import android.graphics.Canvas;
 import android.graphics.Matrix;
@@ -39,8 +40,17 @@ final class CellGlass {
     private static final float DOCK_TRAY_RIM = 0.5f;
     /** By day the platter takes this share of its milkiness (iOS: 2.3 % against 5.1 %). */
     private static final float DOCK_DAY_MILK = 0.45f;
-    private static final float IOS_BOTTOM = 0.0417f;
-    private static final float IOS_DOCK_CORNER = 0.36f;
+    /**
+     * 9.27: the small-icon dock, measured on an iOS 26 small-icon iPhone home screen (One UI's
+     * small and medium icons): the platter 0.0387 of the width from the sides, 0.2667 high,
+     * 0.0392 above the bottom; the icons 0.1538, 0.0567 in from the platter's ends. Its corners
+     * are superellipses |x|^n + |y|^n = r^n, n 2.95, r 0.449 of its height (fitted to both left
+     * corners, median error 0.2 px of 943).
+     */
+    private static final float IOS_BOTTOM = 0.0392f;
+    private static final float IOS_DOCK_CORNER = 0.449f;
+    private static final float IOS_DOCK_CORNER_N = 2.95f;
+    private static final float IOS_HEIGHT = 0.2667f;
     private static final float IOS_L_BOTTOM = 0.0435f;
     /**
      * The large-icon dock's corners, fitted to iOS's own (a large-icon iPhone home screen):
@@ -56,9 +66,9 @@ final class CellGlass {
     private static final float IOS_L_TILE = 0.1763f;
     private static final float IOS_L_SIDE = 0.0435f;
     private static final float IOS_MIN_GAP = 0.12f;
-    private static final float IOS_PAD = 0.048f;
-    private static final float IOS_SIDE = 0.0398f;
-    private static final float IOS_TILE = 0.161f;
+    private static final float IOS_PAD = 0.0567f;
+    private static final float IOS_SIDE = 0.0387f;
+    private static final float IOS_TILE = 0.1538f;
     private static final float LARGE_AT = 0.205f;
     private static final int MAX_DEPTH = 3;
     private static final int MAX_NUDGES = 3;
@@ -73,6 +83,7 @@ final class CellGlass {
     private static Path trayPath;
     private static boolean trayPathRound;
     private static boolean trayRound;
+    private static float trayN;
     private static float trayTile;
     private static final String[] CELL_LAYOUTS = {"com.honeyspace.ui.honeypots.workspace.presentation.WorkspaceCellLayout", "com.honeyspace.ui.honeypots.hotseat.presentation.HotseatCellLayout", "com.honeyspace.ui.honeypots.applist.presentation.ApplistCellLayout"};
     private static final Map<View, Slot> SLOTS = new WeakHashMap();
@@ -302,23 +313,26 @@ final class CellGlass {
         return i <= 1 ? f5 / 2.0f : ((f2 - ((i * f3) + ((i - 1) * f4))) / 2.0f) + f + (f3 / 2.0f);
     }
 
-    private static boolean largeDock(float f, float f2) {
+    /**
+     * iOS's large-icon dock or its small-icon one. Auto (9.27): One UI's large icons get the
+     * large one, its small and medium icons the small one (iOS has only two); where One UI's
+     * setting cannot be read, the icons' own size decides.
+     */
+    private static boolean largeDock(float f, float f2, Context context) {
         boolean z;
+        int level = HomeIconSize.UNKNOWN;
         if (Config.dockSize == 1) {
             z = false;
         } else if (Config.dockSize == 2) {
             z = true;
         } else {
-            z = f2 > 0.0f && f >= LARGE_AT * f2;
+            level = HomeIconSize.level(context);
+            z = level != HomeIconSize.UNKNOWN ? level == HomeIconSize.LARGE : f2 > 0.0f && f >= LARGE_AT * f2;
         }
         if ((z ? 1 : 0) != lastLarge) {
             lastLarge = z ? 1 : 0;
-            Locale locale = Locale.ROOT;
-            Object[] objArr = new Object[3];
-            objArr[0] = Float.valueOf(f2 > 0.0f ? f / f2 : 0.0f);
-            objArr[1] = Integer.valueOf(Config.dockSize);
-            objArr[2] = z ? "large" : "small";
-            XLog.i(String.format(locale, "dock: One UI's icons %.3f of the width, setting %d -> iOS %s icons", objArr));
+            XLog.i(String.format(Locale.ROOT, "dock: One UI's icons %.3f of the width, size setting %d, dock setting %d -> iOS %s icons",
+                    f2 > 0.0f ? f / f2 : 0.0f, level, Config.dockSize, z ? "large" : "small"));
         }
         return z;
     }
@@ -381,8 +395,8 @@ final class CellGlass {
                     trayPathCorner = f2;
                 }
                 DOCK_TRAY.anchor = trayParent;
-                // The large-icon platter's corners are superellipses, drawn by the shader.
-                DOCK_TRAY.cornerN = trayRound ? IOS_L_CORNER_N : 0.0f;
+                // iOS's platter corners are superellipses, drawn by the shader.
+                DOCK_TRAY.cornerN = trayRound ? trayN : 0.0f;
                 DOCK_TRAY.cornerK = 1.0f;
                 DOCK_TRAY.adaptive = TRACE;
                 // 8.89: the platter's own settings (the Dock group).
@@ -501,7 +515,7 @@ final class CellGlass {
         float f14 = TRAY_AT_F[0];
         float f15 = TRAY_AT_F[1];
         if ((!z || i2 != i || i2 <= 0 || width <= 0.0f || height2 <= width || f10 - f8 <= f11 - f9) ? TRACE : true) {
-            boolean largeDock = largeDock(f2, width);
+            boolean largeDock = largeDock(f2, width, viewGroup.getContext());
             if (largeDock) {
                 f3 = 0.0435f * width;
                 f4 = IOS_L_HEIGHT * width;
@@ -510,15 +524,16 @@ final class CellGlass {
                 f7 = IOS_L_CORNER;
             } else {
                 f3 = IOS_SIDE * width;
-                f4 = 0.257f * width;
+                f4 = IOS_HEIGHT * width;
                 f5 = IOS_PAD * width;
                 f6 = IOS_BOTTOM * width;
-                f7 = 0.36f;
+                f7 = IOS_DOCK_CORNER;
             }
             float f16 = width - (2.0f * f3);
-            // Large icons stand where iOS's do: laid out for iOS's tile, each icon scaled to it.
-            float tile = largeDock ? IOS_L_TILE * width : f2;
-            float iconScale = largeDock ? Math.max(0.8f, Math.min(1.25f, tile / f2)) : 1.0f;
+            // The icons stand where iOS's do: laid out for iOS's tile, each icon scaled to it
+            // (9.27: the small-icon dock too, so One UI's medium icons come out as iOS's small).
+            float tile = (largeDock ? IOS_L_TILE : IOS_TILE) * width;
+            float iconScale = Math.max(0.6f, Math.min(1.25f, tile / f2));
             float max = Math.max(f4, 1.08f * tile);
             float dockGap = dockGap(i2, f16, tile, f5);
             float dockFirst = dockFirst(i2, f3, f16, tile, dockGap, width);
@@ -550,7 +565,8 @@ final class CellGlass {
             DockLayout.keep(D_ICON, i2);
             TRAY_RECT.set(f3 - f14, (min2 - (max / 2.0f)) - f15, (width - f3) - f14, ((max / 2.0f) + min2) - f15);
             trayCorner = Math.min(f7 * max, max / 2.0f);
-            trayRound = largeDock;
+            trayRound = true;
+            trayN = largeDock ? IOS_L_CORNER_N : IOS_DOCK_CORNER_N;
             trayTile = tile;
         } else {
             DockLayout.clear();
