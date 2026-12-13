@@ -51,7 +51,14 @@ final class CellGlass {
     private static final float IOS_DOCK_CORNER = 0.449f;
     private static final float IOS_DOCK_CORNER_N = 2.95f;
     private static final float IOS_HEIGHT = 0.2667f;
-    private static final float IOS_L_BOTTOM = 0.0435f;
+    /**
+     * 9.29: the large-icon dock measured on an iOS 26 large-icon iPhone home screen (942 x 2048
+     * px, three icons): the platter 35.3 px (0.0375 of the width) from the sides, 242.5 px
+     * (0.2574) high, 35.9 px (0.0381) above the bottom; the icons 176 px (0.1870), 210.1 px
+     * (0.2230) apart and centred. iOS keeps that spacing whatever the number of icons, so four
+     * icons are 0.0345 in from the platter's ends.
+     */
+    private static final float IOS_L_BOTTOM = 0.0381f;
     /**
      * The large-icon dock's corners, fitted to iOS's own (a large-icon iPhone home screen):
      * superellipses |x|^n + |y|^n = r^n with n = {@link #IOS_L_CORNER_N}, r this share of the
@@ -60,11 +67,11 @@ final class CellGlass {
      */
     private static final float IOS_L_CORNER = 0.433f;
     private static final float IOS_L_CORNER_N = 3.1f;
-    private static final float IOS_L_HEIGHT = 0.2418f;
+    private static final float IOS_L_HEIGHT = 0.2574f;
     /** Large icons: the platter's padding and iOS's tile, shares of the screen's width. */
-    private static final float IOS_L_PAD = 0.0307f;
-    private static final float IOS_L_TILE = 0.1763f;
-    private static final float IOS_L_SIDE = 0.0435f;
+    private static final float IOS_L_PAD = 0.0345f;
+    private static final float IOS_L_TILE = 0.1870f;
+    private static final float IOS_L_SIDE = 0.0375f;
     private static final float IOS_MIN_GAP = 0.12f;
     private static final float IOS_PAD = 0.0567f;
     private static final float IOS_SIDE = 0.0387f;
@@ -301,7 +308,10 @@ final class CellGlass {
         if (i <= 1) {
             return 0.0f;
         }
-        float f4 = ((f - (i * f2)) - (2.0f * f3)) / (i - 1);
+        // 9.29: up to four icons keep the gap four have and stand in the middle, as on iOS
+        // (three icons used to spread out to the platter's ends).
+        int n = Math.max(i, 4);
+        float f4 = ((f - (n * f2)) - (2.0f * f3)) / (n - 1);
         if (f4 >= IOS_MIN_GAP * f2) {
             return f4;
         }
@@ -517,10 +527,10 @@ final class CellGlass {
         if ((!z || i2 != i || i2 <= 0 || width <= 0.0f || height2 <= width || f10 - f8 <= f11 - f9) ? TRACE : true) {
             boolean largeDock = largeDock(f2, width, viewGroup.getContext());
             if (largeDock) {
-                f3 = 0.0435f * width;
+                f3 = IOS_L_SIDE * width;
                 f4 = IOS_L_HEIGHT * width;
                 f5 = IOS_L_PAD * width;
-                f6 = 0.0435f * width;
+                f6 = IOS_L_BOTTOM * width;
                 f7 = IOS_L_CORNER;
             } else {
                 f3 = IOS_SIDE * width;
