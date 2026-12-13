@@ -844,7 +844,9 @@
 
     if-eqz v1, :cond_14
 
-    const v1, 0x3e72ca58    # 0.2371f
+    invoke-static {}, Ldev/flexy/squarewidgets/Grid;->colPitch()F
+
+    move-result v1
 
     invoke-virtual {v0}, Landroid/view/View;->getWidth()I
 
@@ -1454,7 +1456,9 @@
 
     if-lt v4, v1, :cond_cf
 
-    const v1, 0x3e621965    # 0.2208f
+    invoke-static {}, Ldev/flexy/squarewidgets/Grid;->dockPitch4()F
+
+    move-result v1
 
     :goto_72
     int-to-float v8, v5
@@ -1481,7 +1485,9 @@
     add-float v3, v5, v1
 
     .line 514
-    const v1, 0x3f6c0831    # 0.922f
+    invoke-static {}, Ldev/flexy/squarewidgets/Grid;->dockY()F
+
+    move-result v1
 
     invoke-virtual {v6}, Landroid/view/View;->getHeight()I
 
@@ -1581,7 +1587,9 @@
 
     .line 512
     :cond_cf
-    const v1, 0x3e65460b    # 0.2239f
+    invoke-static {}, Ldev/flexy/squarewidgets/Grid;->dockPitch3()F
+
+    move-result v1
 
     goto :goto_72
 .end method
@@ -1660,7 +1668,9 @@
 
     .line 478
     :cond_33
-    const v5, 0x3e72ca58    # 0.2371f
+    invoke-static {}, Ldev/flexy/squarewidgets/Grid;->colPitch()F
+
+    move-result v5
 
     invoke-virtual {v3}, Landroid/view/View;->getWidth()I
 
@@ -1671,7 +1681,9 @@
     mul-float/2addr v5, v6
 
     .line 479
-    const v6, 0x3e172474    # 0.1476f
+    invoke-static {}, Ldev/flexy/squarewidgets/Grid;->firstCol()F
+
+    move-result v6
 
     invoke-virtual {v3}, Landroid/view/View;->getWidth()I
 
@@ -1870,7 +1882,9 @@
 
     .line 583
     :cond_5e
-    const v2, 0x3da1ea36    # 0.07906f
+    invoke-static {}, Ldev/flexy/squarewidgets/Grid;->firstRow()F
+
+    move-result v2
 
     invoke-virtual {v6}, Landroid/view/View;->getHeight()I
 
@@ -1882,7 +1896,9 @@
 
     int-to-float v3, v3
 
-    const v4, 0x3e70d5a6    # 0.23519f
+    invoke-static {}, Ldev/flexy/squarewidgets/Grid;->rowPitch()F
+
+    move-result v4
 
     mul-float/2addr v3, v4
 
@@ -3890,7 +3906,9 @@
 
     if-eqz v1, :cond_14
 
-    const v1, 0x3e70d5a6    # 0.23519f
+    invoke-static {}, Ldev/flexy/squarewidgets/Grid;->rowPitch()F
+
+    move-result v1
 
     invoke-virtual {v0}, Landroid/view/View;->getWidth()I
 

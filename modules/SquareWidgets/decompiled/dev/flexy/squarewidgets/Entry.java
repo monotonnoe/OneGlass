@@ -405,11 +405,11 @@ public final class Entry implements IXposedHookLoadPackage {
     }
 
     private static float rowPitch(float f, View view) {
-        return portrait(view) ? ROW_PITCH_W * view.getRootView().getWidth() : f;
+        return portrait(view) ? Grid.rowPitch() * view.getRootView().getWidth() : f;
     }
 
     private static float colPitch(float f, View view) {
-        return portrait(view) ? COL_PITCH_W * view.getRootView().getWidth() : f;
+        return portrait(view) ? Grid.colPitch() * view.getRootView().getWidth() : f;
     }
 
     /* JADX INFO: Access modifiers changed from: private */
@@ -425,7 +425,7 @@ public final class Entry implements IXposedHookLoadPackage {
         if (lpInt < 0 || layoutSpans == null) {
             return 0;
         }
-        return Math.round(((i + i2) / 2.0f) - ((((((layoutSpans[0] - 1) / 2.0f) + lpInt) * (COL_PITCH_W * rootView.getWidth())) + (FIRST_COL * rootView.getWidth())) - ((rootView.getWidth() - ((View) parent).getWidth()) / 2.0f)));
+        return Math.round(((i + i2) / 2.0f) - ((((((layoutSpans[0] - 1) / 2.0f) + lpInt) * (Grid.colPitch() * rootView.getWidth())) + (Grid.firstCol() * rootView.getWidth())) - ((rootView.getWidth() - ((View) parent).getWidth()) / 2.0f)));
     }
 
     /* JADX INFO: Access modifiers changed from: private */
@@ -451,7 +451,7 @@ public final class Entry implements IXposedHookLoadPackage {
         }
         if (i2 != 0 && (findIcon = findIcon(view, 0.0f, 0)) != null) {
             int width = rootView.getWidth();
-            return new int[]{Math.round((((((Integer) methodHookParam.args[0]).intValue() + ((Integer) methodHookParam.args[2]).intValue()) / 2.0f) + leftInWindow(viewGroup)) - ((width / 2.0f) + (((i2 >= 4 ? DOCK_PITCH_4 : DOCK_PITCH_3) * width) * (i - ((i2 - 1) / 2.0f))))), Math.round(((findIcon[1] / 2.0f) + ((topInWindow(viewGroup) + ((Integer) methodHookParam.args[1]).intValue()) + findIcon[0])) - (rootView.getHeight() * DOCK_Y))};
+            return new int[]{Math.round((((((Integer) methodHookParam.args[0]).intValue() + ((Integer) methodHookParam.args[2]).intValue()) / 2.0f) + leftInWindow(viewGroup)) - ((width / 2.0f) + (((i2 >= 4 ? Grid.dockPitch4() : Grid.dockPitch3()) * width) * (i - ((i2 - 1) / 2.0f))))), Math.round(((findIcon[1] / 2.0f) + ((topInWindow(viewGroup) + ((Integer) methodHookParam.args[1]).intValue()) + findIcon[0])) - (rootView.getHeight() * Grid.dockY()))};
         }
         return null;
     }
@@ -518,7 +518,7 @@ public final class Entry implements IXposedHookLoadPackage {
                 if (child != null) {
                     lastIconTop = child[0];
                 }
-                return Math.round(i - ((((FIRST_ROW * rootView.getHeight()) + ((lpInt * ROW_PITCH_W) * rootView.getWidth())) - topInWindow(viewGroup)) - f));
+                return Math.round(i - ((((Grid.firstRow() * rootView.getHeight()) + ((lpInt * Grid.rowPitch()) * rootView.getWidth())) - topInWindow(viewGroup)) - f));
             }
         }
         if (lpInt <= 0 || f3 <= f2) {

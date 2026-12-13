@@ -1,4 +1,4 @@
-# SquareWidgets 1.31
+# SquareWidgets 1.32
 
 LSPosed-модуль `dev.flexy.squarewidgets` для One UI Home: квадратные виджеты и сетка iOS. Виджеты выравниваются по иконкам, иконки и док стоят на расстояниях iOS. Восстановлен из `SquareWidgets-1.28.apk` (versionCode 29).
 
@@ -20,15 +20,30 @@ LSPosed-модуль `dev.flexy.squarewidgets` для One UI Home: квадра�
 - В `Entry.smali` добавлен `access$1200`: доступ к приватному `iconMetrics()` для `Grid`.
 - Версия 1.31 (versionCode 32).
 
+**1.32.** Две сетки iOS, как на iPhone, где размеров иконок только два.
+- При больших иконках One UI Home сетка остаётся той же, что в 1.31 (сетка больших иконок iOS).
+- При маленьких и средних иконках One UI сетка становится сеткой маленьких иконок iOS. Она измерена на скриншоте iPhone с iOS 26 (943 × 2048 px):
+  - иконки 145 px;
+  - центры столбцов на 148.5 px и дальше каждые 215.5 px;
+  - верх первого ряда на 203 px, дальше каждые 232.5 px;
+  - центры иконок дока на 1886 px, шаг 206.25 px.
+- В долях экрана:
+  - `FIRST_COL` 0.1575, `COL_PITCH_W` 0.2285, `ROW_PITCH_W` 0.2466 ширины;
+  - `FIRST_ROW` 0.0991 высоты;
+  - док: шаг 0.2187 (четыре иконки), центр на 0.9209 высоты.
+- Размер иконок модуль читает из настроек One UI Home. Это файл `files/datastore/com.sec.android.app.launcher.common.prefs.preferences_pb`, ключ `pref_item_size_level_key`: 0 — маленькие, 1 — средние, 2 — большие; если ключа нет, считаются средние. Файл проверяется не чаще раза в секунду. Когда размер меняется, страницы, виджеты и док раскладываются заново. Если файл не читается, остаётся сетка больших иконок.
+- В `Entry.smali` константы сетки заменены вызовами `Grid.colPitch()`, `rowPitch()`, `firstCol()`, `firstRow()`, `dockPitch3()`, `dockPitch4()`, `dockY()` (шаг 5 в `patch_smali.py`).
+- Версия 1.32 (versionCode 33).
+
 Остальной код не менялся: `patch/smali.diff` содержит все отличия от 1.28.
 
 ## Что в папке
 
-- `SquareWidgets-1.31.apk` — готовая сборка.
-- `smali/` — весь код модуля в smali, с изменениями 1.29–1.31. Из него собирается APK (`build.sh`).
-- `decompiled/` — исходники на Java, полученные jadx из 1.31. Только для чтения.
+- `SquareWidgets-1.32.apk` — готовая сборка.
+- `smali/` — весь код модуля в smali, с изменениями 1.29–1.32. Из него собирается APK (`build.sh`).
+- `decompiled/` — исходники на Java, полученные jadx из 1.32. Только для чтения.
 - `patch/` — новый класс `Grid.java` и заглушка `EntryStub.java`, по которой он компилируется; `smali.diff` (все изменения относительно 1.28); `patch_smali.py` (как изменения вносились в smali 1.28); `axml_version.py` (смена версии в бинарном манифесте).
-- `base/` — бинарный манифест (уже с версией 1.31), `resources.arsc` и `assets/xposed_init` из исходного APK.
+- `base/` — бинарный манифест (уже с версией 1.32), `resources.arsc` и `assets/xposed_init` из исходного APK.
 
 ## Сборка
 
@@ -39,10 +54,10 @@ BUILD_TOOLS=/path/to/build-tools/35.0.0 SMALI_JARS=/path/to/smali-jars \
 KEYSTORE=../../signing/oneglass.p12 KEY_ALIAS=oneglass KEYSTORE_PASS_FILE=../../signing/password.txt ./build.sh
 ```
 
-Результат — `out/SquareWidgets.apk`, по содержимому тот же, что `SquareWidgets-1.31.apk`.
+Результат — `out/SquareWidgets.apk`, по содержимому тот же, что `SquareWidgets-1.32.apk`.
 
 Если меняешь `patch/Grid.java`: скомпилируй его с заглушкой (`javac -source 8 -target 8 -cp android.jar Grid.java EntryStub.java`), переведи `Grid*.class` в dex (`d8 --min-api 31`) и в smali (`baksmali d`), затем замени файлы `smali/dev/flexy/squarewidgets/Grid*.smali`.
 
 ## Подпись
 
-Исходный модуль подписан ключом `CN=squarewidgets`. Этого ключа здесь нет, поэтому начиная с 1.29 модуль подписан ключом OneGlass (`CN=OneGlass`, папка `signing/` этого репозитория). Поверх 1.28 он не встанет: сначала удали старый SquareWidgets. Версии 1.29–1.31 ставятся друг на друга.
+Исходный модуль подписан ключом `CN=squarewidgets`. Этого ключа здесь нет, поэтому начиная с 1.29 модуль подписан ключом OneGlass (`CN=OneGlass`, папка `signing/` этого репозитория). Поверх 1.28 он не встанет: сначала удали старый SquareWidgets. Версии 1.29–1.32 ставятся друг на друга.

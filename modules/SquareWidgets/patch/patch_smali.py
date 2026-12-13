@@ -60,5 +60,18 @@ for old, new, n in (('0x3dc56d5d    # 0.0964f', '0x3da1ea36    # 0.07906f', 1),
                     ('.field private static final ROW_PITCH_W:F = 0.2363f', '.field private static final ROW_PITCH_W:F = 0.23519f', 1)):
     assert t.count(old) == n, (old, t.count(old))
     t = t.replace(old, new)
+# 5. 1.32: the grid constants read from Grid (iOS's small-icon grid for One UI's small and
+#    medium icons, its large-icon one, as above, for large icons).
+import re
+GETTERS = {'0x3e72ca58': 'colPitch', '0x3e621965': 'dockPitch4', '0x3f6c0831': 'dockY',
+           '0x3e65460b': 'dockPitch3', '0x3e172474': 'firstCol', '0x3da1ea36': 'firstRow',
+           '0x3e70d5a6': 'rowPitch'}
+def getter(m):
+    if m.group(3) not in GETTERS:
+        return m.group(0)
+    return '%sinvoke-static {}, Ldev/flexy/squarewidgets/Grid;->%s()F\n\n%smove-result %s' % (
+        m.group(1), GETTERS[m.group(3)], m.group(1), m.group(2))
+t, n = re.subn(r'^( +)const (v\d+), (0x[0-9a-f]+)    # [0-9.]+f$', getter, t, flags=re.M)
+assert t.count('Ldev/flexy/squarewidgets/Grid;->') - t.count('->child(') - t.count('->metrics(') == 9
 open(p, 'w', encoding='utf-8').write(t)
 print('patched')

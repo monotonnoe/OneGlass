@@ -1,11 +1,16 @@
 package dev.flexy.squarewidgets;
 
+import android.content.Context;
 import android.graphics.drawable.Drawable;
 import android.os.SystemClock;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewParent;
 import android.widget.TextView;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
@@ -28,8 +33,40 @@ import java.util.WeakHashMap;
  * (apps, folders, widgets) is lined up in its row by it. When it changes, the widgets and the
  * pages are laid out again. When all icons get a smaller picture (another grid), it starts
  * again from them.
+ *
+ * <p>1.32: two iOS grids, as on the iPhone. One UI Home's large icons keep the grid of 1.31
+ * (iOS's large icons); its small and medium icons get iOS's small-icon grid, measured on an
+ * iOS 26 small-icon iPhone home screen. The icon size is read from One UI Home's settings
+ * ({@code files/datastore/com.sec.android.app.launcher.common.prefs.preferences_pb}, key
+ * {@code pref_item_size_level_key}: 0 small, 1 medium, 2 large); Entry's grid constants are
+ * read from here ({@link #colPitch()} and the others).
  */
 final class Grid {
+    /** Large icons (1.31), shares of the screen's width (FIRST_ROW, DOCK_Y: of its height). */
+    private static final float[] LARGE = {0.2371f, 0.23519f, 0.1476f, 0.07906f, 0.2239f, 0.2208f, 0.922f};
+    /**
+     * Small icons (iOS 26, 943 x 2048 px): icons 145 px, columns at 148.5 + 215.5 n, rows
+     * from 203 every 232.5; the dock's icons at 1886 every 206.25.
+     */
+    private static final float[] SMALL = {0.2285f, 0.2466f, 0.1575f, 0.0991f, 0.2218f, 0.2187f, 0.9209f};
+    private static final int COL_PITCH = 0;
+    private static final int ROW_PITCH = 1;
+    private static final int FIRST_COL = 2;
+    private static final int FIRST_ROW = 3;
+    private static final int DOCK_PITCH_3 = 4;
+    private static final int DOCK_PITCH_4 = 5;
+    private static final int DOCK_Y = 6;
+
+    private static final String SETTINGS = "datastore/com.sec.android.app.launcher.common.prefs.preferences_pb";
+    private static final String SIZE_KEY = "pref_item_size_level_key";
+    private static final long SIZE_CHECK_MS = 1000;
+    private static long sizeCheckedAt = -SIZE_CHECK_MS;
+    private static long sizeFileTime = -1;
+    private static long sizeFileLength = -1;
+    /** One UI's icon size: -1 unknown, 0 small, 1 medium, 2 large. */
+    private static int sizeLevel = -1;
+    private static float[] grid = LARGE;
+
     /** A smaller picture for this long, in this many icons: the icons changed size. */
     private static final long RESET_MS = 2000;
     private static final int RESET_SAMPLES = 6;
@@ -45,6 +82,153 @@ final class Grid {
     private static final Map<ViewGroup, Boolean> PAGES = new WeakHashMap<>();
 
     private Grid() {
+    }
+
+    static float colPitch() {
+        return grid()[COL_PITCH];
+    }
+
+    static float rowPitch() {
+        return grid()[ROW_PITCH];
+    }
+
+    static float firstCol() {
+        return grid()[FIRST_COL];
+    }
+
+    static float firstRow() {
+        return grid()[FIRST_ROW];
+    }
+
+    static float dockPitch3() {
+        return grid()[DOCK_PITCH_3];
+    }
+
+    static float dockPitch4() {
+        return grid()[DOCK_PITCH_4];
+    }
+
+    static float dockY() {
+        return grid()[DOCK_Y];
+    }
+
+    /** iOS's small-icon grid for One UI's small and medium icons, its large-icon one otherwise. */
+    private static float[] grid() {
+        long now = SystemClock.uptimeMillis();
+        if (now - sizeCheckedAt < SIZE_CHECK_MS) return grid;
+        sizeCheckedAt = now;
+        int was = sizeLevel;
+        sizeLevel = readSize();
+        float[] g = sizeLevel == 0 || sizeLevel == 1 ? SMALL : LARGE;
+        if (was != sizeLevel || g != grid) {
+            boolean changed = g != grid;
+            grid = g;
+            Entry.access$100("1.32: One UI's icons " + (sizeLevel == 0 ? "small" : sizeLevel == 1 ? "medium"
+                    : sizeLevel == 2 ? "large" : "of unknown size") + " -> iOS " + (g == SMALL ? "small" : "large")
+                    + "-icon grid", null);
+            if (changed) layOutAgain();
+        }
+        return grid;
+    }
+
+    private static int readSize() {
+        try {
+            Context c = (Context) Class.forName("android.app.ActivityThread")
+                    .getMethod("currentApplication").invoke(null);
+            if (c == null) return sizeLevel;
+            File f = new File(c.getFilesDir(), SETTINGS);
+            if (!f.isFile()) return -1;
+            long t = f.lastModified();
+            long n = f.length();
+            if (t == sizeFileTime && n == sizeFileLength) return sizeLevel;
+            byte[] b = new byte[(int) Math.min(n, 1 << 20)];
+            int got = 0;
+            try (InputStream in = new FileInputStream(f)) {
+                int r;
+                while (got < b.length && (r = in.read(b, got, b.length - got)) > 0) got += r;
+            }
+            sizeFileTime = t;
+            sizeFileLength = n;
+            int v = sizeIn(b, got);
+            // One UI's default: medium.
+            return v < 0 ? 1 : Math.min(2, v);
+        } catch (Throwable t) {
+            return -1;
+        }
+    }
+
+    /** The PreferenceMap's {1: key, 2: Value} entry for SIZE_KEY: the Value's integer (field 3). */
+    private static int sizeIn(byte[] b, int end) {
+        int[] p = {0};
+        while (p[0] < end) {
+            long tag = varint(b, p, end);
+            if (tag < 0) return -1;
+            if ((tag & 7) != 2) {
+                if (!skip(b, p, end, (int) (tag & 7))) return -1;
+                continue;
+            }
+            long len = varint(b, p, end);
+            if (len < 0 || p[0] + len > end) return -1;
+            int e = (int) (p[0] + len);
+            if ((tag >>> 3) == 1) {
+                boolean ours = false;
+                int value = -1;
+                int[] q = {p[0]};
+                while (q[0] < e) {
+                    long t = varint(b, q, e);
+                    if (t < 0) break;
+                    if ((t & 7) == 2) {
+                        long l = varint(b, q, e);
+                        if (l < 0 || q[0] + l > e) break;
+                        int ee = (int) (q[0] + l);
+                        if ((t >>> 3) == 1) {
+                            ours = l == SIZE_KEY.length()
+                                    && SIZE_KEY.equals(new String(b, q[0], (int) l, StandardCharsets.UTF_8));
+                        } else if ((t >>> 3) == 2) {
+                            int[] r = {q[0]};
+                            while (r[0] < ee) {
+                                long vt = varint(b, r, ee);
+                                if (vt < 0) break;
+                                if ((vt >>> 3) == 3 && (vt & 7) == 0) {
+                                    value = (int) varint(b, r, ee);
+                                    break;
+                                }
+                                if (!skip(b, r, ee, (int) (vt & 7))) break;
+                            }
+                        }
+                        q[0] = ee;
+                    } else if (!skip(b, q, e, (int) (t & 7))) {
+                        break;
+                    }
+                }
+                if (ours && value >= 0) return value;
+            }
+            p[0] = e;
+        }
+        return -1;
+    }
+
+    private static boolean skip(byte[] b, int[] p, int end, int type) {
+        if (type == 0) return varint(b, p, end) >= 0;
+        if (type == 1) p[0] += 8;
+        else if (type == 5) p[0] += 4;
+        else if (type == 2) {
+            long len = varint(b, p, end);
+            if (len < 0) return false;
+            p[0] += (int) len;
+        } else return false;
+        return p[0] <= end;
+    }
+
+    private static long varint(byte[] b, int[] p, int end) {
+        long v = 0;
+        for (int shift = 0; shift < 64; shift += 7) {
+            if (p[0] >= end) return -1;
+            int c = b[p[0]++] & 0xff;
+            v |= (long) (c & 0x7f) << shift;
+            if ((c & 0x80) == 0) return v;
+        }
+        return -1;
     }
 
     /** Entry.square(): the icon to size and place a widget by. */
@@ -183,8 +367,23 @@ final class Grid {
             if (v != null) v.post(new Relayout(v));
         }
         for (ViewGroup g : new ArrayList<>(PAGES.keySet())) {
-            if (g != null) g.post(new Relayout(g));
+            if (g != null) {
+                g.post(new Relayout(g));
+                View root = g.getRootView();
+                if (root != null) docks(root, 0);
+            }
         }
+    }
+
+    /** The docks laid out again too (their icons stand on the grid's pitch). */
+    private static void docks(View v, int depth) {
+        if (v.getClass().getName().endsWith("HotseatCellLayout")) {
+            v.post(new Relayout(v));
+            return;
+        }
+        if (depth >= 14 || !(v instanceof ViewGroup)) return;
+        ViewGroup g = (ViewGroup) v;
+        for (int i = 0; i < g.getChildCount(); i++) docks(g.getChildAt(i), depth + 1);
     }
 
     private static final class Relayout implements Runnable {
