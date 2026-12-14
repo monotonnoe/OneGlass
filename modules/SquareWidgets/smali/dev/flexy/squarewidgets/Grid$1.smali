@@ -18,7 +18,7 @@
 .method constructor <init>()V
     .registers 1
 
-    .line 587
+    .line 611
     invoke-direct {p0}, Lde/robv/android/xposed/XC_MethodHook;-><init>()V
 
     return-void
@@ -29,17 +29,17 @@
 .method protected beforeHookedMethod(Lde/robv/android/xposed/XC_MethodHook$MethodHookParam;)V
     .registers 6
 
-    .line 590
+    .line 614
     iget-object v0, p1, Lde/robv/android/xposed/XC_MethodHook$MethodHookParam;->thisObject:Ljava/lang/Object;
 
-    .line 591
+    .line 615
     instance-of v1, v0, Landroid/widget/TextView;
 
     if-nez v1, :cond_7
 
     return-void
 
-    .line 592
+    .line 616
     :cond_7
     # getter for: Ldev/flexy/squarewidgets/Grid;->STATE:Ljava/util/Map;
     invoke-static {}, Ldev/flexy/squarewidgets/Grid;->access$200()Ljava/util/Map;
@@ -52,7 +52,7 @@
 
     check-cast v1, Ldev/flexy/squarewidgets/Grid$State;
 
-    .line 593
+    .line 617
     if-eqz v1, :cond_3f
 
     iget v2, v1, Ldev/flexy/squarewidgets/Grid$State;->size:F
@@ -72,16 +72,16 @@
 
     goto :goto_3f
 
-    .line 594
+    .line 618
     :cond_21
     const/4 v2, 0x0
 
     invoke-virtual {p1, v2}, Lde/robv/android/xposed/XC_MethodHook$MethodHookParam;->setResult(Ljava/lang/Object;)V
 
-    .line 595
+    .line 619
     check-cast v0, Landroid/widget/TextView;
 
-    .line 596
+    .line 620
     invoke-virtual {v0}, Landroid/widget/TextView;->getTextSize()F
 
     move-result p1
@@ -106,11 +106,11 @@
 
     invoke-virtual {v0, p1, v1}, Landroid/widget/TextView;->setTextSize(IF)V
 
-    .line 597
+    .line 621
     :cond_3e
     return-void
 
-    .line 593
+    .line 617
     :cond_3f
     :goto_3f
     return-void

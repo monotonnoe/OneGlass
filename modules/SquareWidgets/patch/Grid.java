@@ -60,6 +60,10 @@ import java.util.WeakHashMap;
  *
  * <p>1.35: with that grid every icon on the pages is drawn at iOS's large-icon size (0.1872 of
  * the width), scaled about its middle; rows and widgets are lined up and sized by that icon.
+ *
+ * <p>1.36: a third grid for One UI's medium icons, copied from the iPhone home screen the user
+ * laid over their own ({@link #MEDIUM}); every grid scales its icons to its own iOS size, the
+ * app names in the icons' views set so that they show at iOS's size and place once scaled.
  */
 final class Grid {
     /**
@@ -68,12 +72,24 @@ final class Grid {
      * the dock's icons at 1891.0, 210.1 apart. Shares of the screen's width (FIRST_ROW, DOCK_Y:
      * of its height).
      */
-    private static final float[] LARGE = {0.2361f, 0.2357f, 0.14585f, 0.1020f, 0.2230f, 0.2230f, 0.9233f};
+    private static final float[] LARGE = {0.2361f, 0.2357f, 0.14585f, 0.1020f, 0.2230f, 0.2230f, 0.9233f,
+            0.1872f, 0.01912f, 0.0374f, 0.0383f, 1f, 0f};
     /**
      * Small icons (iOS 26, 943 x 2048 px): icons 145 px, columns at 148.5 + 215.5 n, rows
      * from 203 every 232.5; the dock's icons at 1886 every 206.25.
      */
-    private static final float[] SMALL = {0.2285f, 0.2466f, 0.1575f, 0.0991f, 0.2218f, 0.2187f, 0.9209f};
+    private static final float[] SMALL = {0.2285f, 0.2466f, 0.1575f, 0.0991f, 0.2218f, 0.2187f, 0.9209f,
+            0.1538f, 0.01912f, 0.0374f, 0.0383f, 1.0204f, 0f};
+    /**
+     * 1.36: One UI's medium icons, copied from the iPhone home screen the user laid over their
+     * own (an iOS small-icon screen with app names, as it shows on a 1080 x 2340 screen): icons
+     * 179.1 px, columns at 166.4 + 248.7 n (centred), rows from 187.0 every 271.1; small widgets
+     * 450 px square, a medium one 948 px wide (22.4 px wider than its icons); app names'
+     * capitals 23.6 px, their baseline 44.7 px below the icon, a widget's name's 44 px below
+     * it; the dock's icons under the columns, their middle at 2170.0.
+     */
+    private static final float[] MEDIUM = {0.2303f, 0.2510f, 0.15455f, 0.0799f, 0.2303f, 0.2303f, 0.9274f,
+            0.1658f, 0.02185f, 0.0414f, 0.0408f, 1f, 0.0207f};
     private static final int COL_PITCH = 0;
     private static final int ROW_PITCH = 1;
     private static final int FIRST_COL = 2;
@@ -81,6 +97,14 @@ final class Grid {
     private static final int DOCK_PITCH_3 = 4;
     private static final int DOCK_PITCH_4 = 5;
     private static final int DOCK_Y = 6;
+    /** 1.36: the icon (share of the width) and the app names, per grid. */
+    private static final int ICON = 7;
+    private static final int CAP = 8;
+    private static final int BASELINE = 9;
+    private static final int WIDGET_BASELINE = 10;
+    /** A widget's width over its icons: times this, plus this share of the screen's width. */
+    private static final int WIDE_TIMES = 11;
+    private static final int WIDE_PLUS = 12;
 
     private static final String SETTINGS = "datastore/com.sec.android.app.launcher.common.prefs.preferences_pb";
     private static final String SIZE_KEY = "pref_item_size_level_key";
@@ -109,18 +133,12 @@ final class Grid {
     private static long bestSeenAt;
     private static final Map<ViewGroup, Boolean> PAGES = new WeakHashMap<>();
 
-    /** iOS 26 (1080 x 2346 px): widgets 926 px wide over icons spanning 907.5 px. */
-    private static final float WIDGET_WIDE = 1.0204f;
-    /** iOS's app names: capitals 20.65 px of 1080, the baseline 40.4 px below the squircle. */
-    private static final float LABEL_CAP = 0.01912f;
-    private static final float LABEL_BASELINE = 0.0374f;
-    /** A widget's name: the baseline 41.4 px of 1080 below the widget. */
-    private static final float WIDGET_LABEL_BASELINE = 0.0383f;
+    // Small icons (1.33, iOS 26 at 1080 x 2346 px): widgets 926 px wide over icons spanning
+    // 907.5 px; app names' capitals 20.65 px, their baseline 40.4 px below the squircle, a
+    // widget's name's 41.4 px below the widget (SMALL's CAP, BASELINE, WIDGET_BASELINE).
     private static final Map<TextView, State> STATE = new WeakHashMap<>();
     private static final Map<TextView, Float> TRANSLATED = new WeakHashMap<>();
     private static final Map<View, Boolean> PENDING = new WeakHashMap<>();
-    /** iOS's large icon (1.35), a share of the screen's width: 176.3 px of 942. */
-    private static final float ICON_LARGE = 0.1872f;
     private static final Map<View, Float> SCALED = new WeakHashMap<>();
     private static boolean scaleLogged;
     private static boolean scaleFailed;
@@ -170,7 +188,7 @@ final class Grid {
         int was = sizeLevel;
         boolean labelsWere = labels;
         sizeLevel = readSize();
-        float[] g = sizeLevel == 0 || sizeLevel == 1 ? SMALL : LARGE;
+        float[] g = sizeLevel == 0 ? SMALL : sizeLevel == 1 ? MEDIUM : LARGE;
         if (labelsWere != labels) {
             Entry.access$100("1.33: One UI's app names " + (labels ? "shown" : "hidden"), null);
             if (g == grid) layOutAgain();
@@ -179,7 +197,7 @@ final class Grid {
             boolean changed = g != grid;
             grid = g;
             Entry.access$100("1.32: One UI's icons " + (sizeLevel == 0 ? "small" : sizeLevel == 1 ? "medium"
-                    : sizeLevel == 2 ? "large" : "of unknown size") + " -> iOS " + (g == SMALL ? "small" : "large")
+                    : sizeLevel == 2 ? "large" : "of unknown size") + " -> iOS " + (g == SMALL ? "small" : g == MEDIUM ? "small (the user's medium)" : "large")
                     + "-icon grid", null);
             if (changed) layOutAgain();
         }
@@ -314,10 +332,10 @@ final class Grid {
 
     /** How much an icon of this size is scaled to iOS's large icon (1 when it is not). */
     private static float iosScale(float[] icon, View v) {
-        if (icon == null || icon.length < 2 || icon[1] <= 0f || grid() != LARGE) return 1f;
+        if (icon == null || icon.length < 2 || icon[1] <= 0f) return 1f;
         View root = v != null ? v.getRootView() : null;
         if (root == null || root.getWidth() <= 0 || root.getHeight() <= root.getWidth()) return 1f;
-        float s = ICON_LARGE * root.getWidth() / icon[1];
+        float s = grid()[ICON] * root.getWidth() / icon[1];
         if (s < 0.85f || s > 1.1f || Math.abs(s - 1f) < 0.004f) return 1f;
         return s;
     }
@@ -392,13 +410,16 @@ final class Grid {
      * (iOS 26, 1080 x 2346 px: a 4 x 2 widget 926 px wide over icons spanning 907.5 px), as tall.
      */
     static int wide(int width, int[] spans) {
-        if (grid() != SMALL || spans == null || spans.length < 1 || spans[0] < 2) return width;
-        return Math.round(width * WIDGET_WIDE);
+        float[] g = grid();
+        if (g == LARGE || spans == null || spans.length < 1 || spans[0] < 2) return width;
+        android.util.DisplayMetrics dm = android.content.res.Resources.getSystem().getDisplayMetrics();
+        float plus = g[WIDE_PLUS] * Math.min(dm.widthPixels, dm.heightPixels);
+        return Math.round(width * g[WIDE_TIMES] + plus);
     }
 
     /** On while One UI shows app names and its icons are small or medium (iOS's small icons). */
     private static boolean iosLabels() {
-        return grid() == SMALL && labels;
+        return grid() != LARGE && labels;
     }
 
     /**
@@ -415,7 +436,7 @@ final class Grid {
         if (host != null) {
             TextView name = widgetName(cellChild);
             if (name != null) {
-                style(name, on, w);
+                style(name, on, w, 1f);
                 if (on || TRANSLATED.containsKey(name)) {
                     if (PENDING.put(cellChild, Boolean.TRUE) == null) {
                         cellChild.post(new WidgetName(cellChild));
@@ -426,13 +447,16 @@ final class Grid {
         }
         TextView tv = iconView(cellChild, 0);
         if (tv == null) return;
-        if (!style(tv, on, w) || icon == null || icon.length < 2) return;
+        if (!style(tv, on, w, iosScale(icon, cellChild)) || icon == null || icon.length < 2) return;
         Drawable d = tv.getCompoundDrawables()[1];
         if (d == null || d.getBounds().isEmpty()) return;
         float squircleBottom = icon[0] + icon[1] - topIn(tv, cellChild);
+        // 1.36: the name is in the icon's view, scaled with it about the icon's middle: its
+        // distance below the icon is set so that it shows at iOS's once scaled.
+        float sc = iosScale(icon, cellChild);
         Paint.FontMetricsInt fm = tv.getPaint().getFontMetricsInt();
         int firstBaseline = tv.getIncludeFontPadding() ? -fm.top : -fm.ascent;
-        int pad = Math.round(squircleBottom + LABEL_BASELINE * w - tv.getPaddingTop()
+        int pad = Math.round(squircleBottom + grid()[BASELINE] * w / sc - tv.getPaddingTop()
                 - d.getBounds().height() - firstBaseline);
         State s = STATE.get(tv);
         if (s != null) {
@@ -445,7 +469,7 @@ final class Grid {
      * iOS's type on an app name (on) or One UI's back (off, if it was ours). True when the
      * name is in iOS's type now.
      */
-    private static boolean style(TextView tv, boolean on, int w) {
+    private static boolean style(TextView tv, boolean on, int w, float scale) {
         State s = STATE.get(tv);
         if (!on) {
             if (s != null) {
@@ -493,7 +517,7 @@ final class Grid {
         } else {
             keepOneUi(tv, s);
         }
-        s.size = LABEL_CAP * w / capRatio(tv.getPaint());
+        s.size = grid()[CAP] * w / capRatio(tv.getPaint()) / scale;
         if (tv.getCompoundDrawables()[1] != null && s.pad == Integer.MIN_VALUE) {
             s.pad = tv.getCompoundDrawablePadding();
         }
@@ -703,7 +727,7 @@ final class Grid {
                     float pivot = host.isPivotSet() ? host.getPivotY() : host.getHeight() / 2f;
                     float bottom = topIn(host, cellChild) + host.getTranslationY() + pivot
                             + (host.getHeight() - pivot) * host.getScaleY();
-                    dy = Math.round(bottom + WIDGET_LABEL_BASELINE * root.getWidth()
+                    dy = Math.round(bottom + grid()[WIDGET_BASELINE] * root.getWidth()
                             - (topIn(name, cellChild) + name.getBaseline()));
                 }
                 Float was = TRANSLATED.get(name);

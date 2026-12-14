@@ -15,6 +15,10 @@
 
 
 # static fields
+.field private static final BASELINE:I = 0x9
+
+.field private static final CAP:I = 0x8
+
 .field private static final CAPS:Ljava/util/Map;
     .annotation system Ldalvik/annotation/Signature;
         value = {
@@ -60,19 +64,17 @@
     .end annotation
 .end field
 
-.field private static final ICON_LARGE:F = 0.1872f
+.field private static final ICON:I = 0x7
 
 .field private static final KEEP_SIZE:Lde/robv/android/xposed/XC_MethodHook;
-
-.field private static final LABEL_BASELINE:F = 0.0374f
-
-.field private static final LABEL_CAP:F = 0.01912f
 
 .field private static final LABEL_KEY:Ljava/lang/String; = "pref_icon_label_key"
 
 .field private static final LARGE:[F
 
 .field private static final MAX_DEPTH:I = 0x3
+
+.field private static final MEDIUM:[F
 
 .field private static final PAGES:Ljava/util/Map;
     .annotation system Ldalvik/annotation/Signature;
@@ -161,9 +163,11 @@
     .end annotation
 .end field
 
-.field private static final WIDGET_LABEL_BASELINE:F = 0.0383f
+.field private static final WIDE_PLUS:I = 0xc
 
-.field private static final WIDGET_WIDE:F = 1.0204f
+.field private static final WIDE_TIMES:I = 0xb
+
+.field private static final WIDGET_BASELINE:I = 0xa
 
 .field private static best:[F
 
@@ -194,51 +198,58 @@
 .method static constructor <clinit>()V
     .registers 2
 
-    .line 71
-    const/4 v0, 0x7
+    .line 75
+    const/16 v0, 0xd
 
     new-array v1, v0, [F
 
-    fill-array-data v1, :array_80
+    fill-array-data v1, :array_88
 
     sput-object v1, Ldev/flexy/squarewidgets/Grid;->LARGE:[F
 
-    .line 76
+    .line 81
+    new-array v1, v0, [F
+
+    fill-array-data v1, :array_a6
+
+    sput-object v1, Ldev/flexy/squarewidgets/Grid;->SMALL:[F
+
+    .line 91
     new-array v0, v0, [F
 
-    fill-array-data v0, :array_92
+    fill-array-data v0, :array_c4
 
-    sput-object v0, Ldev/flexy/squarewidgets/Grid;->SMALL:[F
+    sput-object v0, Ldev/flexy/squarewidgets/Grid;->MEDIUM:[F
 
-    .line 89
+    .line 113
     const-wide/16 v0, -0x3e8
 
     sput-wide v0, Ldev/flexy/squarewidgets/Grid;->sizeCheckedAt:J
 
-    .line 90
+    .line 114
     const-wide/16 v0, -0x1
 
     sput-wide v0, Ldev/flexy/squarewidgets/Grid;->sizeFileTime:J
 
-    .line 91
+    .line 115
     sput-wide v0, Ldev/flexy/squarewidgets/Grid;->sizeFileLength:J
 
-    .line 93
+    .line 117
     const/4 v0, -0x1
 
     sput v0, Ldev/flexy/squarewidgets/Grid;->sizeLevel:I
 
-    .line 95
+    .line 119
     const/4 v0, 0x1
 
     sput-boolean v0, Ldev/flexy/squarewidgets/Grid;->labels:Z
 
-    .line 96
+    .line 120
     sget-object v0, Ldev/flexy/squarewidgets/Grid;->LARGE:[F
 
     sput-object v0, Ldev/flexy/squarewidgets/Grid;->grid:[F
 
-    .line 107
+    .line 131
     new-instance v0, Ldev/flexy/squarewidgets/Grid$Tally;
 
     const/4 v1, 0x0
@@ -247,84 +258,84 @@
 
     sput-object v0, Ldev/flexy/squarewidgets/Grid;->TALLY:Ldev/flexy/squarewidgets/Grid$Tally;
 
-    .line 108
+    .line 132
     new-instance v0, Ldev/flexy/squarewidgets/Grid$Tally;
 
     invoke-direct {v0, v1}, Ldev/flexy/squarewidgets/Grid$Tally;-><init>(Ldev/flexy/squarewidgets/Grid$1;)V
 
     sput-object v0, Ldev/flexy/squarewidgets/Grid;->SMALLER:Ldev/flexy/squarewidgets/Grid$Tally;
 
-    .line 110
+    .line 134
     new-instance v0, Ljava/util/WeakHashMap;
 
     invoke-direct {v0}, Ljava/util/WeakHashMap;-><init>()V
 
     sput-object v0, Ldev/flexy/squarewidgets/Grid;->PAGES:Ljava/util/Map;
 
-    .line 119
+    .line 139
     new-instance v0, Ljava/util/WeakHashMap;
 
     invoke-direct {v0}, Ljava/util/WeakHashMap;-><init>()V
 
     sput-object v0, Ldev/flexy/squarewidgets/Grid;->STATE:Ljava/util/Map;
 
-    .line 120
+    .line 140
     new-instance v0, Ljava/util/WeakHashMap;
 
     invoke-direct {v0}, Ljava/util/WeakHashMap;-><init>()V
 
     sput-object v0, Ldev/flexy/squarewidgets/Grid;->TRANSLATED:Ljava/util/Map;
 
-    .line 121
+    .line 141
     new-instance v0, Ljava/util/WeakHashMap;
 
     invoke-direct {v0}, Ljava/util/WeakHashMap;-><init>()V
 
     sput-object v0, Ldev/flexy/squarewidgets/Grid;->PENDING:Ljava/util/Map;
 
-    .line 124
+    .line 142
     new-instance v0, Ljava/util/WeakHashMap;
 
     invoke-direct {v0}, Ljava/util/WeakHashMap;-><init>()V
 
     sput-object v0, Ldev/flexy/squarewidgets/Grid;->SCALED:Ljava/util/Map;
 
-    .line 127
+    .line 145
     new-instance v0, Ljava/util/HashMap;
 
     invoke-direct {v0}, Ljava/util/HashMap;-><init>()V
 
     sput-object v0, Ldev/flexy/squarewidgets/Grid;->CAPS:Ljava/util/Map;
 
-    .line 128
+    .line 146
     new-instance v0, Ljava/util/HashSet;
 
     invoke-direct {v0}, Ljava/util/HashSet;-><init>()V
 
     sput-object v0, Ldev/flexy/squarewidgets/Grid;->HOOKED_CLASSES:Ljava/util/Set;
 
-    .line 129
+    .line 147
     new-instance v0, Ljava/util/HashSet;
 
     invoke-direct {v0}, Ljava/util/HashSet;-><init>()V
 
     sput-object v0, Ldev/flexy/squarewidgets/Grid;->HOOKED_METHODS:Ljava/util/Set;
 
-    .line 130
+    .line 148
     new-instance v0, Ljava/util/HashMap;
 
     invoke-direct {v0}, Ljava/util/HashMap;-><init>()V
 
     sput-object v0, Ldev/flexy/squarewidgets/Grid;->SIZE_METHOD:Ljava/util/Map;
 
-    .line 587
+    .line 611
     new-instance v0, Ldev/flexy/squarewidgets/Grid$1;
 
     invoke-direct {v0}, Ldev/flexy/squarewidgets/Grid$1;-><init>()V
 
     sput-object v0, Ldev/flexy/squarewidgets/Grid;->KEEP_SIZE:Lde/robv/android/xposed/XC_MethodHook;
 
-    .line 600
+    .line 624
     new-instance v0, Ldev/flexy/squarewidgets/Grid$2;
 
     invoke-direct {v0}, Ldev/flexy/squarewidgets/Grid$2;-><init>()V
@@ -333,7 +344,7 @@
 
     return-void
 
-    :array_80
+    :array_88
     .array-data 4
         0x3e71c433    # 0.2361f
         0x3e715b57    # 0.2357f
@@ -342,9 +353,15 @@
         0x3e645a1d    # 0.223f
         0x3e645a1d    # 0.223f
         0x3f6c5d64    # 0.9233f
+        0x3e3fb15b    # 0.1872f
+        0x3c9ca18c    # 0.01912f
+        0x3d1930be    # 0.0374f
+        0x3d1ce076    # 0.0383f
+        0x3f800000    # 1.0f
+        0x0
     .end array-data
 
-    :array_92
+    :array_a6
     .array-data 4
         0x3e69fbe7    # 0.2285f
         0x3e7c84b6    # 0.2466f
@@ -353,23 +370,46 @@
         0x3e631f8a    # 0.2218f
         0x3e5ff2e5    # 0.2187f
         0x3f6bc01a    # 0.9209f
+        0x3e1d7dbf    # 0.1538f
+        0x3c9ca18c    # 0.01912f
+        0x3d1930be    # 0.0374f
+        0x3d1ce076    # 0.0383f
+        0x3f829c78    # 1.0204f
+        0x0
+    .end array-data
+
+    :array_c4
+    .array-data 4
+        0x3e6bd3c3    # 0.2303f
+        0x3e808312    # 0.251f
+        0x3e1e425b    # 0.15455f
+        0x3da3a29c    # 0.0799f
+        0x3e6bd3c3    # 0.2303f
+        0x3e6bd3c3    # 0.2303f
+        0x3f6d6a16    # 0.9274f
+        0x3e29c77a    # 0.1658f
+        0x3cb2fec5    # 0.02185f
+        0x3d29930c    # 0.0414f
+        0x3d271de7    # 0.0408f
+        0x3f800000    # 1.0f
+        0x3ca9930c    # 0.0207f
     .end array-data
 .end method
 
 .method private constructor <init>()V
     .registers 1
 
-    .line 134
+    .line 152
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    .line 135
+    .line 153
     return-void
 .end method
 
 .method static synthetic access$1000(Landroid/view/View;Landroid/view/View;)F
     .registers 2
 
-    .line 64
+    .line 68
     invoke-static {p0, p1}, Ldev/flexy/squarewidgets/Grid;->topIn(Landroid/view/View;Landroid/view/View;)F
 
     move-result p0
@@ -377,10 +417,21 @@
     return p0
 .end method
 
-.method static synthetic access$1100()Ljava/util/Map;
+.method static synthetic access$1100()[F
     .registers 1
 
-    .line 64
+    .line 68
+    invoke-static {}, Ldev/flexy/squarewidgets/Grid;->grid()[F
+
+    move-result-object v0
+
+    return-object v0
+.end method
+
+.method static synthetic access$1200()Ljava/util/Map;
+    .registers 1
+
+    .line 68
     sget-object v0, Ldev/flexy/squarewidgets/Grid;->TRANSLATED:Ljava/util/Map;
 
     return-object v0
@@ -389,7 +440,7 @@
 .method static synthetic access$200()Ljava/util/Map;
     .registers 1
 
-    .line 64
+    .line 68
     sget-object v0, Ldev/flexy/squarewidgets/Grid;->STATE:Ljava/util/Map;
 
     return-object v0
@@ -398,7 +449,7 @@
 .method static synthetic access$300()Z
     .registers 1
 
-    .line 64
+    .line 68
     invoke-static {}, Ldev/flexy/squarewidgets/Grid;->iosLabels()Z
 
     move-result v0
@@ -409,7 +460,7 @@
 .method static synthetic access$400(Landroid/widget/TextView;Ldev/flexy/squarewidgets/Grid$State;)V
     .registers 2
 
-    .line 64
+    .line 68
     invoke-static {p0, p1}, Ldev/flexy/squarewidgets/Grid;->keepOneUi(Landroid/widget/TextView;Ldev/flexy/squarewidgets/Grid$State;)V
 
     return-void
@@ -418,7 +469,7 @@
 .method static synthetic access$500(Landroid/widget/TextView;Ldev/flexy/squarewidgets/Grid$State;)V
     .registers 2
 
-    .line 64
+    .line 68
     invoke-static {p0, p1}, Ldev/flexy/squarewidgets/Grid;->applyOurs(Landroid/widget/TextView;Ldev/flexy/squarewidgets/Grid$State;)V
 
     return-void
@@ -427,7 +478,7 @@
 .method static synthetic access$600()Z
     .registers 1
 
-    .line 64
+    .line 68
     sget-boolean v0, Ldev/flexy/squarewidgets/Grid;->labelFailed:Z
 
     return v0
@@ -436,7 +487,7 @@
 .method static synthetic access$602(Z)Z
     .registers 1
 
-    .line 64
+    .line 68
     sput-boolean p0, Ldev/flexy/squarewidgets/Grid;->labelFailed:Z
 
     return p0
@@ -445,7 +496,7 @@
 .method static synthetic access$700()Ljava/util/Map;
     .registers 1
 
-    .line 64
+    .line 68
     sget-object v0, Ldev/flexy/squarewidgets/Grid;->PENDING:Ljava/util/Map;
 
     return-object v0
@@ -454,7 +505,7 @@
 .method static synthetic access$800(Landroid/view/View;)Landroid/widget/TextView;
     .registers 1
 
-    .line 64
+    .line 68
     invoke-static {p0}, Ldev/flexy/squarewidgets/Grid;->widgetName(Landroid/view/View;)Landroid/widget/TextView;
 
     move-result-object p0
@@ -465,7 +516,7 @@
 .method static synthetic access$900(Landroid/view/View;I)Landroid/view/View;
     .registers 2
 
-    .line 64
+    .line 68
     invoke-static {p0, p1}, Ldev/flexy/squarewidgets/Grid;->widgetIn(Landroid/view/View;I)Landroid/view/View;
 
     move-result-object p0
@@ -476,7 +527,7 @@
 .method private static applyOurs(Landroid/widget/TextView;Ldev/flexy/squarewidgets/Grid$State;)V
     .registers 6
 
-    .line 527
+    .line 551
     iget v0, p1, Ldev/flexy/squarewidgets/Grid$State;->size:F
 
     const/4 v1, 0x0
@@ -505,12 +556,12 @@
 
     if-ltz v0, :cond_1e
 
-    .line 528
+    .line 552
     iget v0, p1, Ldev/flexy/squarewidgets/Grid$State;->size:F
 
     invoke-virtual {p0, v2, v0}, Landroid/widget/TextView;->setTextSize(IF)V
 
-    .line 530
+    .line 554
     :cond_1e
     invoke-virtual {p0}, Landroid/widget/TextView;->getShadowRadius()F
 
@@ -522,7 +573,7 @@
 
     invoke-virtual {p0, v1, v1, v1, v2}, Landroid/widget/TextView;->setShadowLayer(FFFI)V
 
-    .line 531
+    .line 555
     :cond_29
     invoke-virtual {p0}, Landroid/widget/TextView;->getMaxLines()I
 
@@ -534,7 +585,7 @@
 
     invoke-virtual {p0, v1}, Landroid/widget/TextView;->setMaxLines(I)V
 
-    .line 532
+    .line 556
     :cond_33
     invoke-virtual {p0}, Landroid/widget/TextView;->getEllipsize()Landroid/text/TextUtils$TruncateAt;
 
@@ -548,7 +599,7 @@
 
     invoke-virtual {p0, v0}, Landroid/widget/TextView;->setEllipsize(Landroid/text/TextUtils$TruncateAt;)V
 
-    .line 533
+    .line 557
     :cond_40
     iget v0, p1, Ldev/flexy/squarewidgets/Grid$State;->pad:I
 
@@ -564,12 +615,12 @@
 
     if-eq v0, v1, :cond_53
 
-    .line 534
+    .line 558
     iget p1, p1, Ldev/flexy/squarewidgets/Grid$State;->pad:I
 
     invoke-virtual {p0, p1}, Landroid/widget/TextView;->setCompoundDrawablePadding(I)V
 
-    .line 536
+    .line 560
     :cond_53
     return-void
 .end method
@@ -577,12 +628,12 @@
 .method private static capRatio(Landroid/graphics/Paint;)F
     .registers 7
 
-    .line 621
+    .line 645
     invoke-virtual {p0}, Landroid/graphics/Paint;->getTypeface()Landroid/graphics/Typeface;
 
     move-result-object v0
 
-    .line 622
+    .line 646
     if-eqz v0, :cond_7
 
     goto :goto_9
@@ -590,7 +641,7 @@
     :cond_7
     sget-object v0, Landroid/graphics/Typeface;->DEFAULT:Landroid/graphics/Typeface;
 
-    .line 623
+    .line 647
     :goto_9
     sget-object v1, Ldev/flexy/squarewidgets/Grid;->CAPS:Ljava/util/Map;
 
@@ -600,7 +651,7 @@
 
     check-cast v1, Ljava/lang/Float;
 
-    .line 624
+    .line 648
     if-eqz v1, :cond_18
 
     invoke-virtual {v1}, Ljava/lang/Float;->floatValue()F
@@ -609,23 +660,23 @@
 
     return p0
 
-    .line 625
+    .line 649
     :cond_18
     new-instance v1, Landroid/graphics/Paint;
 
     invoke-direct {v1, p0}, Landroid/graphics/Paint;-><init>(Landroid/graphics/Paint;)V
 
-    .line 626
+    .line 650
     const/high16 p0, 0x43480000    # 200.0f
 
     invoke-virtual {v1, p0}, Landroid/graphics/Paint;->setTextSize(F)V
 
-    .line 627
+    .line 651
     new-instance v2, Landroid/graphics/Rect;
 
     invoke-direct {v2}, Landroid/graphics/Rect;-><init>()V
 
-    .line 628
+    .line 652
     const/4 v3, 0x0
 
     const/4 v4, 0x1
@@ -634,7 +685,7 @@
 
     invoke-virtual {v1, v5, v3, v4, v2}, Landroid/graphics/Paint;->getTextBounds(Ljava/lang/String;IILandroid/graphics/Rect;)V
 
-    .line 629
+    .line 653
     invoke-virtual {v2}, Landroid/graphics/Rect;->height()I
 
     move-result v1
@@ -656,7 +707,7 @@
     :cond_3e
     move v1, v3
 
-    .line 630
+    .line 654
     :goto_3f
     const p0, 0x3ecccccd    # 0.4f
 
@@ -675,7 +726,7 @@
     :cond_4e
     move v3, v1
 
-    .line 631
+    .line 655
     :cond_4f
     :goto_4f
     sget-object p0, Ldev/flexy/squarewidgets/Grid;->CAPS:Ljava/util/Map;
@@ -686,19 +737,19 @@
 
     invoke-interface {p0, v0, v1}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 
-    .line 632
+    .line 656
     return v3
 .end method
 
 .method static child(Landroid/view/View;[F)[F
     .registers 9
 
-    .line 363
+    .line 381
     invoke-virtual {p0}, Landroid/view/View;->getParent()Landroid/view/ViewParent;
 
     move-result-object v0
 
-    .line 364
+    .line 382
     instance-of v1, v0, Landroid/view/ViewGroup;
 
     if-eqz v1, :cond_11
@@ -711,7 +762,7 @@
 
     invoke-interface {v1, v0, v2}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 
-    .line 365
+    .line 383
     :cond_11
     const/4 v0, 0x2
 
@@ -733,12 +784,12 @@
 
     if-lez v4, :cond_33
 
-    .line 366
+    .line 384
     invoke-static {p0, v1, v2}, Ldev/flexy/squarewidgets/Grid;->picture(Landroid/view/View;FI)[F
 
     move-result-object v4
 
-    .line 367
+    .line 385
     if-eqz v4, :cond_33
 
     aget v5, v4, v2
@@ -753,11 +804,11 @@
 
     invoke-static {v5, v4, v6}, Ldev/flexy/squarewidgets/Grid;->sample(IFF)V
 
-    .line 369
+    .line 387
     :cond_33
     sget-object v4, Ldev/flexy/squarewidgets/Grid;->best:[F
 
-    .line 370
+    .line 388
     if-eqz v4, :cond_38
 
     goto :goto_39
@@ -765,7 +816,7 @@
     :cond_38
     move-object v4, p1
 
-    .line 372
+    .line 390
     :goto_39
     if-eqz p1, :cond_48
 
@@ -784,37 +835,37 @@
 
     goto :goto_48
 
-    .line 373
+    .line 391
     :catchall_46
     move-exception p1
 
     goto :goto_4c
 
-    .line 372
+    .line 390
     :cond_48
     :goto_48
     invoke-static {p0, v4, v2}, Ldev/flexy/squarewidgets/Grid;->scaleIcon(Landroid/view/View;[FZ)V
     :try_end_4b
     .catchall {:try_start_3b .. :try_end_4b} :catchall_46
 
-    .line 378
+    .line 396
     goto :goto_57
 
-    .line 374
+    .line 392
     :goto_4c
     sget-boolean v0, Ldev/flexy/squarewidgets/Grid;->scaleFailed:Z
 
     if-nez v0, :cond_57
 
-    .line 375
+    .line 393
     sput-boolean v3, Ldev/flexy/squarewidgets/Grid;->scaleFailed:Z
 
-    .line 376
+    .line 394
     const-string v0, "1.35: icon size"
 
     invoke-static {v0, p1}, Ldev/flexy/squarewidgets/Entry;->access$100(Ljava/lang/String;Ljava/lang/Throwable;)V
 
-    .line 380
+    .line 398
     :cond_57
     :goto_57
     :try_start_57
@@ -822,27 +873,27 @@
     :try_end_5a
     .catchall {:try_start_57 .. :try_end_5a} :catchall_5b
 
-    .line 386
+    .line 404
     goto :goto_67
 
-    .line 381
+    .line 399
     :catchall_5b
     move-exception p1
 
-    .line 382
+    .line 400
     sget-boolean v0, Ldev/flexy/squarewidgets/Grid;->labelFailed:Z
 
     if-nez v0, :cond_67
 
-    .line 383
+    .line 401
     sput-boolean v3, Ldev/flexy/squarewidgets/Grid;->labelFailed:Z
 
-    .line 384
+    .line 402
     const-string v0, "1.33: app name"
 
     invoke-static {v0, p1}, Ldev/flexy/squarewidgets/Entry;->access$100(Ljava/lang/String;Ljava/lang/Throwable;)V
 
-    .line 387
+    .line 405
     :cond_67
     :goto_67
     invoke-static {v4, p0}, Ldev/flexy/squarewidgets/Grid;->iosIcon([FLandroid/view/View;)[F
@@ -855,7 +906,7 @@
 .method static colPitch()F
     .registers 2
 
-    .line 138
+    .line 156
     invoke-static {}, Ldev/flexy/squarewidgets/Grid;->grid()[F
 
     move-result-object v0
@@ -870,7 +921,7 @@
 .method static dockPitch3()F
     .registers 2
 
-    .line 154
+    .line 172
     invoke-static {}, Ldev/flexy/squarewidgets/Grid;->grid()[F
 
     move-result-object v0
@@ -885,7 +936,7 @@
 .method static dockPitch4()F
     .registers 2
 
-    .line 158
+    .line 176
     invoke-static {}, Ldev/flexy/squarewidgets/Grid;->grid()[F
 
     move-result-object v0
@@ -900,7 +951,7 @@
 .method static dockY()F
     .registers 2
 
-    .line 162
+    .line 180
     invoke-static {}, Ldev/flexy/squarewidgets/Grid;->grid()[F
 
     move-result-object v0
@@ -915,7 +966,7 @@
 .method private static docks(Landroid/view/View;I)V
     .registers 5
 
-    .line 867
+    .line 891
     invoke-virtual {p0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
 
     move-result-object v0
@@ -932,17 +983,17 @@
 
     if-eqz v0, :cond_19
 
-    .line 868
+    .line 892
     new-instance p1, Ldev/flexy/squarewidgets/Grid$Relayout;
 
     invoke-direct {p1, p0}, Ldev/flexy/squarewidgets/Grid$Relayout;-><init>(Landroid/view/View;)V
 
     invoke-virtual {p0, p1}, Landroid/view/View;->post(Ljava/lang/Runnable;)Z
 
-    .line 869
+    .line 893
     return-void
 
-    .line 871
+    .line 895
     :cond_19
     const/16 v0, 0xe
 
@@ -954,11 +1005,11 @@
 
     goto :goto_38
 
-    .line 872
+    .line 896
     :cond_22
     check-cast p0, Landroid/view/ViewGroup;
 
-    .line 873
+    .line 897
     const/4 v0, 0x0
 
     :goto_25
@@ -980,11 +1031,11 @@
 
     goto :goto_25
 
-    .line 874
+    .line 898
     :cond_37
     return-void
 
-    .line 871
+    .line 895
     :cond_38
     :goto_38
     return-void
@@ -1005,7 +1056,7 @@
         }
     .end annotation
 
-    .line 564
+    .line 588
     nop
 
     :goto_1
@@ -1015,34 +1066,34 @@
 
     if-eq p0, v0, :cond_16
 
-    .line 566
+    .line 590
     :try_start_7
     invoke-virtual {p0, p1, p2}, Ljava/lang/Class;->getDeclaredMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
 
     move-result-object v0
 
-    .line 567
+    .line 591
     const/4 v1, 0x1
 
     invoke-virtual {v0, v1}, Ljava/lang/reflect/Method;->setAccessible(Z)V
     :try_end_f
     .catch Ljava/lang/NoSuchMethodException; {:try_start_7 .. :try_end_f} :catch_10
 
-    .line 568
+    .line 592
     return-object v0
 
-    .line 569
+    .line 593
     :catch_10
     move-exception v0
 
-    .line 564
+    .line 588
     invoke-virtual {p0}, Ljava/lang/Class;->getSuperclass()Ljava/lang/Class;
 
     move-result-object p0
 
     goto :goto_1
 
-    .line 573
+    .line 597
     :cond_16
     const/4 p0, 0x0
 
@@ -1052,7 +1103,7 @@
 .method static firstCol()F
     .registers 2
 
-    .line 146
+    .line 164
     invoke-static {}, Ldev/flexy/squarewidgets/Grid;->grid()[F
 
     move-result-object v0
@@ -1067,7 +1118,7 @@
 .method static firstRow()F
     .registers 2
 
-    .line 150
+    .line 168
     invoke-static {}, Ldev/flexy/squarewidgets/Grid;->grid()[F
 
     move-result-object v0
@@ -1082,12 +1133,12 @@
 .method private static grid()[F
     .registers 8
 
-    .line 167
+    .line 185
     invoke-static {}, Landroid/os/SystemClock;->uptimeMillis()J
 
     move-result-wide v0
 
-    .line 168
+    .line 186
     sget-wide v2, Ldev/flexy/squarewidgets/Grid;->sizeCheckedAt:J
 
     sub-long v2, v0, v2
@@ -1102,54 +1153,55 @@
 
     return-object v0
 
-    .line 169
+    .line 187
     :cond_11
     sput-wide v0, Ldev/flexy/squarewidgets/Grid;->sizeCheckedAt:J
 
-    .line 170
+    .line 188
     sget v0, Ldev/flexy/squarewidgets/Grid;->sizeLevel:I
 
-    .line 171
+    .line 189
     sget-boolean v1, Ldev/flexy/squarewidgets/Grid;->labels:Z
 
-    .line 172
+    .line 190
     invoke-static {}, Ldev/flexy/squarewidgets/Grid;->readSize()I
 
     move-result v2
 
     sput v2, Ldev/flexy/squarewidgets/Grid;->sizeLevel:I
 
-    .line 173
+    .line 191
     sget v2, Ldev/flexy/squarewidgets/Grid;->sizeLevel:I
 
     const/4 v3, 0x1
 
-    if-eqz v2, :cond_2a
+    if-nez v2, :cond_25
 
-    sget v2, Ldev/flexy/squarewidgets/Grid;->sizeLevel:I
-
-    if-ne v2, v3, :cond_27
-
-    goto :goto_2a
-
-    :cond_27
-    sget-object v2, Ldev/flexy/squarewidgets/Grid;->LARGE:[F
-
-    goto :goto_2c
-
-    :cond_2a
-    :goto_2a
     sget-object v2, Ldev/flexy/squarewidgets/Grid;->SMALL:[F
 
-    .line 174
-    :goto_2c
+    goto :goto_2e
+
+    :cond_25
+    sget v2, Ldev/flexy/squarewidgets/Grid;->sizeLevel:I
+
+    if-ne v2, v3, :cond_2c
+
+    sget-object v2, Ldev/flexy/squarewidgets/Grid;->MEDIUM:[F
+
+    goto :goto_2e
+
+    :cond_2c
+    sget-object v2, Ldev/flexy/squarewidgets/Grid;->LARGE:[F
+
+    .line 192
+    :goto_2e
     sget-boolean v4, Ldev/flexy/squarewidgets/Grid;->labels:Z
 
     const/4 v5, 0x0
 
-    if-eq v1, v4, :cond_57
+    if-eq v1, v4, :cond_59
 
-    .line 175
+    .line 193
     new-instance v1, Ljava/lang/StringBuilder;
 
     invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
@@ -1162,16 +1214,16 @@
 
     sget-boolean v4, Ldev/flexy/squarewidgets/Grid;->labels:Z
 
-    if-eqz v4, :cond_43
+    if-eqz v4, :cond_45
 
     const-string v4, "shown"
 
-    goto :goto_45
+    goto :goto_47
 
-    :cond_43
+    :cond_45
     const-string v4, "hidden"
 
-    :goto_45
+    :goto_47
     invoke-virtual {v1, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     move-result-object v1
@@ -1182,41 +1234,41 @@
 
     invoke-static {v1, v5}, Ldev/flexy/squarewidgets/Entry;->access$100(Ljava/lang/String;Ljava/lang/Throwable;)V
 
-    .line 176
+    .line 194
     sget-object v1, Ldev/flexy/squarewidgets/Grid;->grid:[F
 
-    if-ne v2, v1, :cond_57
+    if-ne v2, v1, :cond_59
 
     invoke-static {}, Ldev/flexy/squarewidgets/Grid;->layOutAgain()V
 
-    .line 178
-    :cond_57
+    .line 196
+    :cond_59
     sget v1, Ldev/flexy/squarewidgets/Grid;->sizeLevel:I
 
-    if-ne v0, v1, :cond_5f
+    if-ne v0, v1, :cond_61
 
     sget-object v0, Ldev/flexy/squarewidgets/Grid;->grid:[F
 
-    if-eq v2, v0, :cond_b2
+    if-eq v2, v0, :cond_bb
 
-    .line 179
-    :cond_5f
+    .line 197
+    :cond_61
     sget-object v0, Ldev/flexy/squarewidgets/Grid;->grid:[F
 
-    if-eq v2, v0, :cond_65
+    if-eq v2, v0, :cond_67
 
     move v0, v3
 
-    goto :goto_66
+    goto :goto_68
 
-    :cond_65
+    :cond_67
     const/4 v0, 0x0
 
-    .line 180
-    :goto_66
+    .line 198
+    :goto_68
     sput-object v2, Ldev/flexy/squarewidgets/Grid;->grid:[F
 
-    .line 181
+    .line 199
     new-instance v1, Ljava/lang/StringBuilder;
 
     invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
@@ -1233,37 +1285,37 @@
 
     const-string v7, "small"
 
-    if-nez v4, :cond_7d
+    if-nez v4, :cond_7f
 
     move-object v3, v7
 
-    goto :goto_8d
+    goto :goto_8f
 
-    :cond_7d
+    :cond_7f
     sget v4, Ldev/flexy/squarewidgets/Grid;->sizeLevel:I
 
-    if-ne v4, v3, :cond_84
+    if-ne v4, v3, :cond_86
 
     const-string v3, "medium"
 
-    goto :goto_8d
+    goto :goto_8f
 
-    .line 182
-    :cond_84
+    .line 200
+    :cond_86
     sget v3, Ldev/flexy/squarewidgets/Grid;->sizeLevel:I
 
     const/4 v4, 0x2
 
-    if-ne v3, v4, :cond_8b
+    if-ne v3, v4, :cond_8d
 
     move-object v3, v6
 
-    goto :goto_8d
+    goto :goto_8f
 
-    :cond_8b
+    :cond_8d
     const-string v3, "of unknown size"
 
-    :goto_8d
+    :goto_8f
     invoke-virtual {v1, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     move-result-object v1
@@ -1276,11 +1328,21 @@
 
     sget-object v3, Ldev/flexy/squarewidgets/Grid;->SMALL:[F
 
-    if-ne v2, v3, :cond_9c
+    if-ne v2, v3, :cond_9f
 
     move-object v6, v7
 
-    :cond_9c
+    goto :goto_a5
+
+    :cond_9f
+    sget-object v3, Ldev/flexy/squarewidgets/Grid;->MEDIUM:[F
+
+    if-ne v2, v3, :cond_a5
+
+    const-string v6, "small (the user\'s medium)"
+
+    :cond_a5
+    :goto_a5
     invoke-virtual {v1, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     move-result-object v1
@@ -1295,16 +1357,16 @@
 
     move-result-object v1
 
-    .line 181
+    .line 199
     invoke-static {v1, v5}, Ldev/flexy/squarewidgets/Entry;->access$100(Ljava/lang/String;Ljava/lang/Throwable;)V
 
-    .line 184
-    if-eqz v0, :cond_b2
+    .line 202
+    if-eqz v0, :cond_bb
 
     invoke-static {}, Ldev/flexy/squarewidgets/Grid;->layOutAgain()V
 
-    .line 186
-    :cond_b2
+    .line 204
+    :cond_bb
     sget-object v0, Ldev/flexy/squarewidgets/Grid;->grid:[F
 
     return-object v0
@@ -1320,7 +1382,7 @@
         }
     .end annotation
 
-    .line 546
+    .line 570
     sget-object v0, Ldev/flexy/squarewidgets/Grid;->HOOKED_CLASSES:Ljava/util/Set;
 
     invoke-interface {v0, p0}, Ljava/util/Set;->add(Ljava/lang/Object;)Z
@@ -1331,7 +1393,7 @@
 
     return-void
 
-    .line 547
+    .line 571
     :cond_9
     sget-object v0, Ljava/lang/Integer;->TYPE:Ljava/lang/Class;
 
@@ -1345,20 +1407,20 @@
 
     move-result-object v0
 
-    .line 548
+    .line 572
     if-eqz v0, :cond_21
 
-    .line 549
+    .line 573
     sget-object v1, Ldev/flexy/squarewidgets/Grid;->SIZE_METHOD:Ljava/util/Map;
 
     invoke-interface {v1, p0, v0}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 
-    .line 550
+    .line 574
     sget-object v1, Ldev/flexy/squarewidgets/Grid;->KEEP_SIZE:Lde/robv/android/xposed/XC_MethodHook;
 
     invoke-static {v0, v1}, Ldev/flexy/squarewidgets/Grid;->hookOnce(Ljava/lang/reflect/Method;Lde/robv/android/xposed/XC_MethodHook;)V
 
-    .line 552
+    .line 576
     :cond_21
     const-string v0, "setItemStyle"
 
@@ -1381,7 +1443,7 @@
 
     aget-object v3, v0, v2
 
-    .line 553
+    .line 577
     move-object v4, p0
 
     :goto_33
@@ -1391,7 +1453,7 @@
 
     if-eq v4, v5, :cond_64
 
-    .line 554
+    .line 578
     invoke-virtual {v4}, Ljava/lang/Class;->getDeclaredMethods()[Ljava/lang/reflect/Method;
 
     move-result-object v5
@@ -1405,7 +1467,7 @@
 
     aget-object v8, v5, v7
 
-    .line 555
+    .line 579
     invoke-virtual {v8}, Ljava/lang/reflect/Method;->getName()Ljava/lang/String;
 
     move-result-object v9
@@ -1426,18 +1488,18 @@
 
     if-nez v9, :cond_5c
 
-    .line 556
+    .line 580
     sget-object v9, Ldev/flexy/squarewidgets/Grid;->RESTYLE:Lde/robv/android/xposed/XC_MethodHook;
 
     invoke-static {v8, v9}, Ldev/flexy/squarewidgets/Grid;->hookOnce(Ljava/lang/reflect/Method;Lde/robv/android/xposed/XC_MethodHook;)V
 
-    .line 554
+    .line 578
     :cond_5c
     add-int/lit8 v7, v7, 0x1
 
     goto :goto_3f
 
-    .line 553
+    .line 577
     :cond_5f
     invoke-virtual {v4}, Ljava/lang/Class;->getSuperclass()Ljava/lang/Class;
 
@@ -1445,13 +1507,13 @@
 
     goto :goto_33
 
-    .line 552
+    .line 576
     :cond_64
     add-int/lit8 v2, v2, 0x1
 
     goto :goto_2d
 
-    .line 561
+    .line 585
     :cond_67
     return-void
 .end method
@@ -1459,7 +1521,7 @@
 .method private static hookOnce(Ljava/lang/reflect/Method;Lde/robv/android/xposed/XC_MethodHook;)V
     .registers 4
 
-    .line 577
+    .line 601
     sget-object v0, Ldev/flexy/squarewidgets/Grid;->HOOKED_METHODS:Ljava/util/Set;
 
     invoke-interface {v0, p0}, Ljava/util/Set;->add(Ljava/lang/Object;)Z
@@ -1470,12 +1532,12 @@
 
     return-void
 
-    .line 579
+    .line 603
     :cond_9
     :try_start_9
     invoke-static {p0, p1}, Lde/robv/android/xposed/XposedBridge;->hookMethod(Ljava/lang/reflect/Member;Lde/robv/android/xposed/XC_MethodHook;)Lde/robv/android/xposed/XC_MethodHook$Unhook;
 
-    .line 580
+    .line 604
     new-instance p1, Ljava/lang/StringBuilder;
 
     invoke-direct {p1}, Ljava/lang/StringBuilder;-><init>()V
@@ -1504,7 +1566,7 @@
 
     move-result-object p1
 
-    .line 581
+    .line 605
     invoke-virtual {p0}, Ljava/lang/reflect/Method;->getName()Ljava/lang/String;
 
     move-result-object v0
@@ -1517,21 +1579,21 @@
 
     move-result-object p1
 
-    .line 580
+    .line 604
     const/4 v0, 0x0
 
     invoke-static {p1, v0}, Ldev/flexy/squarewidgets/Entry;->access$100(Ljava/lang/String;Ljava/lang/Throwable;)V
     :try_end_39
     .catchall {:try_start_9 .. :try_end_39} :catchall_3a
 
-    .line 584
+    .line 608
     goto :goto_51
 
-    .line 582
+    .line 606
     :catchall_3a
     move-exception p1
 
-    .line 583
+    .line 607
     new-instance v0, Ljava/lang/StringBuilder;
 
     invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
@@ -1552,7 +1614,7 @@
 
     invoke-static {p0, p1}, Ldev/flexy/squarewidgets/Entry;->access$100(Ljava/lang/String;Ljava/lang/Throwable;)V
 
-    .line 585
+    .line 609
     :goto_51
     return-void
 .end method
@@ -1560,7 +1622,7 @@
 .method private static iconView(Landroid/view/View;I)Landroid/widget/TextView;
     .registers 7
 
-    .line 637
+    .line 661
     invoke-virtual {p0}, Landroid/view/View;->getVisibility()I
 
     move-result v0
@@ -1571,7 +1633,7 @@
 
     return-object v1
 
-    .line 638
+    .line 662
     :cond_8
     instance-of v0, p0, Landroid/widget/TextView;
 
@@ -1579,7 +1641,7 @@
 
     if-eqz v0, :cond_19
 
-    .line 639
+    .line 663
     check-cast p0, Landroid/widget/TextView;
 
     invoke-virtual {p0}, Landroid/widget/TextView;->getCompoundDrawables()[Landroid/graphics/drawable/Drawable;
@@ -1588,7 +1650,7 @@
 
     aget-object p1, p1, v2
 
-    .line 640
+    .line 664
     if-eqz p1, :cond_18
 
     move-object v1, p0
@@ -1596,7 +1658,7 @@
     :cond_18
     return-object v1
 
-    .line 642
+    .line 666
     :cond_19
     const/4 v0, 0x3
 
@@ -1608,11 +1670,11 @@
 
     goto :goto_3b
 
-    .line 643
+    .line 667
     :cond_21
     check-cast p0, Landroid/view/ViewGroup;
 
-    .line 644
+    .line 668
     const/4 v0, 0x0
 
     :goto_24
@@ -1622,7 +1684,7 @@
 
     if-ge v0, v3, :cond_3a
 
-    .line 645
+    .line 669
     invoke-virtual {p0, v0}, Landroid/view/ViewGroup;->getChildAt(I)Landroid/view/View;
 
     move-result-object v3
@@ -1633,22 +1695,22 @@
 
     move-result-object v3
 
-    .line 646
+    .line 670
     if-eqz v3, :cond_37
 
     return-object v3
 
-    .line 644
+    .line 668
     :cond_37
     add-int/lit8 v0, v0, 0x1
 
     goto :goto_24
 
-    .line 648
+    .line 672
     :cond_3a
     return-object v1
 
-    .line 642
+    .line 666
     :cond_3b
     :goto_3b
     return-object v1
@@ -1657,12 +1719,12 @@
 .method private static iosIcon([FLandroid/view/View;)[F
     .registers 6
 
-    .line 309
+    .line 327
     invoke-static {p0, p1}, Ldev/flexy/squarewidgets/Grid;->iosScale([FLandroid/view/View;)F
 
     move-result p1
 
-    .line 310
+    .line 328
     const/high16 v0, 0x3f800000    # 1.0f
 
     cmpl-float v0, p1, v0
@@ -1671,7 +1733,7 @@
 
     return-object p0
 
-    .line 311
+    .line 329
     :cond_b
     const/4 v0, 0x1
 
@@ -1679,7 +1741,7 @@
 
     mul-float/2addr v1, p1
 
-    .line 312
+    .line 330
     const/4 p1, 0x0
 
     aget v2, p0, p1
@@ -1708,14 +1770,14 @@
 .method private static iosLabels()Z
     .registers 2
 
-    .line 401
+    .line 422
     invoke-static {}, Ldev/flexy/squarewidgets/Grid;->grid()[F
 
     move-result-object v0
 
-    sget-object v1, Ldev/flexy/squarewidgets/Grid;->SMALL:[F
+    sget-object v1, Ldev/flexy/squarewidgets/Grid;->LARGE:[F
 
-    if-ne v0, v1, :cond_e
+    if-eq v0, v1, :cond_e
 
     sget-boolean v0, Ldev/flexy/squarewidgets/Grid;->labels:Z
 
@@ -1735,16 +1797,16 @@
 .method private static iosScale([FLandroid/view/View;)F
     .registers 6
 
-    .line 317
+    .line 335
     const/high16 v0, 0x3f800000    # 1.0f
 
-    if-eqz p0, :cond_5f
+    if-eqz p0, :cond_5b
 
     array-length v1, p0
 
     const/4 v2, 0x2
 
-    if-lt v1, v2, :cond_5f
+    if-lt v1, v2, :cond_5b
 
     const/4 v1, 0x1
 
@@ -1754,40 +1816,32 @@
 
     cmpg-float v2, v2, v3
 
-    if-lez v2, :cond_5f
+    if-gtz v2, :cond_11
 
-    invoke-static {}, Ldev/flexy/squarewidgets/Grid;->grid()[F
+    goto :goto_5b
 
-    move-result-object v2
-
-    sget-object v3, Ldev/flexy/squarewidgets/Grid;->LARGE:[F
-
-    if-eq v2, v3, :cond_19
-
-    goto :goto_5f
-
-    .line 318
-    :cond_19
-    if-eqz p1, :cond_20
+    .line 336
+    :cond_11
+    if-eqz p1, :cond_18
 
     invoke-virtual {p1}, Landroid/view/View;->getRootView()Landroid/view/View;
 
     move-result-object p1
 
-    goto :goto_21
+    goto :goto_19
 
-    :cond_20
+    :cond_18
     const/4 p1, 0x0
 
-    .line 319
-    :goto_21
-    if-eqz p1, :cond_5e
+    .line 337
+    :goto_19
+    if-eqz p1, :cond_5a
 
     invoke-virtual {p1}, Landroid/view/View;->getWidth()I
 
     move-result v2
 
-    if-lez v2, :cond_5e
+    if-lez v2, :cond_5a
 
     invoke-virtual {p1}, Landroid/view/View;->getHeight()I
 
@@ -1797,77 +1851,83 @@
 
     move-result v3
 
-    if-gt v2, v3, :cond_34
+    if-gt v2, v3, :cond_2c
 
-    goto :goto_5e
+    goto :goto_5a
 
-    .line 320
-    :cond_34
+    .line 338
+    :cond_2c
+    invoke-static {}, Ldev/flexy/squarewidgets/Grid;->grid()[F
+
+    move-result-object v2
+
+    const/4 v3, 0x7
+
+    aget v2, v2, v3
+
     invoke-virtual {p1}, Landroid/view/View;->getWidth()I
 
     move-result p1
 
     int-to-float p1, p1
 
-    const v2, 0x3e3fb15b    # 0.1872f
-
-    mul-float/2addr p1, v2
+    mul-float/2addr v2, p1
 
     aget p0, p0, v1
 
-    div-float/2addr p1, p0
+    div-float/2addr v2, p0
 
-    .line 321
+    .line 339
     const p0, 0x3f59999a    # 0.85f
 
-    cmpg-float p0, p1, p0
+    cmpg-float p0, v2, p0
 
-    if-ltz p0, :cond_5d
+    if-ltz p0, :cond_59
 
     const p0, 0x3f8ccccd    # 1.1f
 
-    cmpl-float p0, p1, p0
+    cmpl-float p0, v2, p0
 
-    if-gtz p0, :cond_5d
+    if-gtz p0, :cond_59
 
-    sub-float p0, p1, v0
+    sub-float p0, v2, v0
 
     invoke-static {p0}, Ljava/lang/Math;->abs(F)F
 
     move-result p0
 
-    const v1, 0x3b83126f    # 0.004f
+    const p1, 0x3b83126f    # 0.004f
 
-    cmpg-float p0, p0, v1
+    cmpg-float p0, p0, p1
 
-    if-gez p0, :cond_5c
+    if-gez p0, :cond_58
 
-    goto :goto_5d
+    goto :goto_59
 
-    .line 322
-    :cond_5c
-    return p1
+    .line 340
+    :cond_58
+    return v2
 
-    .line 321
-    :cond_5d
-    :goto_5d
+    .line 339
+    :cond_59
+    :goto_59
     return v0
 
-    .line 319
-    :cond_5e
-    :goto_5e
+    .line 337
+    :cond_5a
+    :goto_5a
     return v0
 
-    .line 317
-    :cond_5f
-    :goto_5f
+    .line 335
+    :cond_5b
+    :goto_5b
     return v0
 .end method
 
 .method private static keepOneUi(Landroid/widget/TextView;Ldev/flexy/squarewidgets/Grid$State;)V
     .registers 5
 
-    .line 511
+    .line 535
     iget v0, p1, Ldev/flexy/squarewidgets/Grid$State;->size:F
 
     const/4 v1, 0x0
@@ -1900,7 +1960,7 @@
 
     iput v0, p1, Ldev/flexy/squarewidgets/Grid$State;->oneUiSize:F
 
-    .line 512
+    .line 536
     :cond_1e
     iget v0, p1, Ldev/flexy/squarewidgets/Grid$State;->pad:I
 
@@ -1916,14 +1976,14 @@
 
     if-eq v0, v2, :cond_32
 
-    .line 513
+    .line 537
     invoke-virtual {p0}, Landroid/widget/TextView;->getCompoundDrawablePadding()I
 
     move-result v0
 
     iput v0, p1, Ldev/flexy/squarewidgets/Grid$State;->oneUiPad:I
 
-    .line 515
+    .line 539
     :cond_32
     invoke-virtual {p0}, Landroid/widget/TextView;->getShadowRadius()F
 
@@ -1933,35 +1993,35 @@
 
     if-eqz v0, :cond_52
 
-    .line 516
+    .line 540
     invoke-virtual {p0}, Landroid/widget/TextView;->getShadowRadius()F
 
     move-result v0
 
     iput v0, p1, Ldev/flexy/squarewidgets/Grid$State;->shadowRadius:F
 
-    .line 517
+    .line 541
     invoke-virtual {p0}, Landroid/widget/TextView;->getShadowDx()F
 
     move-result v0
 
     iput v0, p1, Ldev/flexy/squarewidgets/Grid$State;->shadowDx:F
 
-    .line 518
+    .line 542
     invoke-virtual {p0}, Landroid/widget/TextView;->getShadowDy()F
 
     move-result v0
 
     iput v0, p1, Ldev/flexy/squarewidgets/Grid$State;->shadowDy:F
 
-    .line 519
+    .line 543
     invoke-virtual {p0}, Landroid/widget/TextView;->getShadowColor()I
 
     move-result v0
 
     iput v0, p1, Ldev/flexy/squarewidgets/Grid$State;->shadowColor:I
 
-    .line 521
+    .line 545
     :cond_52
     invoke-virtual {p0}, Landroid/widget/TextView;->getMaxLines()I
 
@@ -1977,7 +2037,7 @@
 
     iput v0, p1, Ldev/flexy/squarewidgets/Grid$State;->maxLines:I
 
-    .line 522
+    .line 546
     :cond_5f
     invoke-virtual {p0}, Landroid/widget/TextView;->getEllipsize()Landroid/text/TextUtils$TruncateAt;
 
@@ -1993,7 +2053,7 @@
 
     iput-object p0, p1, Ldev/flexy/squarewidgets/Grid$State;->ellipsize:Landroid/text/TextUtils$TruncateAt;
 
-    .line 523
+    .line 547
     :cond_6d
     return-void
 .end method
@@ -2001,13 +2061,13 @@
 .method private static label(Landroid/view/View;[F)V
     .registers 8
 
-    .line 410
+    .line 431
     invoke-virtual {p0}, Landroid/view/View;->getRootView()Landroid/view/View;
 
     move-result-object v0
 
-    .line 411
-    if-eqz v0, :cond_c1
+    .line 432
+    if-eqz v0, :cond_d1
 
     invoke-virtual {v0}, Landroid/view/View;->getHeight()I
 
@@ -2019,42 +2079,44 @@
 
     if-gt v1, v2, :cond_12
 
-    goto/16 :goto_c1
+    goto/16 :goto_d1
 
-    .line 412
+    .line 433
     :cond_12
     invoke-virtual {v0}, Landroid/view/View;->getWidth()I
 
     move-result v0
 
-    .line 413
+    .line 434
     invoke-static {}, Ldev/flexy/squarewidgets/Grid;->iosLabels()Z
 
     move-result v1
 
-    .line 414
+    .line 435
     const/4 v2, 0x0
 
     invoke-static {p0, v2}, Ldev/flexy/squarewidgets/Grid;->widgetIn(Landroid/view/View;I)Landroid/view/View;
 
     move-result-object v3
 
-    .line 415
-    if-eqz v3, :cond_47
+    .line 436
+    if-eqz v3, :cond_49
 
-    .line 416
+    .line 437
     invoke-static {p0}, Ldev/flexy/squarewidgets/Grid;->widgetName(Landroid/view/View;)Landroid/widget/TextView;
 
     move-result-object p1
 
-    .line 417
-    if-eqz p1, :cond_46
+    .line 438
+    if-eqz p1, :cond_48
 
-    .line 418
-    invoke-static {p1, v1, v0}, Ldev/flexy/squarewidgets/Grid;->style(Landroid/widget/TextView;ZI)Z
+    .line 439
+    const/high16 v2, 0x3f800000    # 1.0f
 
-    .line 419
-    if-nez v1, :cond_34
+    invoke-static {p1, v1, v0, v2}, Ldev/flexy/squarewidgets/Grid;->style(Landroid/widget/TextView;ZIF)Z
+
+    .line 440
+    if-nez v1, :cond_36
 
     sget-object v0, Ldev/flexy/squarewidgets/Grid;->TRANSLATED:Ljava/util/Map;
 
@@ -2062,10 +2124,10 @@
 
     move-result p1
 
-    if-eqz p1, :cond_46
+    if-eqz p1, :cond_48
 
-    .line 420
-    :cond_34
+    .line 441
+    :cond_36
     sget-object p1, Ldev/flexy/squarewidgets/Grid;->PENDING:Ljava/util/Map;
 
     sget-object v0, Ljava/lang/Boolean;->TRUE:Ljava/lang/Boolean;
@@ -2074,50 +2136,54 @@
 
     move-result-object p1
 
-    if-nez p1, :cond_46
+    if-nez p1, :cond_48
 
-    .line 421
+    .line 442
     new-instance p1, Ldev/flexy/squarewidgets/Grid$WidgetName;
 
     invoke-direct {p1, p0}, Ldev/flexy/squarewidgets/Grid$WidgetName;-><init>(Landroid/view/View;)V
 
     invoke-virtual {p0, p1}, Landroid/view/View;->post(Ljava/lang/Runnable;)Z
 
-    .line 425
-    :cond_46
+    .line 446
+    :cond_48
     return-void
 
-    .line 427
-    :cond_47
+    .line 448
+    :cond_49
     invoke-static {p0, v2}, Ldev/flexy/squarewidgets/Grid;->iconView(Landroid/view/View;I)Landroid/widget/TextView;
 
     move-result-object v3
 
-    .line 428
-    if-nez v3, :cond_4e
+    .line 449
+    if-nez v3, :cond_50
 
     return-void
 
-    .line 429
-    :cond_4e
-    invoke-static {v3, v1, v0}, Ldev/flexy/squarewidgets/Grid;->style(Landroid/widget/TextView;ZI)Z
+    .line 450
+    :cond_50
+    invoke-static {p1, p0}, Ldev/flexy/squarewidgets/Grid;->iosScale([FLandroid/view/View;)F
+
+    move-result v4
+
+    invoke-static {v3, v1, v0, v4}, Ldev/flexy/squarewidgets/Grid;->style(Landroid/widget/TextView;ZIF)Z
 
     move-result v1
 
-    if-eqz v1, :cond_c0
+    if-eqz v1, :cond_d0
 
-    if-eqz p1, :cond_c0
+    if-eqz p1, :cond_d0
 
     array-length v1, p1
 
     const/4 v4, 0x2
 
-    if-ge v1, v4, :cond_5b
+    if-ge v1, v4, :cond_61
 
-    goto :goto_c0
+    goto :goto_d0
 
-    .line 430
-    :cond_5b
+    .line 451
+    :cond_61
     invoke-virtual {v3}, Landroid/widget/TextView;->getCompoundDrawables()[Landroid/graphics/drawable/Drawable;
 
     move-result-object v1
@@ -2126,8 +2192,8 @@
 
     aget-object v1, v1, v4
 
-    .line 431
-    if-eqz v1, :cond_bf
+    .line 452
+    if-eqz v1, :cond_cf
 
     invoke-virtual {v1}, Landroid/graphics/drawable/Drawable;->getBounds()Landroid/graphics/Rect;
 
@@ -2137,90 +2203,103 @@
 
     move-result v5
 
-    if-eqz v5, :cond_6f
+    if-eqz v5, :cond_75
 
-    goto :goto_bf
+    goto :goto_cf
 
-    .line 432
-    :cond_6f
+    .line 453
+    :cond_75
     aget v2, p1, v2
 
-    aget p1, p1, v4
+    aget v4, p1, v4
 
-    add-float/2addr v2, p1
+    add-float/2addr v2, v4
 
     invoke-static {v3, p0}, Ldev/flexy/squarewidgets/Grid;->topIn(Landroid/view/View;Landroid/view/View;)F
 
+    move-result v4
+
+    sub-float/2addr v2, v4
+
+    .line 456
+    invoke-static {p1, p0}, Ldev/flexy/squarewidgets/Grid;->iosScale([FLandroid/view/View;)F
+
     move-result p0
 
-    sub-float/2addr v2, p0
-
-    .line 433
+    .line 457
     invoke-virtual {v3}, Landroid/widget/TextView;->getPaint()Landroid/text/TextPaint;
-
-    move-result-object p0
-
-    invoke-virtual {p0}, Landroid/text/TextPaint;->getFontMetricsInt()Landroid/graphics/Paint$FontMetricsInt;
-
-    move-result-object p0
-
-    .line 434
-    invoke-virtual {v3}, Landroid/widget/TextView;->getIncludeFontPadding()Z
-
-    move-result p1
-
-    if-eqz p1, :cond_8a
-
-    iget p0, p0, Landroid/graphics/Paint$FontMetricsInt;->top:I
-
-    goto :goto_8c
-
-    :cond_8a
-    iget p0, p0, Landroid/graphics/Paint$FontMetricsInt;->ascent:I
-
-    :goto_8c
-    neg-int p0, p0
-
-    .line 435
-    const p1, 0x3d1930be    # 0.0374f
-
-    int-to-float v0, v0
-
-    mul-float/2addr v0, p1
-
-    add-float/2addr v2, v0
-
-    invoke-virtual {v3}, Landroid/widget/TextView;->getPaddingTop()I
-
-    move-result p1
-
-    int-to-float p1, p1
-
-    sub-float/2addr v2, p1
-
-    .line 436
-    invoke-virtual {v1}, Landroid/graphics/drawable/Drawable;->getBounds()Landroid/graphics/Rect;
 
     move-result-object p1
 
-    invoke-virtual {p1}, Landroid/graphics/Rect;->height()I
+    invoke-virtual {p1}, Landroid/text/TextPaint;->getFontMetricsInt()Landroid/graphics/Paint$FontMetricsInt;
 
-    move-result p1
+    move-result-object p1
 
-    int-to-float p1, p1
+    .line 458
+    invoke-virtual {v3}, Landroid/widget/TextView;->getIncludeFontPadding()Z
 
-    sub-float/2addr v2, p1
+    move-result v4
+
+    if-eqz v4, :cond_94
+
+    iget p1, p1, Landroid/graphics/Paint$FontMetricsInt;->top:I
+
+    goto :goto_96
+
+    :cond_94
+    iget p1, p1, Landroid/graphics/Paint$FontMetricsInt;->ascent:I
+
+    :goto_96
+    neg-int p1, p1
+
+    .line 459
+    invoke-static {}, Ldev/flexy/squarewidgets/Grid;->grid()[F
+
+    move-result-object v4
+
+    const/16 v5, 0x9
+
+    aget v4, v4, v5
+
+    int-to-float v0, v0
+
+    mul-float/2addr v4, v0
+
+    div-float/2addr v4, p0
+
+    add-float/2addr v2, v4
+
+    invoke-virtual {v3}, Landroid/widget/TextView;->getPaddingTop()I
+
+    move-result p0
 
     int-to-float p0, p0
 
     sub-float/2addr v2, p0
 
-    .line 435
+    .line 460
+    invoke-virtual {v1}, Landroid/graphics/drawable/Drawable;->getBounds()Landroid/graphics/Rect;
+
+    move-result-object p0
+
+    invoke-virtual {p0}, Landroid/graphics/Rect;->height()I
+
+    move-result p0
+
+    int-to-float p0, p0
+
+    sub-float/2addr v2, p0
+
+    int-to-float p0, p1
+
+    sub-float/2addr v2, p0
+
+    .line 459
     invoke-static {v2}, Ljava/lang/Math;->round(F)I
 
     move-result p0
 
-    .line 437
+    .line 461
     sget-object p1, Ldev/flexy/squarewidgets/Grid;->STATE:Ljava/util/Map;
 
     invoke-interface {p1, v3}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
@@ -2229,50 +2308,50 @@
 
     check-cast p1, Ldev/flexy/squarewidgets/Grid$State;
 
-    .line 438
-    if-eqz p1, :cond_be
+    .line 462
+    if-eqz p1, :cond_ce
 
-    .line 439
+    .line 463
     iput p0, p1, Ldev/flexy/squarewidgets/Grid$State;->pad:I
 
-    .line 440
+    .line 464
     invoke-virtual {v3}, Landroid/widget/TextView;->getCompoundDrawablePadding()I
 
     move-result p1
 
-    if-eq p1, p0, :cond_be
+    if-eq p1, p0, :cond_ce
 
     invoke-virtual {v3, p0}, Landroid/widget/TextView;->setCompoundDrawablePadding(I)V
 
-    .line 442
-    :cond_be
+    .line 466
+    :cond_ce
     return-void
 
-    .line 431
-    :cond_bf
-    :goto_bf
+    .line 452
+    :cond_cf
+    :goto_cf
     return-void
 
-    .line 429
-    :cond_c0
-    :goto_c0
+    .line 450
+    :cond_d0
+    :goto_d0
     return-void
 
-    .line 411
-    :cond_c1
-    :goto_c1
+    .line 432
+    :cond_d1
+    :goto_d1
     return-void
 .end method
 
 .method private static layOutAgain()V
     .registers 3
 
-    .line 852
+    .line 876
     invoke-static {}, Ldev/flexy/squarewidgets/Entry;->access$700()Ljava/util/Map;
 
     move-result-object v0
 
-    .line 853
+    .line 877
     new-instance v1, Ljava/util/ArrayList;
 
     invoke-interface {v0}, Ljava/util/Map;->keySet()Ljava/util/Set;
@@ -2298,7 +2377,7 @@
 
     check-cast v1, Landroid/view/View;
 
-    .line 854
+    .line 878
     if-eqz v1, :cond_27
 
     new-instance v2, Ldev/flexy/squarewidgets/Grid$Relayout;
@@ -2307,11 +2386,11 @@
 
     invoke-virtual {v1, v2}, Landroid/view/View;->post(Ljava/lang/Runnable;)Z
 
-    .line 855
+    .line 879
     :cond_27
     goto :goto_11
 
-    .line 856
+    .line 880
     :cond_28
     new-instance v0, Ljava/util/ArrayList;
 
@@ -2340,33 +2419,33 @@
 
     check-cast v1, Landroid/view/ViewGroup;
 
-    .line 857
+    .line 881
     if-eqz v1, :cond_57
 
-    .line 858
+    .line 882
     new-instance v2, Ldev/flexy/squarewidgets/Grid$Relayout;
 
     invoke-direct {v2, v1}, Ldev/flexy/squarewidgets/Grid$Relayout;-><init>(Landroid/view/View;)V
 
     invoke-virtual {v1, v2}, Landroid/view/ViewGroup;->post(Ljava/lang/Runnable;)Z
 
-    .line 859
+    .line 883
     invoke-virtual {v1}, Landroid/view/ViewGroup;->getRootView()Landroid/view/View;
 
     move-result-object v1
 
-    .line 860
+    .line 884
     if-eqz v1, :cond_57
 
     const/4 v2, 0x0
 
     invoke-static {v1, v2}, Ldev/flexy/squarewidgets/Grid;->docks(Landroid/view/View;I)V
 
-    .line 862
+    .line 886
     :cond_57
     goto :goto_37
 
-    .line 863
+    .line 887
     :cond_58
     return-void
 .end method
@@ -2374,10 +2453,10 @@
 .method static metrics(Landroid/view/ViewGroup;Landroid/view/View;)[F
     .registers 3
 
-    .line 299
+    .line 317
     sget-object v0, Ldev/flexy/squarewidgets/Grid;->best:[F
 
-    .line 300
+    .line 318
     if-eqz v0, :cond_9
 
     invoke-static {v0, p1}, Ldev/flexy/squarewidgets/Grid;->iosIcon([FLandroid/view/View;)[F
@@ -2398,7 +2477,7 @@
 .method private static picture(Landroid/view/View;FI)[F
     .registers 9
 
-    .line 834
+    .line 858
     invoke-virtual {p0}, Landroid/view/View;->getVisibility()I
 
     move-result v0
@@ -2409,7 +2488,7 @@
 
     return-object v1
 
-    .line 835
+    .line 859
     :cond_8
     instance-of v0, p0, Landroid/widget/TextView;
 
@@ -2419,7 +2498,7 @@
 
     if-eqz v0, :cond_3c
 
-    .line 836
+    .line 860
     move-object p2, p0
 
     check-cast p2, Landroid/widget/TextView;
@@ -2430,7 +2509,7 @@
 
     aget-object p2, p2, v3
 
-    .line 837
+    .line 861
     if-eqz p2, :cond_3b
 
     invoke-virtual {p2}, Landroid/graphics/drawable/Drawable;->getBounds()Landroid/graphics/Rect;
@@ -2445,7 +2524,7 @@
 
     goto :goto_3b
 
-    .line 838
+    .line 862
     :cond_24
     invoke-virtual {p2}, Landroid/graphics/drawable/Drawable;->getBounds()Landroid/graphics/Rect;
 
@@ -2475,12 +2554,12 @@
 
     return-object p1
 
-    .line 837
+    .line 861
     :cond_3b
     :goto_3b
     return-object v1
 
-    .line 840
+    .line 864
     :cond_3c
     const/4 v0, 0x3
 
@@ -2492,11 +2571,11 @@
 
     goto :goto_64
 
-    .line 841
+    .line 865
     :cond_44
     check-cast p0, Landroid/view/ViewGroup;
 
-    .line 842
+    .line 866
     nop
 
     :goto_47
@@ -2506,12 +2585,12 @@
 
     if-ge v2, v0, :cond_63
 
-    .line 843
+    .line 867
     invoke-virtual {p0, v2}, Landroid/view/ViewGroup;->getChildAt(I)Landroid/view/View;
 
     move-result-object v0
 
-    .line 844
+    .line 868
     invoke-virtual {v0}, Landroid/view/View;->getTop()I
 
     move-result v4
@@ -2526,22 +2605,22 @@
 
     move-result-object v0
 
-    .line 845
+    .line 869
     if-eqz v0, :cond_60
 
     return-object v0
 
-    .line 842
+    .line 866
     :cond_60
     add-int/lit8 v2, v2, 0x1
 
     goto :goto_47
 
-    .line 847
+    .line 871
     :cond_63
     return-object v1
 
-    .line 840
+    .line 864
     :cond_64
     :goto_64
     return-object v1
@@ -2550,7 +2629,7 @@
 .method private static readSize()I
     .registers 12
 
-    .line 191
+    .line 209
     const/4 v0, -0x1
 
     :try_start_1
@@ -2566,7 +2645,7 @@
 
     new-array v4, v3, [Ljava/lang/Class;
 
-    .line 192
+    .line 210
     invoke-virtual {v1, v2, v4}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
 
     move-result-object v1
@@ -2581,14 +2660,14 @@
 
     check-cast v1, Landroid/content/Context;
 
-    .line 193
+    .line 211
     if-nez v1, :cond_1e
 
     sget v0, Ldev/flexy/squarewidgets/Grid;->sizeLevel:I
 
     return v0
 
-    .line 194
+    .line 212
     :cond_1e
     new-instance v2, Ljava/io/File;
 
@@ -2600,7 +2679,7 @@
 
     invoke-direct {v2, v1, v4}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
 
-    .line 195
+    .line 213
     invoke-virtual {v2}, Ljava/io/File;->isFile()Z
 
     move-result v1
@@ -2609,24 +2688,24 @@
 
     if-nez v1, :cond_33
 
-    .line 196
+    .line 214
     sput-boolean v4, Ldev/flexy/squarewidgets/Grid;->labels:Z
 
-    .line 197
+    .line 215
     return v0
 
-    .line 199
+    .line 217
     :cond_33
     invoke-virtual {v2}, Ljava/io/File;->lastModified()J
 
     move-result-wide v5
 
-    .line 200
+    .line 218
     invoke-virtual {v2}, Ljava/io/File;->length()J
 
     move-result-wide v7
 
-    .line 201
+    .line 219
     sget-wide v9, Ldev/flexy/squarewidgets/Grid;->sizeFileTime:J
 
     cmp-long v1, v5, v9
@@ -2643,7 +2722,7 @@
 
     return v0
 
-    .line 202
+    .line 220
     :cond_4a
     const-wide/32 v9, 0x100000
 
@@ -2655,10 +2734,10 @@
 
     new-array v9, v1, [B
 
-    .line 203
+    .line 221
     nop
 
-    .line 204
+    .line 222
     new-instance v10, Ljava/io/FileInputStream;
 
     invoke-direct {v10, v2}, Ljava/io/FileInputStream;-><init>(Ljava/io/File;)V
@@ -2667,7 +2746,7 @@
 
     move v2, v3
 
-    .line 206
+    .line 224
     :goto_5b
     if-ge v2, v1, :cond_71
 
@@ -2686,7 +2765,7 @@
 
     goto :goto_5b
 
-    .line 204
+    .line 222
     :catchall_67
     move-exception v1
 
@@ -2706,17 +2785,17 @@
     :goto_70
     throw v1
 
-    .line 207
+    .line 225
     :cond_71
     invoke-virtual {v10}, Ljava/io/InputStream;->close()V
 
-    .line 208
+    .line 226
     sput-wide v5, Ldev/flexy/squarewidgets/Grid;->sizeFileTime:J
 
-    .line 209
+    .line 227
     sput-wide v7, Ldev/flexy/squarewidgets/Grid;->sizeFileLength:J
 
-    .line 211
+    .line 229
     const-string v1, "pref_icon_label_key"
 
     invoke-static {v9, v2, v1, v4}, Ldev/flexy/squarewidgets/Grid;->valueIn([BILjava/lang/String;I)J
@@ -2734,7 +2813,7 @@
     :cond_85
     sput-boolean v3, Ldev/flexy/squarewidgets/Grid;->labels:Z
 
-    .line 212
+    .line 230
     const-string v1, "pref_item_size_level_key"
 
     const/4 v3, 0x3
@@ -2743,7 +2822,7 @@
 
     move-result-wide v1
 
-    .line 214
+    .line 232
     cmp-long v3, v1, v7
 
     if-gez v3, :cond_93
@@ -2764,18 +2843,18 @@
     :goto_9a
     return v4
 
-    .line 215
+    .line 233
     :catchall_9b
     move-exception v1
 
-    .line 216
+    .line 234
     return v0
 .end method
 
 .method static rowPitch()F
     .registers 2
 
-    .line 142
+    .line 160
     invoke-static {}, Ldev/flexy/squarewidgets/Grid;->grid()[F
 
     move-result-object v0
@@ -2790,18 +2869,18 @@
 .method private static sample(IFF)V
     .registers 10
 
-    .line 744
+    .line 768
     if-gtz p0, :cond_3
 
     return-void
 
-    .line 745
+    .line 769
     :cond_3
     invoke-static {}, Landroid/os/SystemClock;->uptimeMillis()J
 
     move-result-wide v0
 
-    .line 746
+    .line 770
     sub-float/2addr p2, p1
 
     invoke-static {p2}, Ljava/lang/Math;->round(F)I
@@ -2814,7 +2893,7 @@
 
     move-result p2
 
-    .line 747
+    .line 771
     sget-object v3, Ldev/flexy/squarewidgets/Grid;->TALLY:Ldev/flexy/squarewidgets/Grid$Tally;
 
     iget v3, v3, Ldev/flexy/squarewidgets/Grid$Tally;->tile:I
@@ -2823,17 +2902,17 @@
 
     if-le p0, v3, :cond_22
 
-    .line 748
+    .line 772
     sget-object v3, Ldev/flexy/squarewidgets/Grid;->TALLY:Ldev/flexy/squarewidgets/Grid$Tally;
 
     invoke-virtual {v3, p0}, Ldev/flexy/squarewidgets/Grid$Tally;->restart(I)V
 
-    .line 749
+    .line 773
     sget-object v3, Ldev/flexy/squarewidgets/Grid;->SMALLER:Ldev/flexy/squarewidgets/Grid$Tally;
 
     invoke-virtual {v3, v4}, Ldev/flexy/squarewidgets/Grid$Tally;->restart(I)V
 
-    .line 751
+    .line 775
     :cond_22
     sget-object v3, Ldev/flexy/squarewidgets/Grid;->TALLY:Ldev/flexy/squarewidgets/Grid$Tally;
 
@@ -2841,22 +2920,22 @@
 
     if-ne p0, v3, :cond_35
 
-    .line 752
+    .line 776
     sget-object p0, Ldev/flexy/squarewidgets/Grid;->TALLY:Ldev/flexy/squarewidgets/Grid$Tally;
 
     invoke-virtual {p0, p2, p1}, Ldev/flexy/squarewidgets/Grid$Tally;->add(IF)V
 
-    .line 753
+    .line 777
     sput-wide v0, Ldev/flexy/squarewidgets/Grid;->bestSeenAt:J
 
-    .line 754
+    .line 778
     sget-object p0, Ldev/flexy/squarewidgets/Grid;->SMALLER:Ldev/flexy/squarewidgets/Grid$Tally;
 
     invoke-virtual {p0, v4}, Ldev/flexy/squarewidgets/Grid$Tally;->restart(I)V
 
     goto :goto_6a
 
-    .line 756
+    .line 780
     :cond_35
     sget-object v3, Ldev/flexy/squarewidgets/Grid;->SMALLER:Ldev/flexy/squarewidgets/Grid$Tally;
 
@@ -2868,7 +2947,7 @@
 
     invoke-virtual {v3, p0}, Ldev/flexy/squarewidgets/Grid$Tally;->restart(I)V
 
-    .line 757
+    .line 781
     :cond_40
     sget-object v3, Ldev/flexy/squarewidgets/Grid;->SMALLER:Ldev/flexy/squarewidgets/Grid$Tally;
 
@@ -2880,7 +2959,7 @@
 
     invoke-virtual {p0, p2, p1}, Ldev/flexy/squarewidgets/Grid$Tally;->add(IF)V
 
-    .line 758
+    .line 782
     :cond_4b
     sget-object p0, Ldev/flexy/squarewidgets/Grid;->SMALLER:Ldev/flexy/squarewidgets/Grid$Tally;
 
@@ -2900,39 +2979,39 @@
 
     if-lez p0, :cond_6a
 
-    .line 759
+    .line 783
     sget-object p0, Ldev/flexy/squarewidgets/Grid;->TALLY:Ldev/flexy/squarewidgets/Grid$Tally;
 
     sget-object p1, Ldev/flexy/squarewidgets/Grid;->SMALLER:Ldev/flexy/squarewidgets/Grid$Tally;
 
     invoke-virtual {p0, p1}, Ldev/flexy/squarewidgets/Grid$Tally;->copy(Ldev/flexy/squarewidgets/Grid$Tally;)V
 
-    .line 760
+    .line 784
     sget-object p0, Ldev/flexy/squarewidgets/Grid;->SMALLER:Ldev/flexy/squarewidgets/Grid$Tally;
 
     invoke-virtual {p0, v4}, Ldev/flexy/squarewidgets/Grid$Tally;->restart(I)V
 
-    .line 761
+    .line 785
     sput-wide v0, Ldev/flexy/squarewidgets/Grid;->bestSeenAt:J
 
-    .line 764
+    .line 788
     :cond_6a
     :goto_6a
     sget-object p0, Ldev/flexy/squarewidgets/Grid;->best:[F
 
-    .line 765
+    .line 789
     sget-object p1, Ldev/flexy/squarewidgets/Grid;->TALLY:Ldev/flexy/squarewidgets/Grid$Tally;
 
     invoke-virtual {p1}, Ldev/flexy/squarewidgets/Grid$Tally;->icon()[F
 
     move-result-object p1
 
-    .line 766
+    .line 790
     if-nez p1, :cond_75
 
     return-void
 
-    .line 767
+    .line 791
     :cond_75
     const/4 p2, 0x1
 
@@ -2968,11 +3047,11 @@
 
     if-lez v0, :cond_11a
 
-    .line 768
+    .line 792
     :cond_94
     sput-object p1, Ldev/flexy/squarewidgets/Grid;->best:[F
 
-    .line 769
+    .line 793
     new-instance v0, Ljava/lang/StringBuilder;
 
     invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
@@ -3001,7 +3080,7 @@
 
     aget p1, p1, p2
 
-    .line 770
+    .line 794
     invoke-static {p1}, Ljava/lang/Math;->round(F)I
 
     move-result p1
@@ -3032,7 +3111,7 @@
 
     sget-object v0, Ldev/flexy/squarewidgets/Grid;->TALLY:Ldev/flexy/squarewidgets/Grid$Tally;
 
-    .line 771
+    .line 795
     invoke-virtual {v0}, Ldev/flexy/squarewidgets/Grid$Tally;->margin()I
 
     move-result v0
@@ -3047,7 +3126,7 @@
 
     goto :goto_105
 
-    .line 772
+    .line 796
     :cond_de
     new-instance v0, Ljava/lang/StringBuilder;
 
@@ -3061,7 +3140,7 @@
 
     aget v2, p0, v2
 
-    .line 771
+    .line 795
     invoke-static {v2}, Ljava/lang/Math;->round(F)I
 
     move-result v2
@@ -3076,7 +3155,7 @@
 
     aget p0, p0, p2
 
-    .line 772
+    .line 796
     invoke-static {p0}, Ljava/lang/Math;->round(F)I
 
     move-result p0
@@ -3104,15 +3183,15 @@
 
     move-result-object p0
 
-    .line 769
+    .line 793
     const/4 p1, 0x0
 
     invoke-static {p0, p1}, Ldev/flexy/squarewidgets/Entry;->access$100(Ljava/lang/String;Ljava/lang/Throwable;)V
 
-    .line 773
+    .line 797
     invoke-static {}, Ldev/flexy/squarewidgets/Grid;->layOutAgain()V
 
-    .line 775
+    .line 799
     :cond_11a
     return-void
 .end method
@@ -3120,7 +3199,7 @@
 .method private static scaleIcon(Landroid/view/View;[FZ)V
     .registers 9
 
-    .line 327
+    .line 345
     const/high16 v0, 0x3f800000    # 1.0f
 
     if-eqz p2, :cond_9
@@ -3134,7 +3213,7 @@
     :cond_9
     move p2, v0
 
-    .line 328
+    .line 346
     :goto_a
     sget-object v1, Ldev/flexy/squarewidgets/Grid;->SCALED:Ljava/util/Map;
 
@@ -3144,17 +3223,17 @@
 
     check-cast v1, Ljava/lang/Float;
 
-    .line 329
+    .line 347
     cmpl-float v2, p2, v0
 
     const v3, 0x3a83126f    # 0.001f
 
     if-nez v2, :cond_38
 
-    .line 330
+    .line 348
     if-eqz v1, :cond_37
 
-    .line 331
+    .line 349
     invoke-virtual {p0}, Landroid/view/View;->getScaleX()F
 
     move-result p1
@@ -3173,23 +3252,23 @@
 
     if-gez p1, :cond_32
 
-    .line 332
+    .line 350
     invoke-virtual {p0, v0}, Landroid/view/View;->setScaleX(F)V
 
-    .line 333
+    .line 351
     invoke-virtual {p0, v0}, Landroid/view/View;->setScaleY(F)V
 
-    .line 335
+    .line 353
     :cond_32
     sget-object p1, Ldev/flexy/squarewidgets/Grid;->SCALED:Ljava/util/Map;
 
     invoke-interface {p1, p0}, Ljava/util/Map;->remove(Ljava/lang/Object;)Ljava/lang/Object;
 
-    .line 337
+    .line 355
     :cond_37
     return-void
 
-    .line 339
+    .line 357
     :cond_38
     if-eqz v1, :cond_59
 
@@ -3225,10 +3304,10 @@
 
     if-lez v0, :cond_59
 
-    .line 340
+    .line 358
     return-void
 
-    .line 342
+    .line 360
     :cond_59
     invoke-virtual {p0}, Landroid/view/View;->getWidth()I
 
@@ -3240,7 +3319,7 @@
 
     div-float/2addr v0, v2
 
-    .line 343
+    .line 361
     const/4 v3, 0x0
 
     aget v3, p1, v3
@@ -3253,7 +3332,7 @@
 
     add-float/2addr v3, v5
 
-    .line 344
+    .line 362
     invoke-virtual {p0}, Landroid/view/View;->getPivotX()F
 
     move-result v2
@@ -3264,7 +3343,7 @@
 
     invoke-virtual {p0, v0}, Landroid/view/View;->setPivotX(F)V
 
-    .line 345
+    .line 363
     :cond_74
     invoke-virtual {p0}, Landroid/view/View;->getPivotY()F
 
@@ -3276,7 +3355,7 @@
 
     invoke-virtual {p0, v3}, Landroid/view/View;->setPivotY(F)V
 
-    .line 346
+    .line 364
     :cond_7f
     invoke-virtual {p0}, Landroid/view/View;->getScaleX()F
 
@@ -3288,7 +3367,7 @@
 
     invoke-virtual {p0, p2}, Landroid/view/View;->setScaleX(F)V
 
-    .line 347
+    .line 365
     :cond_8a
     invoke-virtual {p0}, Landroid/view/View;->getScaleY()F
 
@@ -3300,7 +3379,7 @@
 
     invoke-virtual {p0, p2}, Landroid/view/View;->setScaleY(F)V
 
-    .line 348
+    .line 366
     :cond_95
     if-eqz v1, :cond_9f
 
@@ -3312,16 +3391,16 @@
 
     if-eqz v0, :cond_e2
 
-    .line 349
+    .line 367
     :cond_9f
     sget-boolean v0, Ldev/flexy/squarewidgets/Grid;->scaleLogged:Z
 
     if-nez v0, :cond_d9
 
-    .line 350
+    .line 368
     sput-boolean v4, Ldev/flexy/squarewidgets/Grid;->scaleLogged:Z
 
-    .line 351
+    .line 369
     new-instance v0, Ljava/lang/StringBuilder;
 
     invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
@@ -3374,7 +3453,7 @@
 
     invoke-static {p1, v0}, Ldev/flexy/squarewidgets/Entry;->access$100(Ljava/lang/String;Ljava/lang/Throwable;)V
 
-    .line 354
+    .line 372
     :cond_d9
     sget-object p1, Ldev/flexy/squarewidgets/Grid;->SCALED:Ljava/util/Map;
 
@@ -3384,7 +3463,7 @@
 
     invoke-interface {p1, p0, p2}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 
-    .line 356
+    .line 374
     :cond_e2
     return-void
 .end method
@@ -3392,7 +3471,7 @@
 .method private static skip([B[III)Z
     .registers 10
 
-    .line 275
+    .line 293
     const-wide/16 v0, 0x0
 
     const/4 v2, 0x1
@@ -3417,7 +3496,7 @@
     :goto_10
     return v2
 
-    .line 276
+    .line 294
     :cond_11
     if-ne p3, v2, :cond_1a
 
@@ -3429,7 +3508,7 @@
 
     goto :goto_37
 
-    .line 277
+    .line 295
     :cond_1a
     const/4 v4, 0x5
 
@@ -3443,25 +3522,25 @@
 
     goto :goto_37
 
-    .line 278
+    .line 296
     :cond_24
     const/4 v4, 0x2
 
     if-ne p3, v4, :cond_3e
 
-    .line 279
+    .line 297
     invoke-static {p0, p1, p2}, Ldev/flexy/squarewidgets/Grid;->varint([B[II)J
 
     move-result-wide v4
 
-    .line 280
+    .line 298
     cmp-long p0, v4, v0
 
     if-gez p0, :cond_30
 
     return v3
 
-    .line 281
+    .line 299
     :cond_30
     aget p0, p1, v3
 
@@ -3471,10 +3550,10 @@
 
     aput p0, p1, v3
 
-    .line 282
+    .line 300
     nop
 
-    .line 283
+    .line 301
     :goto_37
     aget p0, p1, v3
 
@@ -3488,15 +3567,15 @@
     :goto_3d
     return v2
 
-    .line 282
+    .line 300
     :cond_3e
     return v3
 .end method
 
-.method private static style(Landroid/widget/TextView;ZI)Z
-    .registers 8
+.method private static style(Landroid/widget/TextView;ZIF)Z
+    .registers 9
 
-    .line 449
+    .line 473
     sget-object v0, Ldev/flexy/squarewidgets/Grid;->STATE:Ljava/util/Map;
 
     invoke-interface {v0, p0}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
@@ -3505,7 +3584,7 @@
 
     check-cast v0, Ldev/flexy/squarewidgets/Grid$State;
 
-    .line 450
+    .line 474
     const/high16 v1, -0x80000000
 
     const/4 v2, 0x0
@@ -3514,15 +3593,15 @@
 
     if-nez p1, :cond_98
 
-    .line 451
+    .line 475
     if-eqz v0, :cond_97
 
-    .line 453
+    .line 477
     sget-object p1, Ldev/flexy/squarewidgets/Grid;->STATE:Ljava/util/Map;
 
     invoke-interface {p1, p0}, Ljava/util/Map;->remove(Ljava/lang/Object;)Ljava/lang/Object;
 
-    .line 454
+    .line 478
     sget-object p1, Ldev/flexy/squarewidgets/Grid;->SIZE_METHOD:Ljava/util/Map;
 
     invoke-virtual {p0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
@@ -3535,10 +3614,10 @@
 
     check-cast p1, Ljava/lang/reflect/Method;
 
-    .line 455
+    .line 479
     if-eqz p1, :cond_3a
 
-    .line 457
+    .line 481
     :try_start_23
     invoke-virtual {p0}, Landroid/widget/TextView;->getHeight()I
 
@@ -3558,20 +3637,20 @@
 
     goto :goto_39
 
-    .line 458
+    .line 482
     :catchall_33
     move-exception p1
 
-    .line 459
+    .line 483
     iget p1, v0, Ldev/flexy/squarewidgets/Grid$State;->oneUiSize:F
 
     invoke-virtual {p0, v2, p1}, Landroid/widget/TextView;->setTextSize(IF)V
 
-    .line 460
+    .line 484
     :goto_39
     goto :goto_50
 
-    .line 461
+    .line 485
     :cond_3a
     invoke-virtual {p0}, Landroid/widget/TextView;->getTextSize()F
 
@@ -3591,12 +3670,12 @@
 
     if-gez p1, :cond_50
 
-    .line 462
+    .line 486
     iget p1, v0, Ldev/flexy/squarewidgets/Grid$State;->oneUiSize:F
 
     invoke-virtual {p0, v2, p1}, Landroid/widget/TextView;->setTextSize(IF)V
 
-    .line 464
+    .line 488
     :cond_50
     :goto_50
     iget p1, v0, Ldev/flexy/squarewidgets/Grid$State;->pad:I
@@ -3611,12 +3690,12 @@
 
     if-ne p1, p2, :cond_61
 
-    .line 465
+    .line 489
     iget p1, v0, Ldev/flexy/squarewidgets/Grid$State;->oneUiPad:I
 
     invoke-virtual {p0, p1}, Landroid/widget/TextView;->setCompoundDrawablePadding(I)V
 
-    .line 467
+    .line 491
     :cond_61
     invoke-virtual {p0}, Landroid/widget/TextView;->getShadowRadius()F
 
@@ -3634,18 +3713,18 @@
 
     if-eqz p1, :cond_7b
 
-    .line 468
+    .line 492
     iget p1, v0, Ldev/flexy/squarewidgets/Grid$State;->shadowRadius:F
 
     iget p2, v0, Ldev/flexy/squarewidgets/Grid$State;->shadowDx:F
 
-    iget v1, v0, Ldev/flexy/squarewidgets/Grid$State;->shadowDy:F
+    iget p3, v0, Ldev/flexy/squarewidgets/Grid$State;->shadowDy:F
 
-    iget v4, v0, Ldev/flexy/squarewidgets/Grid$State;->shadowColor:I
+    iget v1, v0, Ldev/flexy/squarewidgets/Grid$State;->shadowColor:I
 
-    invoke-virtual {p0, p1, p2, v1, v4}, Landroid/widget/TextView;->setShadowLayer(FFFI)V
+    invoke-virtual {p0, p1, p2, p3, v1}, Landroid/widget/TextView;->setShadowLayer(FFFI)V
 
-    .line 470
+    .line 494
     :cond_7b
     invoke-virtual {p0}, Landroid/widget/TextView;->getMaxLines()I
 
@@ -3661,7 +3740,7 @@
 
     invoke-virtual {p0, p1}, Landroid/widget/TextView;->setMaxLines(I)V
 
-    .line 471
+    .line 495
     :cond_8a
     invoke-virtual {p0}, Landroid/widget/TextView;->getEllipsize()Landroid/text/TextUtils$TruncateAt;
 
@@ -3675,36 +3754,36 @@
 
     invoke-virtual {p0, p1}, Landroid/widget/TextView;->setEllipsize(Landroid/text/TextUtils$TruncateAt;)V
 
-    .line 473
+    .line 497
     :cond_97
     return v2
 
-    .line 475
+    .line 499
     :cond_98
     invoke-virtual {p0}, Landroid/widget/TextView;->getTextSize()F
 
     move-result p1
 
-    .line 476
+    .line 500
     invoke-virtual {p0}, Landroid/widget/TextView;->getVisibility()I
 
     move-result v4
 
-    if-nez v4, :cond_16c
+    if-nez v4, :cond_172
 
     const/high16 v4, 0x3f800000    # 1.0f
 
     cmpg-float v4, p1, v4
 
-    if-ltz v4, :cond_16c
+    if-ltz v4, :cond_172
 
     invoke-virtual {p0}, Landroid/widget/TextView;->getText()Ljava/lang/CharSequence;
 
     move-result-object v4
 
-    if-eqz v4, :cond_16c
+    if-eqz v4, :cond_172
 
-    .line 477
+    .line 501
     invoke-virtual {p0}, Landroid/widget/TextView;->getText()Ljava/lang/CharSequence;
 
     move-result-object v4
@@ -3715,147 +3794,155 @@
 
     if-nez v4, :cond_ba
 
-    goto/16 :goto_16c
+    goto/16 :goto_172
 
-    .line 480
+    .line 504
     :cond_ba
     const/4 v2, 0x0
 
     if-nez v0, :cond_ff
 
-    .line 481
+    .line 505
     invoke-virtual {p0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
 
     move-result-object v0
 
     invoke-static {v0}, Ldev/flexy/squarewidgets/Grid;->hookClass(Ljava/lang/Class;)V
 
-    .line 482
+    .line 506
     new-instance v0, Ldev/flexy/squarewidgets/Grid$State;
 
     invoke-direct {v0, v2}, Ldev/flexy/squarewidgets/Grid$State;-><init>(Ldev/flexy/squarewidgets/Grid$1;)V
 
-    .line 483
+    .line 507
     const/high16 v4, -0x40800000    # -1.0f
 
     iput v4, v0, Ldev/flexy/squarewidgets/Grid$State;->size:F
 
-    .line 484
+    .line 508
     iput p1, v0, Ldev/flexy/squarewidgets/Grid$State;->oneUiSize:F
 
-    .line 485
+    .line 509
     invoke-virtual {p0}, Landroid/widget/TextView;->getCompoundDrawablePadding()I
 
     move-result p1
 
     iput p1, v0, Ldev/flexy/squarewidgets/Grid$State;->oneUiPad:I
 
-    .line 486
+    .line 510
     invoke-virtual {p0}, Landroid/widget/TextView;->getShadowRadius()F
 
     move-result p1
 
     iput p1, v0, Ldev/flexy/squarewidgets/Grid$State;->shadowRadius:F
 
-    .line 487
+    .line 511
     invoke-virtual {p0}, Landroid/widget/TextView;->getShadowDx()F
 
     move-result p1
 
     iput p1, v0, Ldev/flexy/squarewidgets/Grid$State;->shadowDx:F
 
-    .line 488
+    .line 512
     invoke-virtual {p0}, Landroid/widget/TextView;->getShadowDy()F
 
     move-result p1
 
     iput p1, v0, Ldev/flexy/squarewidgets/Grid$State;->shadowDy:F
 
-    .line 489
+    .line 513
     invoke-virtual {p0}, Landroid/widget/TextView;->getShadowColor()I
 
     move-result p1
 
     iput p1, v0, Ldev/flexy/squarewidgets/Grid$State;->shadowColor:I
 
-    .line 490
+    .line 514
     invoke-virtual {p0}, Landroid/widget/TextView;->getMaxLines()I
 
     move-result p1
 
     iput p1, v0, Ldev/flexy/squarewidgets/Grid$State;->maxLines:I
 
-    .line 491
+    .line 515
     invoke-virtual {p0}, Landroid/widget/TextView;->getEllipsize()Landroid/text/TextUtils$TruncateAt;
 
     move-result-object p1
 
     iput-object p1, v0, Ldev/flexy/squarewidgets/Grid$State;->ellipsize:Landroid/text/TextUtils$TruncateAt;
 
-    .line 492
+    .line 516
     sget-object p1, Ldev/flexy/squarewidgets/Grid;->STATE:Ljava/util/Map;
 
     invoke-interface {p1, p0, v0}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 
     goto :goto_102
 
-    .line 494
+    .line 518
     :cond_ff
     invoke-static {p0, v0}, Ldev/flexy/squarewidgets/Grid;->keepOneUi(Landroid/widget/TextView;Ldev/flexy/squarewidgets/Grid$State;)V
 
-    .line 496
+    .line 520
     :goto_102
-    const p1, 0x3c9ca18c    # 0.01912f
-
-    int-to-float p2, p2
-
-    mul-float/2addr p2, p1
-
-    invoke-virtual {p0}, Landroid/widget/TextView;->getPaint()Landroid/text/TextPaint;
+    invoke-static {}, Ldev/flexy/squarewidgets/Grid;->grid()[F
 
     move-result-object p1
 
-    invoke-static {p1}, Ldev/flexy/squarewidgets/Grid;->capRatio(Landroid/graphics/Paint;)F
+    const/16 v4, 0x8
 
-    move-result p1
+    aget p1, p1, v4
 
-    div-float/2addr p2, p1
+    int-to-float p2, p2
 
-    iput p2, v0, Ldev/flexy/squarewidgets/Grid$State;->size:F
+    mul-float/2addr p1, p2
 
-    .line 497
+    invoke-virtual {p0}, Landroid/widget/TextView;->getPaint()Landroid/text/TextPaint;
+
+    move-result-object p2
+
+    invoke-static {p2}, Ldev/flexy/squarewidgets/Grid;->capRatio(Landroid/graphics/Paint;)F
+
+    move-result p2
+
+    div-float/2addr p1, p2
+
+    div-float/2addr p1, p3
+
+    iput p1, v0, Ldev/flexy/squarewidgets/Grid$State;->size:F
+
+    .line 521
     invoke-virtual {p0}, Landroid/widget/TextView;->getCompoundDrawables()[Landroid/graphics/drawable/Drawable;
 
     move-result-object p1
 
     aget-object p1, p1, v3
 
-    if-eqz p1, :cond_124
+    if-eqz p1, :cond_12a
 
     iget p1, v0, Ldev/flexy/squarewidgets/Grid$State;->pad:I
 
-    if-ne p1, v1, :cond_124
+    if-ne p1, v1, :cond_12a
 
-    .line 498
+    .line 522
     invoke-virtual {p0}, Landroid/widget/TextView;->getCompoundDrawablePadding()I
 
     move-result p1
 
     iput p1, v0, Ldev/flexy/squarewidgets/Grid$State;->pad:I
 
-    .line 500
-    :cond_124
+    .line 524
+    :cond_12a
     invoke-static {p0, v0}, Ldev/flexy/squarewidgets/Grid;->applyOurs(Landroid/widget/TextView;Ldev/flexy/squarewidgets/Grid$State;)V
 
-    .line 501
+    .line 525
     sget-boolean p1, Ldev/flexy/squarewidgets/Grid;->labelLogged:Z
 
-    if-nez p1, :cond_16b
+    if-nez p1, :cond_171
 
-    .line 502
+    .line 526
     sput-boolean v3, Ldev/flexy/squarewidgets/Grid;->labelLogged:Z
 
-    .line 503
+    .line 527
     new-instance p1, Ljava/lang/StringBuilder;
 
     invoke-direct {p1}, Ljava/lang/StringBuilder;-><init>()V
@@ -3884,7 +3971,7 @@
 
     iget p2, v0, Ldev/flexy/squarewidgets/Grid$State;->oneUiSize:F
 
-    .line 504
+    .line 528
     invoke-static {p2}, Ljava/lang/Math;->round(F)I
 
     move-result p2
@@ -3915,32 +4002,32 @@
 
     move-result-object p0
 
-    .line 503
+    .line 527
     invoke-static {p0, v2}, Ldev/flexy/squarewidgets/Entry;->access$100(Ljava/lang/String;Ljava/lang/Throwable;)V
 
-    .line 506
-    :cond_16b
+    .line 530
+    :cond_171
     return v3
 
-    .line 478
-    :cond_16c
-    :goto_16c
+    .line 502
+    :cond_172
+    :goto_172
     return v2
 .end method
 
 .method private static topIn(Landroid/view/View;Landroid/view/View;)F
     .registers 4
 
-    .line 675
+    .line 699
     const/4 v0, 0x0
 
-    .line 676
+    .line 700
     :goto_1
     if-eqz p0, :cond_18
 
     if-eq p0, p1, :cond_18
 
-    .line 677
+    .line 701
     invoke-virtual {p0}, Landroid/view/View;->getTop()I
 
     move-result v1
@@ -3949,12 +4036,12 @@
 
     add-float/2addr v0, v1
 
-    .line 678
+    .line 702
     invoke-virtual {p0}, Landroid/view/View;->getParent()Landroid/view/ViewParent;
 
     move-result-object p0
 
-    .line 679
+    .line 703
     instance-of v1, p0, Landroid/view/View;
 
     if-eqz v1, :cond_16
@@ -3966,11 +4053,11 @@
     :cond_16
     const/4 p0, 0x0
 
-    .line 680
+    .line 704
     :goto_17
     goto :goto_1
 
-    .line 681
+    .line 705
     :cond_18
     return v0
 .end method
@@ -3978,7 +4065,7 @@
 .method private static valueIn([BILjava/lang/String;I)J
     .registers 32
 
-    .line 225
+    .line 243
     move-object/from16 v0, p0
 
     move/from16 v1, p1
@@ -3991,7 +4078,7 @@
 
     aput v4, v3, v4
 
-    .line 226
+    .line 244
     :cond_a
     :goto_a
     aget v5, v3, v4
@@ -4000,12 +4087,12 @@
 
     if-ge v5, v1, :cond_14e
 
-    .line 227
+    .line 245
     invoke-static {v0, v3, v1}, Ldev/flexy/squarewidgets/Grid;->varint([B[II)J
 
     move-result-wide v8
 
-    .line 228
+    .line 246
     const-wide/16 v10, 0x0
 
     cmp-long v5, v8, v10
@@ -4014,7 +4101,7 @@
 
     return-wide v6
 
-    .line 229
+    .line 247
     :cond_1b
     const-wide/16 v12, 0x7
 
@@ -4026,7 +4113,7 @@
 
     if-eqz v5, :cond_2d
 
-    .line 230
+    .line 248
     long-to-int v5, v14
 
     invoke-static {v0, v3, v1, v5}, Ldev/flexy/squarewidgets/Grid;->skip([B[III)Z
@@ -4037,13 +4124,13 @@
 
     return-wide v6
 
-    .line 233
+    .line 251
     :cond_2d
     invoke-static {v0, v3, v1}, Ldev/flexy/squarewidgets/Grid;->varint([B[II)J
 
     move-result-wide v14
 
-    .line 234
+    .line 252
     cmp-long v5, v14, v10
 
     if-ltz v5, :cond_14b
@@ -4062,7 +4149,7 @@
 
     goto/16 :goto_14b
 
-    .line 235
+    .line 253
     :cond_40
     aget v5, v3, v4
 
@@ -4072,7 +4159,7 @@
 
     long-to-int v5, v5
 
-    .line 236
+    .line 254
     const/4 v6, 0x3
 
     ushr-long v7, v8, v6
@@ -4083,13 +4170,13 @@
 
     if-nez v7, :cond_13e
 
-    .line 237
+    .line 255
     nop
 
-    .line 238
+    .line 256
     nop
 
-    .line 239
+    .line 257
     new-array v7, v2, [I
 
     aget v8, v3, v4
@@ -4100,18 +4187,18 @@
 
     const-wide/16 v18, -0x1
 
-    .line 240
+    .line 258
     :goto_59
     aget v9, v7, v4
 
     if-ge v9, v5, :cond_12f
 
-    .line 241
+    .line 259
     invoke-static {v0, v7, v5}, Ldev/flexy/squarewidgets/Grid;->varint([B[II)J
 
     move-result-wide v14
 
-    .line 242
+    .line 260
     cmp-long v9, v14, v10
 
     if-gez v9, :cond_6d
@@ -4124,7 +4211,7 @@
 
     goto/16 :goto_135
 
-    .line 243
+    .line 261
     :cond_6d
     move-object/from16 v22, v3
 
@@ -4136,12 +4223,12 @@
 
     if-nez v23, :cond_117
 
-    .line 244
+    .line 262
     invoke-static {v0, v7, v5}, Ldev/flexy/squarewidgets/Grid;->varint([B[II)J
 
     move-result-wide v2
 
-    .line 245
+    .line 263
     cmp-long v23, v2, v10
 
     if-ltz v23, :cond_112
@@ -4164,7 +4251,7 @@
 
     goto/16 :goto_135
 
-    .line 246
+    .line 264
     :cond_8e
     aget v9, v7, v4
 
@@ -4174,7 +4261,7 @@
 
     long-to-int v9, v9
 
-    .line 247
+    .line 265
     ushr-long v10, v14, v6
 
     const-wide/16 v12, 0x1
@@ -4183,7 +4270,7 @@
 
     if-nez v14, :cond_c1
 
-    .line 248
+    .line 266
     invoke-virtual/range {p2 .. p2}, Ljava/lang/String;->length()I
 
     move-result v8
@@ -4204,7 +4291,7 @@
 
     invoke-direct {v8, v0, v10, v2, v3}, Ljava/lang/String;-><init>([BIILjava/nio/charset/Charset;)V
 
-    .line 249
+    .line 267
     move-object/from16 v14, p2
 
     invoke-virtual {v14, v8}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -4217,11 +4304,11 @@
 
     goto :goto_bb
 
-    .line 248
+    .line 266
     :cond_b8
     move-object/from16 v14, p2
 
-    .line 249
+    .line 267
     :cond_ba
     move v2, v4
 
@@ -4234,7 +4321,7 @@
 
     goto :goto_10f
 
-    .line 250
+    .line 268
     :cond_c1
     move-object/from16 v14, p2
 
@@ -4242,25 +4329,25 @@
 
     if-nez v2, :cond_10b
 
-    .line 251
+    .line 269
     aget v2, v7, v4
 
     filled-new-array {v2}, [I
 
     move-result-object v2
 
-    .line 252
+    .line 270
     :goto_cd
     aget v3, v2, v4
 
     if-ge v3, v9, :cond_106
 
-    .line 253
+    .line 271
     invoke-static {v0, v2, v9}, Ldev/flexy/squarewidgets/Grid;->varint([B[II)J
 
     move-result-wide v10
 
-    .line 254
+    .line 272
     const-wide/16 v24, 0x0
 
     cmp-long v3, v10, v24
@@ -4273,7 +4360,7 @@
 
     goto :goto_10f
 
-    .line 255
+    .line 273
     :cond_e0
     ushr-long v26, v10, v6
 
@@ -4293,17 +4380,17 @@
 
     if-nez v3, :cond_f8
 
-    .line 256
+    .line 274
     invoke-static {v0, v2, v9}, Ldev/flexy/squarewidgets/Grid;->varint([B[II)J
 
     move-result-wide v18
 
-    .line 257
+    .line 275
     const-wide/16 v12, 0x7
 
     goto :goto_10f
 
-    .line 259
+    .line 277
     :cond_f8
     const-wide/16 v12, 0x7
 
@@ -4319,13 +4406,13 @@
 
     goto :goto_10f
 
-    .line 260
+    .line 278
     :cond_103
     const-wide/16 v12, 0x1
 
     goto :goto_cd
 
-    .line 252
+    .line 270
     :cond_106
     move/from16 v15, p3
 
@@ -4333,19 +4420,19 @@
 
     goto :goto_10f
 
-    .line 250
+    .line 268
     :cond_10b
     move/from16 v15, p3
 
     const-wide/16 v12, 0x7
 
-    .line 262
+    .line 280
     :goto_10f
     aput v9, v7, v4
 
     goto :goto_125
 
-    .line 245
+    .line 263
     :cond_112
     move-object/from16 v14, p2
 
@@ -4353,7 +4440,7 @@
 
     goto :goto_135
 
-    .line 263
+    .line 281
     :cond_117
     move-object/from16 v14, p2
 
@@ -4369,15 +4456,15 @@
 
     if-nez v2, :cond_125
 
-    .line 264
+    .line 282
     goto :goto_135
 
-    .line 263
+    .line 281
     :cond_125
     :goto_125
     nop
 
-    .line 266
+    .line 284
     move-object/from16 v3, v22
 
     const/4 v2, 0x1
@@ -4388,7 +4475,7 @@
 
     goto/16 :goto_59
 
-    .line 240
+    .line 258
     :cond_12f
     move-object/from16 v14, p2
 
@@ -4396,7 +4483,7 @@
 
     move-object/from16 v22, v3
 
-    .line 267
+    .line 285
     :goto_135
     if-eqz v8, :cond_144
 
@@ -4408,7 +4495,7 @@
 
     return-wide v18
 
-    .line 236
+    .line 254
     :cond_13e
     move-object/from16 v14, p2
 
@@ -4416,25 +4503,25 @@
 
     move-object/from16 v22, v3
 
-    .line 269
+    .line 287
     :cond_144
     aput v5, v22, v4
 
-    .line 270
+    .line 288
     move-object/from16 v3, v22
 
     const/4 v2, 0x1
 
     goto/16 :goto_a
 
-    .line 234
+    .line 252
     :cond_14b
     :goto_14b
     const-wide/16 v0, -0x1
 
     return-wide v0
 
-    .line 271
+    .line 289
     :cond_14e
     move-wide v0, v6
 
@@ -4444,10 +4531,10 @@
 .method private static varint([B[II)J
     .registers 10
 
-    .line 287
+    .line 305
     nop
 
-    .line 288
+    .line 306
     const-wide/16 v0, 0x0
 
     const/4 v2, 0x0
@@ -4461,14 +4548,14 @@
 
     if-ge v3, v4, :cond_27
 
-    .line 289
+    .line 307
     aget v4, p1, v2
 
     if-lt v4, p2, :cond_10
 
     return-wide v5
 
-    .line 290
+    .line 308
     :cond_10
     aget v4, p1, v2
 
@@ -4480,7 +4567,7 @@
 
     and-int/lit16 v4, v4, 0xff
 
-    .line 291
+    .line 309
     and-int/lit8 v5, v4, 0x7f
 
     int-to-long v5, v5
@@ -4489,61 +4576,92 @@
 
     or-long/2addr v0, v5
 
-    .line 292
+    .line 310
     and-int/lit16 v4, v4, 0x80
 
     if-nez v4, :cond_24
 
     return-wide v0
 
-    .line 288
+    .line 306
     :cond_24
     add-int/lit8 v3, v3, 0x7
 
     goto :goto_5
 
-    .line 294
+    .line 312
     :cond_27
     return-wide v5
 .end method
 
 .method static wide(I[I)I
-    .registers 4
+    .registers 5
 
-    .line 395
+    .line 413
     invoke-static {}, Ldev/flexy/squarewidgets/Grid;->grid()[F
 
     move-result-object v0
 
-    sget-object v1, Ldev/flexy/squarewidgets/Grid;->SMALL:[F
+    .line 414
+    sget-object v1, Ldev/flexy/squarewidgets/Grid;->LARGE:[F
 
-    if-ne v0, v1, :cond_1f
+    if-eq v0, v1, :cond_37
 
-    if-eqz p1, :cond_1f
+    if-eqz p1, :cond_37
 
-    array-length v0, p1
+    array-length v1, p1
 
-    const/4 v1, 0x1
+    const/4 v2, 0x1
 
-    if-lt v0, v1, :cond_1f
+    if-lt v1, v2, :cond_37
 
-    const/4 v0, 0x0
+    const/4 v1, 0x0
 
-    aget p1, p1, v0
+    aget p1, p1, v1
 
-    const/4 v0, 0x2
+    const/4 v1, 0x2
 
-    if-ge p1, v0, :cond_15
+    if-ge p1, v1, :cond_15
 
-    goto :goto_1f
+    goto :goto_37
 
-    .line 396
+    .line 415
     :cond_15
+    invoke-static {}, Landroid/content/res/Resources;->getSystem()Landroid/content/res/Resources;
+
+    move-result-object p1
+
+    invoke-virtual {p1}, Landroid/content/res/Resources;->getDisplayMetrics()Landroid/util/DisplayMetrics;
+
+    move-result-object p1
+
+    .line 416
+    const/16 v1, 0xc
+
+    aget v1, v0, v1
+
+    iget v2, p1, Landroid/util/DisplayMetrics;->widthPixels:I
+
+    iget p1, p1, Landroid/util/DisplayMetrics;->heightPixels:I
+
+    invoke-static {v2, p1}, Ljava/lang/Math;->min(II)I
+
+    move-result p1
+
+    int-to-float p1, p1
+
+    mul-float/2addr v1, p1
+
+    .line 417
     int-to-float p0, p0
 
-    const p1, 0x3f829c78    # 1.0204f
+    const/16 p1, 0xb
+
+    aget p1, v0, p1
 
     mul-float/2addr p0, p1
+
+    add-float/2addr p0, v1
 
     invoke-static {p0}, Ljava/lang/Math;->round(F)I
 
@@ -4551,23 +4669,23 @@
 
     return p0
 
-    .line 395
-    :cond_1f
-    :goto_1f
+    .line 414
+    :cond_37
+    :goto_37
     return p0
 .end method
 
 .method private static widgetIn(Landroid/view/View;I)Landroid/view/View;
     .registers 6
 
-    .line 652
+    .line 676
     instance-of v0, p0, Landroid/appwidget/AppWidgetHostView;
 
     if-eqz v0, :cond_5
 
     return-object p0
 
-    .line 653
+    .line 677
     :cond_5
     const/4 v0, 0x3
 
@@ -4581,11 +4699,11 @@
 
     goto :goto_28
 
-    .line 654
+    .line 678
     :cond_e
     check-cast p0, Landroid/view/ViewGroup;
 
-    .line 655
+    .line 679
     const/4 v0, 0x0
 
     :goto_11
@@ -4595,7 +4713,7 @@
 
     if-ge v0, v2, :cond_27
 
-    .line 656
+    .line 680
     invoke-virtual {p0, v0}, Landroid/view/ViewGroup;->getChildAt(I)Landroid/view/View;
 
     move-result-object v2
@@ -4606,22 +4724,22 @@
 
     move-result-object v2
 
-    .line 657
+    .line 681
     if-eqz v2, :cond_24
 
     return-object v2
 
-    .line 655
+    .line 679
     :cond_24
     add-int/lit8 v0, v0, 0x1
 
     goto :goto_11
 
-    .line 659
+    .line 683
     :cond_27
     return-object v1
 
-    .line 653
+    .line 677
     :cond_28
     :goto_28
     return-object v1
@@ -4630,7 +4748,7 @@
 .method private static widgetName(Landroid/view/View;)Landroid/widget/TextView;
     .registers 6
 
-    .line 664
+    .line 688
     instance-of v0, p0, Landroid/view/ViewGroup;
 
     const/4 v1, 0x0
@@ -4639,11 +4757,11 @@
 
     return-object v1
 
-    .line 665
+    .line 689
     :cond_6
     check-cast p0, Landroid/view/ViewGroup;
 
-    .line 666
+    .line 690
     const/4 v0, 0x0
 
     :goto_9
@@ -4653,12 +4771,12 @@
 
     if-ge v0, v2, :cond_2d
 
-    .line 667
+    .line 691
     invoke-virtual {p0, v0}, Landroid/view/ViewGroup;->getChildAt(I)Landroid/view/View;
 
     move-result-object v2
 
-    .line 668
+    .line 692
     instance-of v3, v2, Landroid/widget/TextView;
 
     if-eqz v3, :cond_2a
@@ -4683,13 +4801,13 @@
 
     return-object v2
 
-    .line 666
+    .line 690
     :cond_2a
     add-int/lit8 v0, v0, 0x1
 
     goto :goto_9
 
-    .line 670
+    .line 694
     :cond_2d
     return-object v1
 .end method
