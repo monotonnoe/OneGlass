@@ -215,34 +215,25 @@ final class SearchGlass extends Drawable implements Drawable.Callback {
         this.glass.wideShare = 0.0f;
         this.glass.lensK = 1.73f;
         this.glass.milk = Float.NaN;
-        if (startsWith && IconBlur.iosUncoloured()) {
-            // The pill whatever the glass opacity. 9.28, again in 9.35 with the true outline:
-            // fitted to iOS 26's own pill on the user's 1080 px reference (see
-            // LiquidGlass.iosPillLook): the wallpaper barely blurred (a gaussian of 0.97 px: its
-            // grain and the line through it show sharp), saturated x 1.21, then x 0.930 + 0.019
-            // (a little milk, none of the colour under it laid over); a narrow strong lens:
-            // 12.5 px in from the edge (0.170 of the height), pulling up to 27.3 px (0.371), the
-            // circle map's exponent 1.70. At the default settings; each follows its own
-            // setting from there.
-            this.glass.faceGain = 0.9299f;
-            this.glass.faceOffset = 0.0186f;
-            this.glass.wideShare = 0f;
-            this.glass.saturation = (1.2074f / 1.5f) * Config.glassSaturation;
-            this.glass.lensHeight = Math.min(HOME_PILL_RIM, (0.1697f * Config.lensHeight) / 0.22f);
-            this.glass.lensAmount = (0.3709f * Config.lensAmount) / 0.4f;
-            this.glass.lensK = 1.70f;
-            this.glass.iosLook = true;
-            this.glass.iosPill = true;
-            this.glass.adaptive = false;
-            // 9.35: no milky layer from the Home screen glass's setting: the pill has its own.
-            this.glass.milk = 0f;
-            f3 = LiquidGlass.iosBlur(0.004413f, Math.min(rectF.width(), rectF.height()), 1.0f);
+        this.glass.cornerN = 0.0f;
+        this.glass.cornerK = 1.0f;
+        this.glass.rimAbs = -1f;
+        this.glass.hairAbs = -1f;
+        this.glass.lookPx = 1.0f;
+        boolean dock = startsWith && IconBlur.iosUncoloured();
+        if (dock) {
+            // 9.36: the dock platter's glass (its settings, CellGlass.dockLook) in the pill's
+            // own outline, iOS's continuous capsule (the shader's capsule mode). The look
+            // fitted to iOS's pill in 9.28/9.35 stays in LiquidGlass.iosPillLook.
+            f3 = CellGlass.dockLook(this.glass, view, rectF);
+            this.glass.cornerN = LiquidGlass.IOS_PILL_CORNER_N;
+            this.glass.cornerK = 1.0f;
             i = 0;
         } else {
             i = max;
         }
-        this.glass.tint = i > 0 ? (i << 24) | GRAY : 0;
-        if (startsWith && !this.glass.iosPill && Build.VERSION.SDK_INT >= 33) {
+        if (!dock) this.glass.tint = i > 0 ? (i << 24) | GRAY : 0;
+        if (startsWith && !dock && Build.VERSION.SDK_INT >= 33) {
             if (this.pillPath == null || this.pillPathCorner != f || !this.pillPathRect.equals(rectF)) {
                 this.pillPath = ContinuousCorners.path(new Path(), rectF, f);
                 this.pillPathRect.set(rectF);

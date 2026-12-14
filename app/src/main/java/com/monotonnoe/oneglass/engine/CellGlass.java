@@ -451,6 +451,39 @@ final class CellGlass {
         }
     }
 
+    /**
+     * 9.36: the dock platter's glass on another glass (the Home screen's search pill): the
+     * Dock group's settings exactly as drawDockTray sets them (saturation, refraction, rim,
+     * hairline, milkiness, brightness, no colour), the blur at the platter's own radius in px.
+     * The shape stays the caller's. Returns the blur to pass to draw().
+     */
+    static float dockLook(LiquidGlass.Glass g, View view, RectF rect) {
+        g.saturation = Config.dockSaturation;
+        g.lensHeight = Math.min(DOCK_TRAY_RIM, Config.dockLensHeight);
+        g.lensAmount = Config.dockLens;
+        g.iosLook = true;
+        g.iosPill = false;
+        g.zoom = 1.0f;
+        g.adaptive = TRACE;
+        g.wideShare = 0f;
+        g.lensK = LiquidGlass.IOS_LENS_K;
+        g.lookPx = 1.0f;
+        g.rimScale = DOCK_TRAY_RIM;
+        g.rimAbs = Config.dockRim;
+        g.hairAbs = Config.dockHairline;
+        boolean night = (view.getResources().getConfiguration().uiMode & 48) == 32;
+        float milk = Math.max(0.0f, Math.min(1.0f, Config.dockMilk * (night ? 1.0f : DOCK_DAY_MILK)));
+        g.faceGain = Config.dockTrayGain * (1.0f - milk);
+        g.faceOffset = milk;
+        g.milk = 0.0f;
+        g.tint = 0;
+        float min = Math.max(1.0f, Math.min(rect.width(), rect.height()));
+        // The platter blurs by dockBlur of its icon tile; before the dock is laid out, a tile
+        // of iOS's proportions to the pill (the medium dock's 0.1658 W over the pill's 0.0681 W).
+        float tile = trayTile > 0f ? trayTile : min * (0.1658f / PillLook.HEIGHT);
+        return (Config.dockBlur * tile) / min;
+    }
+
     private static boolean arrangeDock(ViewGroup viewGroup) {
         float f;
         float f2;

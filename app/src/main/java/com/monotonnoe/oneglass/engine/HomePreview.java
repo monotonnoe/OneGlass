@@ -536,7 +536,7 @@ final class HomePreview extends FrameLayout {
             drawGlass(canvas, 8, this.tmp, Config.corner * this.tmp.width(), Config.glassFolders && z2, min, f, i, z, false);
             drawFolderContent(canvas);
             drawLabel(canvas, this.ui.context.getString(R.string.preview_folder), this.folder);
-            drawGlass(canvas, 9, this.pill, this.pill.height() / 2.0f, Config.glassSearch && z2, Math.min(0.5f, (0.162f * Config.lensHeight) / 0.22f), (0.355f * Config.lensAmount) / 0.4f, i, z, true);
+            drawGlass(canvas, 9, this.pill, this.pill.height() / 2.0f, Config.glassSearch && z2, Math.min(0.5f, Config.dockLensHeight), Config.dockLens, i, z, true);
             drawPillContent(canvas);
         }
     }
@@ -596,12 +596,16 @@ final class HomePreview extends FrameLayout {
             i5 = 0;
             i6 = 0;
         } else if (z3 && (i8 == 0 || !coloured(i8))) {
-            // 9.28: as the Home screen's pill (SearchGlass), whatever the glass opacity.
+            // 9.36: as the Home screen's pill (SearchGlass): the dock platter's glass in
+            // iOS's continuous capsule, whatever the glass opacity.
+            float milk = Math.max(0f, Math.min(1f, Config.dockMilk * (z2 ? 1f : 0.45f)));
             this.samples[i].iosLook = true;
-            this.samples[i].iosPill = true;
-            this.samples[i].gain = 0.925f;
-            this.samples[i].lift = 0.019f;
-            this.samples[i].lensK = 1.57f;
+            this.samples[i].iosPill = false;
+            this.samples[i].cornerN = LiquidGlass.IOS_PILL_CORNER_N;
+            this.samples[i].cornerK = 1.0f;
+            this.samples[i].gain = Config.dockTrayGain * (1f - milk);
+            this.samples[i].lift = milk;
+            this.samples[i].lensK = LiquidGlass.IOS_LENS_K;
             i5 = i4;
             i6 = 0;
         } else if (z3 || !IconBlur.isWhiteVeil(i3)) {
