@@ -214,25 +214,29 @@ final class SearchGlass extends Drawable implements Drawable.Callback {
         this.glass.adaptive = true;
         this.glass.wideShare = 0.0f;
         this.glass.lensK = 1.73f;
+        this.glass.milk = Float.NaN;
         if (startsWith && IconBlur.iosUncoloured()) {
-            // The pill whatever the glass opacity. 9.28: fitted from scratch to iOS 26's own
-            // pill on the user's 1080 px reference (see LiquidGlass.iosPillLook): the wallpaper
-            // barely blurred (a gaussian of 0.97 px: its grain and the line through it show
-            // sharp), saturated x 1.22, then x 0.925 + 0.019 (a little milk, none of the colour
-            // under it laid over); a narrow strong lens: 12 px in from the edge (0.162 of the
-            // height), pulling up to 26 px (0.355), the circle map's exponent 1.57. At the
-            // default settings; each follows its own setting from there.
-            this.glass.faceGain = 0.925f;
-            this.glass.faceOffset = 0.019f;
+            // The pill whatever the glass opacity. 9.28, again in 9.35 with the true outline:
+            // fitted to iOS 26's own pill on the user's 1080 px reference (see
+            // LiquidGlass.iosPillLook): the wallpaper barely blurred (a gaussian of 0.97 px: its
+            // grain and the line through it show sharp), saturated x 1.21, then x 0.930 + 0.019
+            // (a little milk, none of the colour under it laid over); a narrow strong lens:
+            // 12.5 px in from the edge (0.170 of the height), pulling up to 27.3 px (0.371), the
+            // circle map's exponent 1.70. At the default settings; each follows its own
+            // setting from there.
+            this.glass.faceGain = 0.9299f;
+            this.glass.faceOffset = 0.0186f;
             this.glass.wideShare = 0f;
-            this.glass.saturation = (1.22f / 1.5f) * Config.glassSaturation;
-            this.glass.lensHeight = Math.min(HOME_PILL_RIM, (0.162f * Config.lensHeight) / 0.22f);
-            this.glass.lensAmount = (0.355f * Config.lensAmount) / 0.4f;
-            this.glass.lensK = 1.57f;
+            this.glass.saturation = (1.2074f / 1.5f) * Config.glassSaturation;
+            this.glass.lensHeight = Math.min(HOME_PILL_RIM, (0.1697f * Config.lensHeight) / 0.22f);
+            this.glass.lensAmount = (0.3709f * Config.lensAmount) / 0.4f;
+            this.glass.lensK = 1.70f;
             this.glass.iosLook = true;
             this.glass.iosPill = true;
             this.glass.adaptive = false;
-            f3 = LiquidGlass.iosBlur(0.00439f, Math.min(rectF.width(), rectF.height()), 1.0f);
+            // 9.35: no milky layer from the Home screen glass's setting: the pill has its own.
+            this.glass.milk = 0f;
+            f3 = LiquidGlass.iosBlur(0.004413f, Math.min(rectF.width(), rectF.height()), 1.0f);
             i = 0;
         } else {
             i = max;

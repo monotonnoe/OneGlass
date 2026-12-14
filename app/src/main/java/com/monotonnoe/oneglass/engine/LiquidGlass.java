@@ -85,10 +85,14 @@ final class LiquidGlass {
      * The exponent of the search pill's ends, |x|^n + |y|^n = r^n. 9.28: half circles (2; the
      * fit to iOS 26's pill on the user's 1080 px reference gave 2.01), the shader's own ends.
      */
-    static final float IOS_PILL_CORNER_N = 2.0f;
+    /**
+     * 9.35: the pill's ends, iOS's continuous capsule (see the shader): half circles but for a
+     * shoulder that eases into the sides. Negative: the shader's capsule mode, not a superellipse.
+     */
+    static final float IOS_PILL_CORNER_N = -1.0f;
     static final float IOS_PILL_FACE = 0.71f;
     static final float IOS_PILL_GAIN = 0.93f;
-    static final float IOS_PILL_HAIRLINE = 1.556f;
+    static final float IOS_PILL_HAIRLINE = 0.778f;
     static final float IOS_PILL_LENS_AMOUNT = 0.405f;
     static final float IOS_PILL_LENS_HEIGHT = 0.215f;
     static final float IOS_PILL_LENS_K = 1.8f;
@@ -105,7 +109,7 @@ final class LiquidGlass {
     static final float IOS_WIDGET_SIGMA = 0.016f;
     static final float IOS_WIDGET_VEIL = 0.14f;
     private static final Map<LensKey, Lens> LENSES;
-    private static final String LENS_SHADER = "uniform shader content;\nuniform float2 size;\nuniform float2 offset;\nuniform float4 cornerRadii;\nuniform float refractionHeight;\nuniform float refractionAmount;\nuniform float depthEffect;\nuniform float4 toContent;\nuniform float2 toContentT;\nuniform float4 edge;\nuniform float4 light;\nuniform float4 glow;\nuniform float4 dir;\nuniform float3 face;\nuniform float2 adapt;\nuniform float lensK;\nuniform float lensSide;\nuniform float litPow;\nuniform float2 cornerShape;\nuniform float hairPow;\nuniform float milk;\nlayout(color) uniform half4 tint;\nfloat radiusAt(float2 coord, float4 radii) {\n    if (coord.x >= 0.0) {\n        if (coord.y <= 0.0) return radii.y;\n        else return radii.z;\n    } else {\n        if (coord.y <= 0.0) return radii.x;\n        else return radii.w;\n    }\n}\nfloat sdRoundedRect(float2 coord, float2 halfSize, float radius) {\n    float2 cornerCoord = abs(coord) - (halfSize - float2(radius));\n    float outside = length(max(cornerCoord, 0.0)) - radius;\n    float inside = min(max(cornerCoord.x, cornerCoord.y), 0.0);\n    return outside + inside;\n}\nfloat2 gradSdRoundedRect(float2 coord, float2 halfSize, float radius) {\n    float2 cornerCoord = abs(coord) - (halfSize - float2(radius));\n    if (cornerCoord.x >= 0.0 || cornerCoord.y >= 0.0) {\n        return sign(coord) * normalize(max(cornerCoord, 0.0));\n    } else {\n        float gradX = step(cornerCoord.y, cornerCoord.x);\n        return sign(coord) * float2(gradX, 1.0 - gradX);\n    }\n}\nfloat circleMap(float x) {\n    if (lensK < 0.5) return 1.0 - sqrt(1.0 - x * x);\n    return 1.0 - pow(max(1.0 - pow(x, lensK), 0.0), 1.0 / lensK);\n}\nhalf4 main(float2 coord) {\n    float2 halfSize = size * 0.5;\n    float2 centeredCoord = (coord + offset) - halfSize;\n    float radius = radiusAt(coord, cornerRadii);\n    float sd = sdRoundedRect(centeredCoord, halfSize, radius);\n    if (cornerShape.x > 2.01) {\n        float cr = min(radius * cornerShape.y, min(halfSize.x, halfSize.y));\n        float2 cq = abs(centeredCoord) - (halfSize - float2(cr));\n        if (cq.x > 0.0 && cq.y > 0.0) {\n            float cn = cornerShape.x;\n            float cl = pow(pow(cq.x, cn) + pow(cq.y, cn), 1.0 / cn);\n            float cg = sqrt(pow(cq.x, 2.0 * cn - 2.0) + pow(cq.y, 2.0 * cn - 2.0))\n                    / pow(cl, cn - 1.0);\n            sd = (cl - cr) / max(cg, 0.001);\n        } else {\n            sd = max(cq.x, cq.y) - cr;\n        }\n    }\n    float gradRadius = min(radius * 1.5, min(halfSize.x, halfSize.y));\n    float2 sdGrad = gradSdRoundedRect(centeredCoord, halfSize, gradRadius);\n    float2 toMiddle = normalize(centeredCoord + float2(0.0001, 0.0001));\n    float2 n = normalize(sdGrad + 0.5 * depthEffect * toMiddle);\n    float lit = pow(abs(dot(n, dir.xy)), litPow > 0.5 ? litPow : 4.0);\n    float side = pow(abs(n.x * dir.y - n.y * dir.x), hairPow > 0.5 ? hairPow : 4.0);\n    float dl = glow.z * side * clamp(1.0 - abs(sd - edge.z) / max(edge.w, 0.001), 0.0, 1.0);\n    if (sd > 0.5) return half4(0.0, 0.0, 0.0, half(dl));\n    float t = max(-sd, 0.0);\n    float2 p = halfSize - offset + centeredCoord / face.x;\n    float sideK = lensSide > 0.5 ? mix(1.0, lensSide, abs(sdGrad.x)) : 1.0;\n    float rh = refractionHeight * sideK;\n    if (t < rh) {\n        float d = circleMap(1.0 - t / rh) * refractionAmount * sideK;\n        p += d * normalize(sdGrad + depthEffect * toMiddle);\n    }\n    half4 c = content.eval(float2(toContent.x * p.x + toContent.y * p.y + toContentT.x, toContent.z * p.x + toContent.w * p.y + toContentT.y));\n    float ag = face.y * (1.0 + adapt.x);\n    float ao = face.z * (1.0 + adapt.x) + adapt.y;\n    c.rgb = half3(clamp(float3(c.rgb) * ag + ao * float(c.a), 0.0, float(c.a)));\n    c.rgb = mix(c.rgb, tint.rgb * c.a, tint.a);\n    float inside = clamp(0.5 - sd, 0.0, 1.0);\n    if (t > glow.w) {\n        c.rgb = mix(c.rgb, half3(c.a), half(milk));\n        return c;\n    }\n    float g = glow.x * lit * exp(-t / max(glow.y, 0.001)) * light.w;\n    c.rgb = c.a - (c.a - c.rgb) * half(1.0 - g);\n    float w = mix(light.x, 1.0, lit) * clamp(1.0 - abs(t - edge.x) / max(edge.y, 0.001), 0.0, 1.0) * light.w;\n    half3 bright = half3(clamp(float3(c.rgb) * light.y + light.z * float(c.a), 0.0, float(c.a)));\n    c.rgb = mix(c.rgb, bright, half(w));\n    c.rgb *= half(1.0 - dl);\n    c.rgb = mix(c.rgb, half3(c.a), half(milk));\n    return mix(half4(0.0, 0.0, 0.0, half(dl)), c, half(inside));\n}\n";
+    private static final String LENS_SHADER = "uniform shader content;\nuniform float2 size;\nuniform float2 offset;\nuniform float4 cornerRadii;\nuniform float refractionHeight;\nuniform float refractionAmount;\nuniform float depthEffect;\nuniform float4 toContent;\nuniform float2 toContentT;\nuniform float4 edge;\nuniform float4 light;\nuniform float4 glow;\nuniform float4 dir;\nuniform float3 face;\nuniform float2 adapt;\nuniform float lensK;\nuniform float lensSide;\nuniform float litPow;\nuniform float2 cornerShape;\nuniform float hairPow;\nuniform float milk;\nlayout(color) uniform half4 tint;\nfloat radiusAt(float2 coord, float4 radii) {\n    if (coord.x >= 0.0) {\n        if (coord.y <= 0.0) return radii.y;\n        else return radii.z;\n    } else {\n        if (coord.y <= 0.0) return radii.x;\n        else return radii.w;\n    }\n}\nfloat sdRoundedRect(float2 coord, float2 halfSize, float radius) {\n    float2 cornerCoord = abs(coord) - (halfSize - float2(radius));\n    float outside = length(max(cornerCoord, 0.0)) - radius;\n    float inside = min(max(cornerCoord.x, cornerCoord.y), 0.0);\n    return outside + inside;\n}\nfloat2 gradSdRoundedRect(float2 coord, float2 halfSize, float radius) {\n    float2 cornerCoord = abs(coord) - (halfSize - float2(radius));\n    if (cornerCoord.x >= 0.0 || cornerCoord.y >= 0.0) {\n        return sign(coord) * normalize(max(cornerCoord, 0.0));\n    } else {\n        float gradX = step(cornerCoord.y, cornerCoord.x);\n        return sign(coord) * float2(gradX, 1.0 - gradX);\n    }\n}\nfloat circleMap(float x) {\n    if (lensK < 0.5) return 1.0 - sqrt(1.0 - x * x);\n    return 1.0 - pow(max(1.0 - pow(x, lensK), 0.0), 1.0 / lensK);\n}\nhalf4 main(float2 coord) {\n    float2 halfSize = size * 0.5;\n    float2 centeredCoord = (coord + offset) - halfSize;\n    float radius = radiusAt(coord, cornerRadii);\n    float sd = sdRoundedRect(centeredCoord, halfSize, radius);\n    if (cornerShape.x > 2.01) {\n        float cr = min(radius * cornerShape.y, min(halfSize.x, halfSize.y));\n        float2 cq = abs(centeredCoord) - (halfSize - float2(cr));\n        if (cq.x > 0.0 && cq.y > 0.0) {\n            float cn = cornerShape.x;\n            float cl = pow(pow(cq.x, cn) + pow(cq.y, cn), 1.0 / cn);\n            float cg = sqrt(pow(cq.x, 2.0 * cn - 2.0) + pow(cq.y, 2.0 * cn - 2.0))\n                    / pow(cl, cn - 1.0);\n            sd = (cl - cr) / max(cg, 0.001);\n        } else {\n            sd = max(cq.x, cq.y) - cr;\n        }\n    }\n    if (cornerShape.x < -0.5) {\n        float pr = halfSize.y;\n        float2 pa = abs(centeredCoord);\n        float ex = halfSize.x - pr;\n        float pu = pa.x > ex ? atan(pa.y, pa.x - ex) : 1.5707963 + (ex - pa.x) / pr;\n        float pb = (pu - 0.7883) / 0.2065;\n        float pd = (pu - 1.4042) / (pu < 1.4042 ? 0.1268 : 0.2774);\n        sd -= pr * (0.003078 * exp(-0.5 * pb * pb) - 0.014727 * exp(-0.5 * pd * pd));\n    }\n    float gradRadius = min(radius * 1.5, min(halfSize.x, halfSize.y));\n    float2 sdGrad = gradSdRoundedRect(centeredCoord, halfSize, gradRadius);\n    float2 toMiddle = normalize(centeredCoord + float2(0.0001, 0.0001));\n    float2 n = normalize(sdGrad + 0.5 * depthEffect * toMiddle);\n    float lit = pow(abs(dot(n, dir.xy)), litPow > 0.5 ? litPow : 4.0);\n    float side = pow(abs(n.x * dir.y - n.y * dir.x), hairPow > 0.5 ? hairPow : 4.0);\n    float dl = glow.z * side * clamp(1.0 - abs(sd - edge.z) / max(edge.w, 0.001), 0.0, 1.0);\n    if (sd > 0.5) return half4(0.0, 0.0, 0.0, half(dl));\n    float t = max(-sd, 0.0);\n    float2 p = halfSize - offset + centeredCoord / face.x;\n    float sideK = lensSide > 0.5 ? mix(1.0, lensSide, abs(sdGrad.x)) : 1.0;\n    float rh = refractionHeight * sideK;\n    if (t < rh) {\n        float d = circleMap(1.0 - t / rh) * refractionAmount * sideK;\n        p += d * normalize(sdGrad + depthEffect * toMiddle);\n    }\n    half4 c = content.eval(float2(toContent.x * p.x + toContent.y * p.y + toContentT.x, toContent.z * p.x + toContent.w * p.y + toContentT.y));\n    float ag = face.y * (1.0 + adapt.x);\n    float ao = face.z * (1.0 + adapt.x) + adapt.y;\n    c.rgb = half3(clamp(float3(c.rgb) * ag + ao * float(c.a), 0.0, float(c.a)));\n    c.rgb = mix(c.rgb, tint.rgb * c.a, tint.a);\n    float inside = clamp(0.5 - sd, 0.0, 1.0);\n    if (t > glow.w) {\n        c.rgb = mix(c.rgb, half3(c.a), half(milk));\n        return c;\n    }\n    float g = glow.x * lit * exp(-t / max(glow.y, 0.001)) * light.w;\n    c.rgb = c.a - (c.a - c.rgb) * half(1.0 - g);\n    float w = mix(light.x, 1.0, lit) * clamp(1.0 - abs(t - edge.x) / max(edge.y, 0.001), 0.0, 1.0) * light.w;\n    half3 bright = half3(clamp(float3(c.rgb) * light.y + light.z * float(c.a), 0.0, float(c.a)));\n    c.rgb = mix(c.rgb, bright, half(w));\n    c.rgb *= half(1.0 - dl);\n    c.rgb = mix(c.rgb, half3(c.a), half(milk));\n    return mix(half4(0.0, 0.0, 0.0, half(dl)), c, half(inside));\n}\n";
     static final long LOCAL_ANIMATING = Long.MIN_VALUE;
     private static final int LUM_SIDE = 48;
     private static final Map<String, Prepared> PREPARED;
@@ -1610,52 +1614,56 @@ final class LiquidGlass {
     }
 
     /**
-     * The search pill's rim, glow and hairline, fitted from scratch (9.28) to iOS 26's own
-     * "Cerca" pill on the user's reference: a 1080 x 2346 px iPhone home screen, the pill 174.4
-     * x 73.6 px over a dark purple wallpaper with a light diagonal line through it. The shader,
-     * simulated over the wallpaper rebuilt from around the pill (the line's centre a quadratic
-     * through the outside, its profile averaged there), was fitted to every pixel of the pill
-     * but its text: 6.2 levels of 255 rms in RGB (the 9.21 look on it: 16.7). Three starts gave
-     * the same values. Measured there:
+     * The search pill's rim, glow and hairline, fitted to iOS 26's own "Cerca" pill on the
+     * user's reference: a 1080 x 2346 px iPhone home screen, the pill 174.6 x 73.5 px over a
+     * dark purple wallpaper with a light diagonal line through it. The shader, simulated over
+     * the wallpaper rebuilt from around the pill, was fitted to every pixel of the pill but its
+     * text. 9.35: fitted again with the pill's true outline (5.52 levels of 255 rms in RGB; with
+     * half circle ends 6.34). Measured there:
      * <ul>
-     * <li>the ends are half circles (the exponent fitted 2.01);</li>
-     * <li>the rim: brightest 0.9 px inside the edge, fading over 2.1 px, brightened to x 1.01
-     * + 0.24; the full rim where the light falls (the top and the bottom, |n.light| to the 5.2),
-     * 13 % of it at the ends;</li>
-     * <li>the glow inside it: 0.13 at the edge, falling off over 12.8 px;</li>
-     * <li>the dark hairline just outside: 0.78 at its darkest, 1.0 px out, 1.1 px wide, as the
-     * edge's angle's sine to the 2.34 (the ends; none on the top and the bottom).</li>
+     * <li>the outline: iOS's continuous capsule. The ends are half circles from the tip to
+     * 60°, 0.11 px outside them at 45°; then the shoulder eases into the side: 0.54 px inside
+     * at 80°, 0.25 px at the top's start, back on the side 0.4 H along it. The edge's points
+     * (0.076 px rms) and the fit of the pixels gave the same shoulder. Drawn by the shader's
+     * capsule mode;</li>
+     * <li>the rim: brightest 0.58 px inside the edge, fading over 2.24 px, brightened to
+     * x 1.066 + 0.252; the full rim where the light falls (the top and the bottom, |n.light|
+     * to the 5.26), 13 % of it at the ends;</li>
+     * <li>the glow inside it: 0.128 at the edge, falling off over 12.6 px;</li>
+     * <li>the dark hairline just outside: 0.778 at its darkest, 0.97 px out, 1.14 px wide, as
+     * the edge's angle's sine to the 2.35 (the ends; none on the top and the bottom).</li>
      * </ul>
      * The rest (blur, colour, lens) is {@link SearchGlass}'s.
      */
     static float iosPillLook(float[] v, float px, float lensK) {
         v[0] = 0f;
-        // The rim: brightest 0.9 px inside the edge, fading over 2.14 px either side.
-        v[1] = 0.9f * px;
-        v[2] = Math.max(1f, 2.14f * px);
+        // The rim: brightest 0.58 px inside the edge, fading over 2.24 px either side.
+        v[1] = 0.58f * px;
+        v[2] = Math.max(1f, 2.24f * px);
         // The dark hairline just outside the edge.
-        v[3] = 1.01f * px;
-        v[4] = Math.max(1f, 1.12f * px);
-        // 13 % of the rim where the light does not fall (the ends); c * 1.014 + 0.242.
-        v[5] = 0.13f;
-        v[6] = 1.014f;
-        v[7] = 0.242f;
+        v[3] = 0.966f * px;
+        v[4] = Math.max(1f, 1.143f * px);
+        // 12.9 % of the rim where the light does not fall (the ends); c * 1.066 + 0.252.
+        v[5] = 0.1287f;
+        v[6] = 1.066f;
+        v[7] = 0.252f;
         v[8] = Math.min(1f, Config.glassRim);
-        // The glow inside the rim: 0.132 at the edge, falling off over 12.8 px.
-        v[9] = 0.132f;
-        v[10] = 12.8f * px;
-        // The dark hairline: 0.78 at the default hairline setting (0.5), at most 1.
+        // The glow inside the rim: 0.128 at the edge, falling off over 12.6 px.
+        v[9] = 0.1288f;
+        v[10] = 12.59f * px;
+        // The dark hairline: 0.778 at the default hairline setting (1.0), at most 1. (9.28
+        // took 0.5 for the default and drew it at 1.)
         v[11] = Math.min(1f, IOS_PILL_HAIRLINE * Config.glassHairline);
         v[12] = 52f * px + 1f;
         v[16] = lensK;
         v[17] = 0f;
-        // The light on the top and the bottom: |n.light| to the 5.2.
-        v[18] = 5.2f;
-        // Half circle ends.
+        // The light on the top and the bottom: |n.light| to the 5.26.
+        v[18] = 5.26f;
+        // iOS's continuous capsule.
         v[19] = IOS_PILL_CORNER_N;
         v[20] = 1f;
-        // The hairline at the ends: the sine of the edge's angle to the 2.34.
-        v[21] = 2.34f;
+        // The hairline at the ends: the sine of the edge's angle to the 2.35.
+        v[21] = 2.353f;
         return v[11] > 0f ? v[3] + v[4] + 0.5f : 0f;
     }
 

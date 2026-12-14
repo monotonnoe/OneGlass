@@ -16,8 +16,8 @@ import java.lang.reflect.Method;
  * iPhone reference (the "Cerca" pill, 1080 px wide screenshot), whenever OneGlass draws it in
  * iOS's clear glass. Everything is in units of the pill's height H (73.6 px there):
  * <ul>
- * <li>the pill: H = 0.06815 of the screen's short side (Search Pill makes it 0.0714), half
- * circle ends, 0.4142 H from the ends to the ink of the magnifier and of the label;</li>
+ * <li>the pill: H = 0.0681 of the screen's short side (Search Pill makes it 0.0714), iOS's
+ * continuous capsule (LiquidGlass.iosPillLook), 0.4158 H from the ends to the ink;</li>
  * <li>the magnifier, one shape (ring and handle together, so no brighter joint): the ring's
  * centre line of radius 0.1082 H, 0.0399 H thick; the handle 0.0558 H thick with round ends, at
  * 45°, from 0.1147 H to 0.2183 H from the ring's centre (fitted to 4.6 levels of 255 rms);</li>
@@ -31,10 +31,10 @@ import java.lang.reflect.Method;
  */
 final class PillLook {
     private static final String PILL = "dev.flexy.searchpill.PillView";
-    static final float HEIGHT = 0.06815f;
+    static final float HEIGHT = 0.0681f;
     private static final float THEIR_HEIGHT = 0.0714f;
     private static final float THEIR_TEXT = 0.871f * 0.44f;
-    private static final float PAD = 0.4142f;
+    private static final float PAD = 0.4158f;
     private static final float GAP = 0.1609f;
     private static final float CAP = 0.288f;
     private static final float RAISE = 0.0149f;
