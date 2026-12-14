@@ -385,6 +385,12 @@ final class HomePreview extends FrameLayout {
         }
         float pillH = ui.dp(40);
         float pillW = Math.min(w * 0.42f, ui.dp(150));
+        if (PillLook.on()) {
+            // 9.34: iOS's pill around its magnifier and label (see PillLook).
+            big.setTypeface(ui.semibold);
+            pillW = Math.min(w * 0.6f, PillLook.pillWidth(big,
+                    ui.context.getString(R.string.preview_search), pillH, 1f));
+        }
         float py = h - pad - ui.dp(2) - pillH;
         pill.set(w / 2f - pillW / 2f, py, w / 2f + pillW / 2f, py + pillH);
         mapPicture();
@@ -782,6 +788,12 @@ final class HomePreview extends FrameLayout {
         int color = 0xFFFFFFFF;
         String s = ui.context.getString(R.string.preview_search);
         big.setTypeface(ui.semibold);
+        if (PillLook.on()) {
+            big.clearShadowLayer();
+            PillLook.drawContent(c, big, s, pill.left, pill.top, pill.width(), pill.height(),
+                    1f, PillLook.inkAlpha());
+            return;
+        }
         big.setTextSize(ui.sp(15f));
         big.setColor(color);
         big.setShadowLayer(ui.dp(2f), 0f, ui.dp(0.5f), 0x33000000);

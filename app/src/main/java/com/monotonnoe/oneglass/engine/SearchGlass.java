@@ -62,6 +62,7 @@ final class SearchGlass extends Drawable implements Drawable.Callback {
     static Drawable wrap(View view, Drawable background) {
         if (background == null || background instanceof SearchGlass) return background;
         if (!isSearchBar(view)) return background;
+        PillLook.install(view);
         // The bar's previous wrapper, if any, is done with: out of the synced set at once.
         Drawable old = view.getBackground();
         if (old instanceof SearchGlass) ALL.remove(old);
