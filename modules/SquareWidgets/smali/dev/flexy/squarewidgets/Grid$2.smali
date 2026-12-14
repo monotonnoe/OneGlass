@@ -18,7 +18,7 @@
 .method constructor <init>()V
     .registers 1
 
-    .line 529
+    .line 600
     invoke-direct {p0}, Lde/robv/android/xposed/XC_MethodHook;-><init>()V
 
     return-void
@@ -29,17 +29,17 @@
 .method protected afterHookedMethod(Lde/robv/android/xposed/XC_MethodHook$MethodHookParam;)V
     .registers 4
 
-    .line 532
+    .line 603
     iget-object p1, p1, Lde/robv/android/xposed/XC_MethodHook$MethodHookParam;->thisObject:Ljava/lang/Object;
 
-    .line 533
+    .line 604
     instance-of v0, p1, Landroid/widget/TextView;
 
     if-nez v0, :cond_7
 
     return-void
 
-    .line 534
+    .line 605
     :cond_7
     # getter for: Ldev/flexy/squarewidgets/Grid;->STATE:Ljava/util/Map;
     invoke-static {}, Ldev/flexy/squarewidgets/Grid;->access$200()Ljava/util/Map;
@@ -52,7 +52,7 @@
 
     check-cast v0, Ldev/flexy/squarewidgets/Grid$State;
 
-    .line 535
+    .line 606
     if-eqz v0, :cond_37
 
     # invokes: Ldev/flexy/squarewidgets/Grid;->iosLabels()Z
@@ -64,7 +64,7 @@
 
     goto :goto_37
 
-    .line 537
+    .line 608
     :cond_1a
     :try_start_1a
     move-object v1, p1
@@ -74,7 +74,7 @@
     # invokes: Ldev/flexy/squarewidgets/Grid;->keepOneUi(Landroid/widget/TextView;Ldev/flexy/squarewidgets/Grid$State;)V
     invoke-static {v1, v0}, Ldev/flexy/squarewidgets/Grid;->access$400(Landroid/widget/TextView;Ldev/flexy/squarewidgets/Grid$State;)V
 
-    .line 538
+    .line 609
     check-cast p1, Landroid/widget/TextView;
 
     # invokes: Ldev/flexy/squarewidgets/Grid;->applyOurs(Landroid/widget/TextView;Ldev/flexy/squarewidgets/Grid$State;)V
@@ -82,14 +82,14 @@
     :try_end_25
     .catchall {:try_start_1a .. :try_end_25} :catchall_26
 
-    .line 544
+    .line 615
     goto :goto_36
 
-    .line 539
+    .line 610
     :catchall_26
     move-exception p1
 
-    .line 540
+    .line 611
     # getter for: Ldev/flexy/squarewidgets/Grid;->labelFailed:Z
     invoke-static {}, Ldev/flexy/squarewidgets/Grid;->access$600()Z
 
@@ -97,23 +97,23 @@
 
     if-nez v0, :cond_36
 
-    .line 541
+    .line 612
     const/4 v0, 0x1
 
     # setter for: Ldev/flexy/squarewidgets/Grid;->labelFailed:Z
     invoke-static {v0}, Ldev/flexy/squarewidgets/Grid;->access$602(Z)Z
 
-    .line 542
+    .line 613
     const-string v0, "1.33: app name style"
 
     invoke-static {v0, p1}, Ldev/flexy/squarewidgets/Entry;->access$100(Ljava/lang/String;Ljava/lang/Throwable;)V
 
-    .line 545
+    .line 616
     :cond_36
     :goto_36
     return-void
 
-    .line 535
+    .line 606
     :cond_37
     :goto_37
     return-void

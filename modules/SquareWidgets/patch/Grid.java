@@ -57,6 +57,9 @@ import java.util.WeakHashMap;
  * was where 1.28 drew it): icons 0.1872 of the width, columns 0.2361 apart and centred, rows
  * 0.2357 apart from 0.1020 of the height (a widget's top is a row's), the dock's icons 0.2230
  * apart at 0.9233 of the height.
+ *
+ * <p>1.35: with that grid every icon on the pages is drawn at iOS's large-icon size (0.1872 of
+ * the width), scaled about its middle; rows and widgets are lined up and sized by that icon.
  */
 final class Grid {
     /**
@@ -116,6 +119,11 @@ final class Grid {
     private static final Map<TextView, State> STATE = new WeakHashMap<>();
     private static final Map<TextView, Float> TRANSLATED = new WeakHashMap<>();
     private static final Map<View, Boolean> PENDING = new WeakHashMap<>();
+    /** iOS's large icon (1.35), a share of the screen's width: 176.3 px of 942. */
+    private static final float ICON_LARGE = 0.1872f;
+    private static final Map<View, Float> SCALED = new WeakHashMap<>();
+    private static boolean scaleLogged;
+    private static boolean scaleFailed;
     private static final Map<Object, Float> CAPS = new HashMap<>();
     private static final Set<Class<?>> HOOKED_CLASSES = new HashSet<>();
     private static final Set<Method> HOOKED_METHODS = new HashSet<>();
@@ -289,7 +297,62 @@ final class Grid {
     /** Entry.square(): the icon to size and place a widget by. */
     static float[] metrics(ViewGroup cellLayout, View cellChild) {
         float[] b = best;
-        return b != null ? b : Entry.access$1200(cellLayout, cellChild);
+        return b != null ? iosIcon(b, cellChild) : Entry.access$1200(cellLayout, cellChild);
+    }
+
+    /**
+     * 1.35: with the large-icon grid the icons are drawn at iOS's size (0.1872 of the width: One
+     * UI's large icons are about 209 px on a 1080 px screen, iOS's 202). The icon, scaled about
+     * its middle, is the one rows and widgets are lined up and sized by: {top, height}.
+     */
+    private static float[] iosIcon(float[] icon, View v) {
+        float s = iosScale(icon, v);
+        if (s == 1f) return icon;
+        float h = icon[1] * s;
+        return new float[]{icon[0] + (icon[1] - h) / 2f, h};
+    }
+
+    /** How much an icon of this size is scaled to iOS's large icon (1 when it is not). */
+    private static float iosScale(float[] icon, View v) {
+        if (icon == null || icon.length < 2 || icon[1] <= 0f || grid() != LARGE) return 1f;
+        View root = v != null ? v.getRootView() : null;
+        if (root == null || root.getWidth() <= 0 || root.getHeight() <= root.getWidth()) return 1f;
+        float s = ICON_LARGE * root.getWidth() / icon[1];
+        if (s < 0.85f || s > 1.1f || Math.abs(s - 1f) < 0.004f) return 1f;
+        return s;
+    }
+
+    /** A page's child with an icon drawn at iOS's size, scaled about its icon's middle. */
+    private static void scaleIcon(View view, float[] icon, boolean hasIcon) {
+        float s = hasIcon ? iosScale(icon, view) : 1f;
+        Float was = SCALED.get(view);
+        if (s == 1f) {
+            if (was != null) {
+                if (Math.abs(view.getScaleX() - was) < 0.001f) {
+                    view.setScaleX(1f);
+                    view.setScaleY(1f);
+                }
+                SCALED.remove(view);
+            }
+            return;
+        }
+        if (was != null && Math.abs(view.getScaleX() - was) > 0.001f && Math.abs(view.getScaleX() - 1f) > 0.001f) {
+            return; // One UI is animating it (a folder being made, a drop): leave it.
+        }
+        float px = view.getWidth() / 2f;
+        float py = icon[0] + icon[1] / 2f;
+        if (view.getPivotX() != px) view.setPivotX(px);
+        if (view.getPivotY() != py) view.setPivotY(py);
+        if (view.getScaleX() != s) view.setScaleX(s);
+        if (view.getScaleY() != s) view.setScaleY(s);
+        if (was == null || was != s) {
+            if (!scaleLogged) {
+                scaleLogged = true;
+                Entry.access$100("1.35: icons " + Math.round(icon[1]) + " -> " + Math.round(icon[1] * s)
+                        + " px (iOS's large icon)", null);
+            }
+            SCALED.put(view, s);
+        }
     }
 
     /**
@@ -306,6 +369,14 @@ final class Grid {
         float[] b = best;
         float[] icon = b != null ? b : own;
         try {
+            scaleIcon(view, icon, own != null && own.length >= 2 && own[1] > 0f);
+        } catch (Throwable t) {
+            if (!scaleFailed) {
+                scaleFailed = true;
+                Entry.access$100("1.35: icon size", t);
+            }
+        }
+        try {
             label(view, icon);
         } catch (Throwable t) {
             if (!labelFailed) {
@@ -313,7 +384,7 @@ final class Grid {
                 Entry.access$100("1.33: app name", t);
             }
         }
-        return icon;
+        return iosIcon(icon, view);
     }
 
     /**
