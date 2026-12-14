@@ -62,7 +62,7 @@
 
 .field static final TILE_LOOK:Ldev/flexy/controlcenter/Glass$Look;
 
-.field static final TILE_R:F = 28.0f
+.field static final TILE_R:F = 29.83f
 
 .field static final TILE_STATE_UP:F = 22.0f
 
@@ -792,9 +792,9 @@
     move-result v5
 
     :cond_b6
-    move-object/from16 v0, p3
+    const/4 v6, 0x1
 
-    iget-boolean v6, v0, Ldev/flexy/controlcenter/ConnExpanded$Item;->tile:Z
+    sput-boolean v6, Ldev/flexy/controlcenter/Capsule;->exact:Z
 
     move-object/from16 v0, p3
 
@@ -805,6 +805,10 @@
     move-object/from16 v2, p1
 
     invoke-virtual/range {v1 .. v8}, Ldev/flexy/controlcenter/CCView;->glass(Landroid/graphics/Canvas;Ldev/flexy/controlcenter/Glass$Look;Landroid/graphics/RectF;FZFLdev/flexy/controlcenter/Glass$Press;)V
+
+    const/4 v0, 0x0
+
+    sput-boolean v0, Ldev/flexy/controlcenter/Capsule;->exact:Z
 
     .line 507
     move-object/from16 v0, p3
@@ -1959,7 +1963,7 @@
 
     if-eqz v2, :cond_43
 
-    const/high16 v2, 0x41e00000    # 28.0f
+    const v2, 0x41eea3d7    # 29.83f
 
     iget-object v3, p0, Ldev/flexy/controlcenter/ConnExpanded;->cc:Ldev/flexy/controlcenter/CCView;
 
@@ -2839,7 +2843,7 @@
     invoke-virtual {v10, v3, v2, v5, v4}, Landroid/graphics/RectF;->set(FFFF)V
 
     .line 317
-    const/high16 v4, 0x41e00000    # 28.0f
+    const v4, 0x41eea3d7    # 29.83f
 
     mul-float/2addr v4, v7
 
@@ -2955,7 +2959,7 @@
 
     if-eqz v6, :cond_14e
 
-    const/high16 v6, 0x41e00000    # 28.0f
+    const v6, 0x41eea3d7    # 29.83f
 
     mul-float/2addr v6, v7
 

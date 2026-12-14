@@ -10,22 +10,24 @@
 
 .field private static final STEPS:I = 0x18
 
+.field static exact:Z
+
 
 # direct methods
 .method private constructor <init>()V
     .registers 1
 
-    .line 21
+    .line 34
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    .line 22
+    .line 35
     return-void
 .end method
 
 .method private static capsule(FFF)Z
     .registers 5
 
-    .line 25
+    .line 38
     const/high16 v0, 0x3f000000    # 0.5f
 
     invoke-static {p0, p1}, Ljava/lang/Math;->min(FF)F
@@ -34,7 +36,7 @@
 
     mul-float/2addr v1, v0
 
-    .line 26
+    .line 39
     const v0, 0x3f7ae148    # 0.98f
 
     mul-float/2addr v0, v1
@@ -75,7 +77,7 @@
 .method static corner(FFFZ[F)V
     .registers 11
 
-    .line 31
+    .line 44
     invoke-static {p0, p1}, Ljava/lang/Math;->min(FF)F
 
     move-result v0
@@ -84,7 +86,7 @@
 
     mul-float/2addr v0, v1
 
-    .line 32
+    .line 45
     invoke-static {p2, v0}, Ljava/lang/Math;->min(FF)F
 
     move-result p2
@@ -95,27 +97,75 @@
 
     move-result p2
 
-    .line 33
+    .line 46
     nop
 
-    .line 34
+    .line 47
     nop
 
-    .line 35
-    if-eqz p3, :cond_5c
+    .line 48
+    sget-boolean v3, Ldev/flexy/controlcenter/Capsule;->exact:Z
+
+    const/high16 v4, 0x40000000    # 2.0f
+
+    if-eqz v3, :cond_38
+
+    if-eqz p3, :cond_38
+
+    cmpl-float v3, p2, v2
+
+    if-lez v3, :cond_38
+
+    invoke-static {p0, p1, p2}, Ldev/flexy/controlcenter/Capsule;->capsule(FFF)Z
+
+    move-result v3
+
+    if-nez v3, :cond_2a
+
+    mul-float v3, p2, v4
+
+    cmpl-float v3, v0, v3
+
+    if-ltz v3, :cond_38
+
+    .line 49
+    :cond_2a
+    invoke-static {p0, p1, p2}, Ldev/flexy/controlcenter/Capsule;->capsule(FFF)Z
+
+    move-result p0
+
+    if-eqz p0, :cond_33
+
+    const/high16 p0, -0x40800000    # -1.0f
+
+    goto :goto_35
+
+    :cond_33
+    const/high16 p0, -0x40000000    # -2.0f
+
+    :goto_35
+    move v4, p0
+
+    move p0, p2
+
+    goto :goto_83
+
+    .line 50
+    :cond_38
+    if-eqz p3, :cond_82
 
     cmpl-float p3, p2, v2
 
-    if-lez p3, :cond_5c
+    if-lez p3, :cond_82
 
-    .line 36
+    .line 51
     invoke-static {p0, p1, p2}, Ldev/flexy/controlcenter/Capsule;->capsule(FFF)Z
 
     move-result p3
 
-    if-eqz p3, :cond_2f
+    if-eqz p3, :cond_55
 
-    .line 37
+    .line 52
     const p3, 0x3f8ccccd    # 1.1f
 
     mul-float/2addr p3, p2
@@ -130,13 +180,13 @@
 
     move-result p0
 
-    .line 38
-    const p1, 0x4009999a    # 2.15f
+    .line 53
+    const v4, 0x4009999a    # 2.15f
 
-    goto :goto_5f
+    goto :goto_83
 
-    .line 40
-    :cond_2f
+    .line 55
+    :cond_55
     sub-float/2addr v0, p2
 
     div-float/2addr v0, p2
@@ -151,7 +201,7 @@
 
     move-result p1
 
-    .line 41
+    .line 56
     const p3, 0x3f2aaaab
 
     mul-float/2addr p1, p3
@@ -160,7 +210,7 @@
 
     mul-float p0, p2, p1
 
-    .line 42
+    .line 57
     const-wide/high16 v0, 0x4000000000000000L    # 2.0
 
     invoke-static {v0, v1}, Ljava/lang/Math;->log(D)D
@@ -189,53 +239,64 @@
 
     div-double/2addr v0, v2
 
-    double-to-float p1, v0
+    double-to-float v4, v0
 
-    goto :goto_5f
+    goto :goto_83
 
-    .line 45
-    :cond_5c
-    const/high16 p1, 0x40000000    # 2.0f
-
+    .line 60
+    :cond_82
     move p0, p2
 
-    :goto_5f
-    const/4 p3, 0x0
+    :goto_83
+    const/4 p1, 0x0
 
-    aput p2, p4, p3
+    aput p2, p4, p1
 
-    .line 46
-    const/4 p2, 0x1
+    .line 61
+    const/4 p1, 0x1
 
-    aput p0, p4, p2
+    aput p0, p4, p1
 
-    .line 47
+    .line 62
     const/4 p0, 0x2
 
-    aput p1, p4, p0
+    aput v4, p4, p0
 
-    .line 48
+    .line 63
     return-void
 .end method
 
 .method static path(Landroid/graphics/Path;Landroid/graphics/RectF;F)Landroid/graphics/Path;
     .registers 23
 
-    .line 52
+    .line 67
     move-object/from16 v0, p0
 
     move-object/from16 v1, p1
 
+    sget-boolean v2, Ldev/flexy/controlcenter/Capsule;->exact:Z
+
+    if-eqz v2, :cond_d
+
+    .line 68
+    invoke-static/range {p0 .. p2}, Ldev/flexy/controlcenter/ContinuousCorners;->path(Landroid/graphics/Path;Landroid/graphics/RectF;F)Landroid/graphics/Path;
+
+    move-result-object v0
+
+    return-object v0
+
+    .line 70
+    :cond_d
     invoke-virtual/range {p1 .. p1}, Landroid/graphics/RectF;->width()F
 
     move-result v2
 
-    .line 53
+    .line 71
     invoke-virtual/range {p1 .. p1}, Landroid/graphics/RectF;->height()F
 
     move-result v3
 
-    .line 54
+    .line 72
     invoke-static {v2, v3}, Ljava/lang/Math;->min(FF)F
 
     move-result v4
@@ -254,45 +315,45 @@
 
     move-result v4
 
-    if-nez v4, :cond_24
+    if-nez v4, :cond_2d
 
-    .line 55
+    .line 73
     invoke-static/range {p0 .. p2}, Ldev/flexy/controlcenter/ContinuousCorners;->path(Landroid/graphics/Path;Landroid/graphics/RectF;F)Landroid/graphics/Path;
 
     move-result-object v0
 
     return-object v0
 
-    .line 57
-    :cond_24
+    .line 75
+    :cond_2d
     invoke-virtual/range {p0 .. p0}, Landroid/graphics/Path;->rewind()V
 
-    .line 58
+    .line 76
     cmpl-float v4, v3, v2
 
     const/4 v7, 0x1
 
-    if-lez v4, :cond_2e
+    if-lez v4, :cond_37
 
     move v4, v7
 
-    goto :goto_2f
+    goto :goto_38
 
-    :cond_2e
+    :cond_37
     const/4 v4, 0x0
 
-    .line 59
-    :goto_2f
+    .line 77
+    :goto_38
     invoke-static {v2, v3}, Ljava/lang/Math;->min(FF)F
 
     move-result v8
 
     mul-float/2addr v8, v5
 
-    .line 60
+    .line 78
     nop
 
-    .line 61
+    .line 79
     const v9, 0x3f8ccccd    # 1.1f
 
     mul-float/2addr v9, v8
@@ -307,53 +368,53 @@
 
     move-result v2
 
-    .line 62
+    .line 80
     nop
 
-    .line 64
-    if-eqz v4, :cond_4a
+    .line 82
+    if-eqz v4, :cond_53
 
     invoke-virtual/range {p1 .. p1}, Landroid/graphics/RectF;->centerX()F
 
     move-result v3
 
-    goto :goto_4e
+    goto :goto_57
 
-    :cond_4a
+    :cond_53
     invoke-virtual/range {p1 .. p1}, Landroid/graphics/RectF;->centerY()F
 
     move-result v3
 
-    .line 65
-    :goto_4e
-    if-eqz v4, :cond_53
+    .line 83
+    :goto_57
+    if-eqz v4, :cond_5c
 
     iget v5, v1, Landroid/graphics/RectF;->top:F
 
-    goto :goto_55
+    goto :goto_5e
 
-    :cond_53
+    :cond_5c
     iget v5, v1, Landroid/graphics/RectF;->left:F
 
-    .line 66
-    :goto_55
-    if-eqz v4, :cond_5a
+    .line 84
+    :goto_5e
+    if-eqz v4, :cond_63
 
     iget v1, v1, Landroid/graphics/RectF;->bottom:F
 
-    goto :goto_5c
+    goto :goto_65
 
-    :cond_5a
+    :cond_63
     iget v1, v1, Landroid/graphics/RectF;->right:F
 
-    .line 67
-    :goto_5c
+    .line 85
+    :goto_65
     nop
 
-    .line 69
+    .line 87
     const/4 v9, 0x0
 
-    :goto_5e
+    :goto_67
     const-wide/high16 v10, 0x4048000000000000L    # 48.0
 
     const-wide v12, 0x400921fb54442d18L    # Math.PI
@@ -362,9 +423,9 @@
 
     const v15, 0x3f6e23b8
 
-    if-gt v9, v14, :cond_a1
+    if-gt v9, v14, :cond_aa
 
-    .line 70
+    .line 88
     move/from16 p1, v7
 
     int-to-double v6, v9
@@ -373,17 +434,17 @@
 
     div-double/2addr v6, v10
 
-    .line 71
+    .line 89
     invoke-static {v6, v7}, Ljava/lang/Math;->cos(D)D
 
     move-result-wide v10
 
-    .line 72
+    .line 90
     invoke-static {v6, v7}, Ljava/lang/Math;->sin(D)D
 
     move-result-wide v6
 
-    .line 73
+    .line 91
     invoke-static {v10, v11}, Ljava/lang/Math;->signum(D)D
 
     move-result-wide v12
@@ -406,7 +467,7 @@
 
     mul-float/2addr v10, v8
 
-    .line 74
+    .line 92
     add-float v11, v5, v2
 
     invoke-static {v6, v7}, Ljava/lang/Math;->abs(D)D
@@ -423,7 +484,7 @@
 
     sub-float/2addr v11, v6
 
-    .line 75
+    .line 93
     add-float/2addr v10, v3
 
     move/from16 v7, p1
@@ -432,36 +493,36 @@
 
     move-result v7
 
-    .line 69
+    .line 87
     add-int/lit8 v9, v9, 0x1
 
-    goto :goto_5e
+    goto :goto_67
 
-    .line 78
-    :cond_a1
+    .line 96
+    :cond_aa
     const/4 v6, 0x0
 
-    :goto_a2
-    if-gt v6, v14, :cond_e2
+    :goto_ab
+    if-gt v6, v14, :cond_eb
 
-    .line 79
+    .line 97
     int-to-double v14, v6
 
     mul-double/2addr v14, v12
 
     div-double/2addr v14, v10
 
-    .line 80
+    .line 98
     invoke-static {v14, v15}, Ljava/lang/Math;->cos(D)D
 
     move-result-wide v16
 
-    .line 81
+    .line 99
     invoke-static {v14, v15}, Ljava/lang/Math;->sin(D)D
 
     move-result-wide v14
 
-    .line 82
+    .line 100
     invoke-static/range {v16 .. v17}, Ljava/lang/Math;->signum(D)D
 
     move-result-wide v18
@@ -484,7 +545,7 @@
 
     mul-float/2addr v9, v8
 
-    .line 83
+    .line 101
     sub-float v10, v1, v2
 
     invoke-static {v14, v15}, Ljava/lang/Math;->abs(D)D
@@ -501,14 +562,14 @@
 
     add-float/2addr v10, v11
 
-    .line 84
+    .line 102
     add-float/2addr v9, v3
 
     invoke-static {v0, v4, v9, v10, v7}, Ldev/flexy/controlcenter/Capsule;->put(Landroid/graphics/Path;ZFFZ)Z
 
     move-result v7
 
-    .line 78
+    .line 96
     add-int/lit8 v6, v6, 0x1
 
     move v15, v5
@@ -519,20 +580,20 @@
 
     const/16 v14, 0x30
 
-    goto :goto_a2
+    goto :goto_ab
 
-    .line 86
-    :cond_e2
+    .line 104
+    :cond_eb
     invoke-virtual/range {p0 .. p0}, Landroid/graphics/Path;->close()V
 
-    .line 87
+    .line 105
     return-object v0
 .end method
 
 .method private static put(Landroid/graphics/Path;ZFFZ)Z
     .registers 6
 
-    .line 91
+    .line 109
     if-eqz p1, :cond_4
 
     move v0, p2
@@ -542,26 +603,26 @@
     :cond_4
     move v0, p3
 
-    .line 92
+    .line 110
     :goto_5
     if-eqz p1, :cond_8
 
     move p2, p3
 
-    .line 93
+    .line 111
     :cond_8
     if-eqz p4, :cond_e
 
-    .line 94
+    .line 112
     invoke-virtual {p0, v0, p2}, Landroid/graphics/Path;->moveTo(FF)V
 
     goto :goto_11
 
-    .line 96
+    .line 114
     :cond_e
     invoke-virtual {p0, v0, p2}, Landroid/graphics/Path;->lineTo(FF)V
 
-    .line 98
+    .line 116
     :goto_11
     const/4 p0, 0x0
 
