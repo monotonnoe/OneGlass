@@ -27,7 +27,7 @@ final class Capsule {
      * side's normal, as a two-sided Gaussian (widths 0.22127 and 0.17801 rad; error under
      * 0.0006 r). Measured on the user's iOS connectivity panel: tiles and rows fit this curve
      * with r 29.67 pt and h/2 (rms 0.37 and 0.39 px at 3x; circles 0.55, the superellipse fits
-     * 0.46 and 0.50). ConnExpanded sets it around its glass calls only.
+     * 0.46 and 0.50). ConnExpanded and the connectivity page (ConnectivityModule.drawList, 3.28) set it around their glass calls only.
      */
     static boolean exact;
 
