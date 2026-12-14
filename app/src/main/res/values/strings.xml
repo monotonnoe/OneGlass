@@ -247,4 +247,7 @@
     <string name="clock_bridge_sub">A stencil clock font cuts its digits into pieces; the glass fills the cuts so each digit is one piece of glass.</string>
     <string name="clock_highlight_label">Rim Light</string>
     <string name="clock_blur_label">Frost</string>
+    <string name="pill_font">Search Pill Font</string>
+    <string name="pill_font_weight">Search Pill Font Weight</string>
+    <string name="pill_font_default">Search Pill: Default Font</string>
 </resources>

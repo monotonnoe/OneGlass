@@ -243,4 +243,7 @@
     <string name="clock_bridge_sub">Uma fonte de relógio em estêncil corta os dígitos em partes; o vidro preenche os cortes e cada dígito fica numa só peça.</string>
     <string name="clock_highlight_label">Brilho da borda</string>
     <string name="clock_blur_label">Fosco</string>
+    <string name="pill_font">Fonte da cápsula de pesquisa</string>
+    <string name="pill_font_weight">Espessura da fonte da cápsula</string>
+    <string name="pill_font_default">Cápsula: fonte padrão</string>
 </resources>

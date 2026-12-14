@@ -243,4 +243,7 @@
     <string name="clock_bridge_sub">Una fuente de reloj de plantilla corta los dígitos en piezas; el cristal rellena los cortes y cada dígito queda de una sola pieza.</string>
     <string name="clock_highlight_label">Brillo del borde</string>
     <string name="clock_blur_label">Esmerilado</string>
+    <string name="pill_font">Fuente de la cápsula de búsqueda</string>
+    <string name="pill_font_weight">Grosor de la fuente de la cápsula</string>
+    <string name="pill_font_default">Cápsula: fuente predeterminada</string>
 </resources>

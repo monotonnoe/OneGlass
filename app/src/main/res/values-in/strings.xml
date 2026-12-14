@@ -243,4 +243,7 @@
     <string name="clock_bridge_sub">Font jam stensil memotong angka menjadi beberapa bagian; kaca mengisi potongannya sehingga setiap angka menjadi satu bagian kaca.</string>
     <string name="clock_highlight_label">Kilau tepi</string>
     <string name="clock_blur_label">Buram</string>
+    <string name="pill_font">Font Kapsul Pencarian</string>
+    <string name="pill_font_weight">Ketebalan Font Kapsul</string>
+    <string name="pill_font_default">Kapsul: Font Bawaan</string>
 </resources>

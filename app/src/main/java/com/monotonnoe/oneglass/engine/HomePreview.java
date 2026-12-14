@@ -387,7 +387,8 @@ final class HomePreview extends FrameLayout {
         float pillW = Math.min(w * 0.42f, ui.dp(150));
         if (PillLook.on()) {
             // 9.34: iOS's pill around its magnifier and label (see PillLook).
-            big.setTypeface(ui.semibold);
+            android.graphics.Typeface own = PillLook.previewFace(ui.context);
+            big.setTypeface(own != null ? own : ui.semibold);
             pillW = Math.min(w * 0.6f, PillLook.pillWidth(big,
                     ui.context.getString(R.string.preview_search), pillH, 1f));
         }
@@ -794,6 +795,8 @@ final class HomePreview extends FrameLayout {
         big.setTypeface(ui.semibold);
         if (PillLook.on()) {
             big.clearShadowLayer();
+            android.graphics.Typeface own = PillLook.previewFace(ui.context);
+            if (own != null) big.setTypeface(own);
             PillLook.drawContent(c, big, s, pill.left, pill.top, pill.width(), pill.height(),
                     1f, PillLook.inkAlpha());
             return;

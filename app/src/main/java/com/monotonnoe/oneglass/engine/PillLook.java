@@ -1,13 +1,21 @@
 package com.monotonnoe.oneglass.engine;
 
+import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.Rect;
 import android.graphics.Typeface;
+import android.net.Uri;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.ParcelFileDescriptor;
 import android.view.View;
 import android.view.ViewGroup;
 import de.robv.android.xposed.XposedBridge;
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.lang.ref.WeakReference;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 
@@ -27,7 +35,8 @@ import java.lang.reflect.Method;
  * <li>both white at 71 %.</li>
  * </ul>
  * The label's size setting in Search Pill (44 by default) still scales the label and the
- * magnifier; its font and weight are kept.
+ * magnifier. 9.37: the label's font is the one chosen in OneGlass (Search Bars, drawn at its
+ * weight setting), else Search Pill's.
  */
 final class PillLook {
     private static final String PILL = "dev.flexy.searchpill.PillView";
@@ -44,6 +53,19 @@ final class PillLook {
     private static final float HANDLE_FROM = 0.1147f;
     private static final float HANDLE_TO = 0.2183f;
     private static final int INK = 181;
+    /** The font file's name in SettingsProvider (font_pill). */
+    static final String FONT = "pill";
+    private static final Uri FONT_URI =
+            Uri.parse("content://com.monotonnoe.oneglass.engine.settings/font/" + FONT);
+
+    private static volatile Typeface custom;
+    private static WeakReference<View> lastPill = new WeakReference<>(null);
+    private static int lastTheirH;
+    private static Method mSetSize;
+    private static int loads;
+    private static final Paint TEXT = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+    private static Typeface previewFace;
+    private static String previewKey;
 
     private static boolean hooked;
     private static boolean failed;
@@ -76,6 +98,9 @@ final class PillLook {
             mDrawDots = content.getDeclaredMethod("drawDots", Canvas.class, float.class,
                     float.class, float.class);
             mDrawDots.setAccessible(true);
+            mSetSize = pill.getClass().getDeclaredMethod("setSize", int.class, int.class);
+            mSetSize.setAccessible(true);
+            lastPill = new WeakReference<>(pill);
             XposedBridge.hookAllMethods(content, "onDraw", SafeHook.before("pill draw", p -> {
                 if (p.args.length == 1 && p.args[0] instanceof Canvas
                         && draw((View) p.thisObject, (Canvas) p.args[0])) {
@@ -84,6 +109,10 @@ final class PillLook {
             }));
             XposedBridge.hookAllMethods(pill.getClass(), "setSize", SafeHook.before("pill size",
                     p -> {
+                        if (p.args.length == 2 && p.args[1] instanceof Integer) {
+                            lastPill = new WeakReference<>((View) p.thisObject);
+                            lastTheirH = (Integer) p.args[1];
+                        }
                         if (p.args.length == 2 && p.args[1] instanceof Integer && on()) {
                             int h = Math.round((Integer) p.args[1] * HEIGHT / THEIR_HEIGHT);
                             int w = width((ViewGroup) p.thisObject, h);
@@ -94,6 +123,7 @@ final class PillLook {
                         }
                     }));
             XLog.i("search pill: iOS shape hooked");
+            loadFont(pill.getContext());
         } catch (Throwable t) {
             failed = true;
             XLog.e("search pill shape", t);
@@ -104,6 +134,86 @@ final class PillLook {
         Field f = c.getDeclaredField(name);
         f.setAccessible(true);
         return f;
+    }
+
+    /** 9.37: the pill's font (or its weight) changed in OneGlass: read it again. */
+    static void reloadFont() {
+        View pill = lastPill.get();
+        if (!hooked || failed || pill == null) return;
+        loadFont(pill.getContext());
+    }
+
+    /**
+     * Reads the font chosen in OneGlass from its provider, off the main thread, at the weight
+     * setting (a variable font's wght axis; a static font keeps its own), then lays the pill
+     * out again for it. None chosen: Search Pill's own font.
+     */
+    private static void loadFont(Context c) {
+        int load = ++loads;
+        int weight = Config.pillFontWeight;
+        Handler main = new Handler(Looper.getMainLooper());
+        new Thread(() -> {
+            Typeface t = null;
+            try (ParcelFileDescriptor fd = c.getContentResolver().openFileDescriptor(FONT_URI, "r")) {
+                if (fd != null) {
+                    t = new Typeface.Builder(fd.getFileDescriptor())
+                            .setFontVariationSettings("'wght' " + weight).build();
+                }
+            } catch (FileNotFoundException none) {
+                // No font chosen.
+            } catch (Throwable e) {
+                XLog.e("search pill font", e);
+            }
+            Typeface face = t;
+            main.post(() -> {
+                if (load != loads) return;
+                custom = face;
+                XLog.i("search pill font: " + (face != null ? "OneGlass's, weight " + weight
+                        : "Search Pill's"));
+                relayout();
+            });
+        }, "OneGlassPillFont").start();
+    }
+
+    /** Search Pill's setSize again (through the hook): the width follows the font. */
+    private static void relayout() {
+        View pill = lastPill.get();
+        if (pill == null) return;
+        try {
+            if (lastTheirH > 0 && on() && mSetSize != null) mSetSize.invoke(pill, 0, lastTheirH);
+        } catch (Throwable t) {
+            XLog.e("search pill relayout", t);
+        }
+        pill.invalidate();
+        if (pill instanceof ViewGroup && ((ViewGroup) pill).getChildCount() > 0) {
+            ((ViewGroup) pill).getChildAt(0).invalidate();
+        }
+    }
+
+    /** The label's paint: Search Pill's, in OneGlass's font when one is chosen. */
+    private static Paint paintFor(Paint ink) {
+        Typeface c = custom;
+        if (c == null) return ink;
+        TEXT.set(ink);
+        TEXT.setTypeface(c);
+        return TEXT;
+    }
+
+    /** The settings preview's face: the chosen font file at its weight, else null. */
+    static Typeface previewFace(Context c) {
+        File f = SettingsProvider.fontFile(c, FONT);
+        if (f == null || !f.isFile()) return null;
+        String key = f.lastModified() + "|" + Config.pillFontWeight;
+        if (!key.equals(previewKey)) {
+            previewKey = key;
+            try {
+                previewFace = new Typeface.Builder(f)
+                        .setFontVariationSettings("'wght' " + Config.pillFontWeight).build();
+            } catch (Throwable t) {
+                previewFace = null;
+            }
+        }
+        return previewFace;
     }
 
     /** Whether the pill is drawn in iOS's clear glass (as SearchGlass decides). */
@@ -119,7 +229,7 @@ final class PillLook {
         String label = (String) fLabel.get(content);
         Paint ink = (Paint) fInk.get(content);
         if (label == null || ink == null) return -1;
-        return Math.round(pillWidth(ink, label, h, scale(content)));
+        return Math.round(pillWidth(paintFor(ink), label, h, scale(content)));
     }
 
     /** Search Pill's label size setting, over its default. */
@@ -192,7 +302,7 @@ final class PillLook {
             float s = 1f - dots * 0.12f;
             canvas.scale(s, s, w / 2f, h / 2f);
         }
-        drawContent(canvas, ink, label, 0f, 0f, w, h, scale(content),
+        drawContent(canvas, paintFor(ink), label, 0f, 0f, w, h, scale(content),
                 Math.round(INK * (1f - dots)));
         canvas.restoreToCount(save);
         return true;
