@@ -221,7 +221,23 @@ public final class Entry implements IXposedHookLoadPackage {
                     SafeHook.before("shortcut badge", p -> {
                         if (Config.hideBadges) p.setResult(null);
                     }));
-            XLog.i("shortcut badge hooks: " + (h == null ? 0 : h.size()));
+            int n = h == null ? 0 : h.size();
+            // 9.30: drawSmallIcon is private and small enough for ART to compile into its caller,
+            // where a hook on it is never reached. The picture it draws comes from the badge
+            // type's getBadgeIcon (a virtual call on the enum's subclass): an empty one there.
+            for (String type : new String[]{"SECURE_FOLDER", "WORK_APP"}) {
+                try {
+                    Class<?> k = Class.forName(c.getName() + "$BadgeType$" + type, false, cl);
+                    Set<?> g = XposedBridge.hookAllMethods(k, "getBadgeIcon",
+                            SafeHook.before("shortcut badge " + type, p -> {
+                                if (Config.hideBadges) p.setResult(new android.graphics.drawable.ColorDrawable(0));
+                            }));
+                    n += g == null ? 0 : g.size();
+                } catch (Throwable t) {
+                    XLog.e("shortcut badge " + type, t);
+                }
+            }
+            XLog.i("shortcut badge hooks: " + n);
         } catch (Throwable t) {
             XLog.e("shortcut badge", t);
         }
