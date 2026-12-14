@@ -1549,6 +1549,14 @@
 
     move-result-object v5
 
+    if-nez v8, :conn_tile_look
+
+    invoke-static {}, Ldev/flexy/controlcenter/Glass$Look;->connPillShared()Ldev/flexy/controlcenter/Glass$Look;
+
+    move-result-object v5
+
+    :conn_tile_look
+
     move-object/from16 v0, p0
 
     iget-object v6, v0, Ldev/flexy/controlcenter/ConnectivityModule;->row:Landroid/graphics/RectF;

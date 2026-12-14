@@ -62,6 +62,8 @@
 
 .field static final TILE_LOOK:Ldev/flexy/controlcenter/Glass$Look;
 
+.field static final ROW_LOOK:Ldev/flexy/controlcenter/Glass$Look;
+
 .field static final TILE_R:F = 29.83f
 
 .field static final TILE_STATE_UP:F = 22.0f
@@ -160,6 +162,14 @@
     move-result-object v0
 
     sput-object v0, Ldev/flexy/controlcenter/ConnExpanded;->TILE_LOOK:Ldev/flexy/controlcenter/Glass$Look;
+
+    invoke-static {}, Ldev/flexy/controlcenter/Glass$Look;->connPill()Ldev/flexy/controlcenter/Glass$Look;
+
+    move-result-object v0
+
+    iput-boolean v5, v0, Ldev/flexy/controlcenter/Glass$Look;->eraseExact:Z
+
+    sput-object v0, Ldev/flexy/controlcenter/ConnExpanded;->ROW_LOOK:Ldev/flexy/controlcenter/Glass$Look;
 
     .line 153
     const/16 v0, 0x8
@@ -778,6 +788,12 @@
     move-object/from16 v0, p3
 
     iget-boolean v1, v0, Ldev/flexy/controlcenter/ConnExpanded$Item;->tile:Z
+
+    if-nez v1, :row_look_done
+
+    sget-object v3, Ldev/flexy/controlcenter/ConnExpanded;->ROW_LOOK:Ldev/flexy/controlcenter/Glass$Look;
+
+    :row_look_done
 
     if-eqz v1, :cond_b6
 
