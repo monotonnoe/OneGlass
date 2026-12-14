@@ -129,10 +129,10 @@ final class CellGlass {
     private static final RectF TRAY_PATH_RECT = new RectF();
     private static float trayPathCorner = -1.0f;
     private static final float[] RECT_CORNER = new float[1];
-    /** Superellipse exponent fitted to the widgets' continuous corners (WidgetCorners.path). */
-    private static final float WIDGET_CORNER_N = 2.51f;
-    /** Its radius, 1.20 of the widget's corner radius, over the 1.24 that RECT_CORNER holds. */
-    private static final float WIDGET_CORNER_K = 1.20f / 1.24f;
+    /** The widgets' superellipse corners (WidgetCorners.path), exactly. */
+    private static final float WIDGET_CORNER_N = WidgetCorners.N;
+    /** Its reach R over the circular radius RECT_CORNER holds (R × CIRCLE). */
+    private static final float WIDGET_CORNER_K = 1f / WidgetCorners.CIRCLE;
     private static final Outline OUTLINE = new Outline();
     private static final Rect OUTLINE_RECT = new Rect();
     private static final RectF PAINTED = new RectF();
@@ -757,12 +757,11 @@ final class CellGlass {
                         int[] span = WidgetCorners.span(view.getLayoutParams());
                         if (Config.iosWidgetCorners) {
                             RECT.set(0.0f, 0.0f, find.getWidth(), find.getHeight());
-                            RECT_CORNER[0] = Math.min(Math.min(RECT.width(), RECT.height()) / 2.0f, WidgetCorners.radius(RECT.width(), RECT.height(), span) * 1.24f);
+                            RECT_CORNER[0] = Math.min(Math.min(RECT.width(), RECT.height()) / 2.0f, WidgetCorners.radius(RECT.width(), RECT.height(), span) * WidgetCorners.CIRCLE);
                         }
                     }
-                    // 9.24: the widget's glass in the widget's own continuous corners, not
-                    // circular ones: the shader's superellipse |x|^2.51 + |y|^2.51 of radius
-                    // 1.20 r matches WidgetCorners.path (smoothing 60%) within 0.5% of r.
+                    // 9.33: the widget's glass in the widget's own corners, the superellipse
+                    // |x|^3 + |y|^3 = R^3 that WidgetCorners.path draws.
                     if (z && Config.iosWidgetCorners) {
                         slot.glass.cornerN = WIDGET_CORNER_N;
                         slot.glass.cornerK = WIDGET_CORNER_K;

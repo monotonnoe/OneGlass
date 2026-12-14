@@ -539,7 +539,7 @@ final class HomePreview extends FrameLayout {
         if (Config.iosWidgetCorners) {
             return Math.min(Math.min(widget.width(), widget.height()) / 2f,
                     WidgetCorners.radius(widget.width(), widget.height(), new int[]{2, 2})
-                            * 1.24f);
+                            * WidgetCorners.CIRCLE);
         }
         return ui.dp(26);
     }
@@ -577,8 +577,9 @@ final class HomePreview extends FrameLayout {
         this.samples[i].iosLook = !z3;
         this.samples[i].iosPill = false;
         this.samples[i].lensK = i == 0 ? 1.73f : 0.0f;
-        this.samples[i].cornerN = (i == 0 || z3) ? 0.0f : 2.61f;
-        this.samples[i].cornerK = (i == 0 || z3) ? 1.0f : 1.238f;
+        boolean iosWidget = i == 0 && !z3 && Config.iosWidgetCorners;
+        this.samples[i].cornerN = iosWidget ? WidgetCorners.N : (i == 0 || z3) ? 0.0f : 2.61f;
+        this.samples[i].cornerK = iosWidget ? 1f / WidgetCorners.CIRCLE : (i == 0 || z3) ? 1.0f : 1.238f;
         this.samples[i].lift = 0.0f;
         this.samples[i].gain = 1.0f;
         int i8 = Settings.tintColor;
