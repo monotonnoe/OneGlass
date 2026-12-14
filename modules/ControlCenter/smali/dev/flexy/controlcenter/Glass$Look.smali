@@ -15,6 +15,8 @@
 
 
 # instance fields
+.field static CONN:Ldev/flexy/controlcenter/Glass$Look;
+
 .field adapt:F
 
 .field ambient:F
@@ -565,6 +567,50 @@
     iput-boolean v1, v0, Ldev/flexy/controlcenter/Glass$Look;->edgeRefract:Z
 
     .line 1208
+    return-object v0
+.end method
+
+# 3.29: the connectivity page's glass rim, fitted to the iOS 26 Connectivity screenshot (tiles and pills at once)
+.method static conn()Ldev/flexy/controlcenter/Glass$Look;
+    .registers 3
+
+    invoke-static {}, Ldev/flexy/controlcenter/Glass$Look;->module()Ldev/flexy/controlcenter/Glass$Look;
+
+    move-result-object v0
+
+    const v1, 0x40a1eb85    # 5.06f
+
+    iput v1, v0, Ldev/flexy/controlcenter/Glass$Look;->rimFalloff:F
+
+    const v1, 0x3ec9374c    # 0.393f
+
+    iput v1, v0, Ldev/flexy/controlcenter/Glass$Look;->rimAlpha:F
+
+    const v1, 0x3e83126f    # 0.256f
+
+    iput v1, v0, Ldev/flexy/controlcenter/Glass$Look;->glowAlpha:F
+
+    const v1, 0x3f866666    # 1.05f
+
+    iput v1, v0, Ldev/flexy/controlcenter/Glass$Look;->glowFalloff:F
+
+    return-object v0
+.end method
+
+.method static connShared()Ldev/flexy/controlcenter/Glass$Look;
+    .registers 1
+
+    sget-object v0, Ldev/flexy/controlcenter/Glass$Look;->CONN:Ldev/flexy/controlcenter/Glass$Look;
+
+    if-nez v0, :done
+
+    invoke-static {}, Ldev/flexy/controlcenter/Glass$Look;->conn()Ldev/flexy/controlcenter/Glass$Look;
+
+    move-result-object v0
+
+    sput-object v0, Ldev/flexy/controlcenter/Glass$Look;->CONN:Ldev/flexy/controlcenter/Glass$Look;
+
+    :done
     return-object v0
 .end method
 

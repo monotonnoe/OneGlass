@@ -2444,7 +2444,7 @@
 
     .prologue
     .line 147
-    invoke-static {}, Ldev/flexy/controlcenter/Glass$Look;->module()Ldev/flexy/controlcenter/Glass$Look;
+    invoke-static {}, Ldev/flexy/controlcenter/Glass$Look;->conn()Ldev/flexy/controlcenter/Glass$Look;
 
     move-result-object v0
 

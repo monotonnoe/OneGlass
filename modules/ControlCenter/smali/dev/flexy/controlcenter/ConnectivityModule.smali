@@ -1545,7 +1545,9 @@
     div-float v7, v3, v4
 
     .line 599
-    sget-object v5, Ldev/flexy/controlcenter/CCView;->LOOK_MODULE:Ldev/flexy/controlcenter/Glass$Look;
+    invoke-static {}, Ldev/flexy/controlcenter/Glass$Look;->connShared()Ldev/flexy/controlcenter/Glass$Look;
+
+    move-result-object v5
 
     move-object/from16 v0, p0
 
