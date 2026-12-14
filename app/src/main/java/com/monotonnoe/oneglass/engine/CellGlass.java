@@ -73,6 +73,16 @@ final class CellGlass {
     private static final float IOS_L_TILE = 0.1870f;
     private static final float IOS_L_SIDE = 0.0375f;
     private static final float IOS_MIN_GAP = 0.12f;
+    /**
+     * 9.32: One UI's medium icons, copied from the iPhone home screen the user laid over their
+     * own (as it shows on 1080 x 2340): the dock's icons 179.1 px (0.1658 of the width) under
+     * the home screen's columns (0.2303 apart, so 0.03295 in from the platter's ends), their
+     * middle at 2170. That screen shows no platter (black on black): it is the small dock's
+     * sides and gap to the bottom, as high as that leaves round the icons (0.2365).
+     */
+    private static final float IOS_M_HEIGHT = 0.2365f;
+    private static final float IOS_M_PAD = 0.03295f;
+    private static final float IOS_M_TILE = 0.1658f;
     private static final float IOS_PAD = 0.0567f;
     private static final float IOS_SIDE = 0.0387f;
     private static final float IOS_TILE = 0.1538f;
@@ -526,12 +536,20 @@ final class CellGlass {
         float f15 = TRAY_AT_F[1];
         if ((!z || i2 != i || i2 <= 0 || width <= 0.0f || height2 <= width || f10 - f8 <= f11 - f9) ? TRACE : true) {
             boolean largeDock = largeDock(f2, width, viewGroup.getContext());
+            boolean mediumDock = !largeDock && Config.dockSize == 0
+                    && HomeIconSize.level(viewGroup.getContext()) == HomeIconSize.MEDIUM;
             if (largeDock) {
                 f3 = IOS_L_SIDE * width;
                 f4 = IOS_L_HEIGHT * width;
                 f5 = IOS_L_PAD * width;
                 f6 = IOS_L_BOTTOM * width;
                 f7 = IOS_L_CORNER;
+            } else if (mediumDock) {
+                f3 = IOS_SIDE * width;
+                f4 = IOS_M_HEIGHT * width;
+                f5 = IOS_M_PAD * width;
+                f6 = IOS_BOTTOM * width;
+                f7 = IOS_DOCK_CORNER;
             } else {
                 f3 = IOS_SIDE * width;
                 f4 = IOS_HEIGHT * width;
@@ -542,7 +560,7 @@ final class CellGlass {
             float f16 = width - (2.0f * f3);
             // The icons stand where iOS's do: laid out for iOS's tile, each icon scaled to it
             // (9.27: the small-icon dock too, so One UI's medium icons come out as iOS's small).
-            float tile = (largeDock ? IOS_L_TILE : IOS_TILE) * width;
+            float tile = (largeDock ? IOS_L_TILE : mediumDock ? IOS_M_TILE : IOS_TILE) * width;
             float iconScale = Math.max(0.6f, Math.min(1.25f, tile / f2));
             float max = Math.max(f4, 1.08f * tile);
             float dockGap = dockGap(i2, f16, tile, f5);
