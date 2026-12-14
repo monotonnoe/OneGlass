@@ -599,7 +599,7 @@
     return-object v0
 .end method
 
-# 3.30: the Connectivity page's pills, fitted to the user's iOS 26 Airplane/VPN crops (area and peak of the rim, 0-90 deg)
+# 3.31: the Connectivity page's pills, fitted to the user's iOS 26 Airplane/VPN crops: area and peak of the rim, 0-90 deg, top and bottom apart
 .method static connPill()Ldev/flexy/controlcenter/Glass$Look;
     .registers 3
 
@@ -607,25 +607,37 @@
 
     move-result-object v0
 
-    const v1, 0x3dec56d6    # 0.1154f
+    const v1, 0x3dc9ba5e    # 0.0985f
 
     iput v1, v0, Ldev/flexy/controlcenter/Glass$Look;->ambient:F
 
-    const v1, 0x407e57a8    # 3.9741f
+    const v1, 0x40ad9097    # 5.4239f
 
     iput v1, v0, Ldev/flexy/controlcenter/Glass$Look;->rimFalloff:F
 
-    const v1, 0x3eaf9097    # 0.3429f
+    const v1, 0x3ea7381d    # 0.3266f
 
     iput v1, v0, Ldev/flexy/controlcenter/Glass$Look;->rimAlpha:F
 
-    const v1, 0x3df212d7    # 0.1182f
+    const v1, 0x3e200d1b    # 0.1563f
 
     iput v1, v0, Ldev/flexy/controlcenter/Glass$Look;->glowAlpha:F
 
-    const v1, 0x3f9a8f5c    # 1.2075f
+    const v1, 0x3fbab368    # 1.4586f
 
     iput v1, v0, Ldev/flexy/controlcenter/Glass$Look;->glowFalloff:F
+
+    const v1, 0x3f0db22d    # 0.5535f
+
+    iput v1, v0, Ldev/flexy/controlcenter/Glass$Look;->glowAway:F
+
+    const v1, 0x3e872b02    # 0.264f
+
+    iput v1, v0, Ldev/flexy/controlcenter/Glass$Look;->rimWidth:F
+
+    const v1, 0x3d4ccccd    # 0.05f
+
+    iput v1, v0, Ldev/flexy/controlcenter/Glass$Look;->rimBlur:F
 
     return-object v0
 .end method
