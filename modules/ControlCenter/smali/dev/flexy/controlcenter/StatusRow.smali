@@ -886,17 +886,6 @@
 .method private drawExtras(Landroid/graphics/Canvas;Ldev/flexy/controlcenter/CCView;FFZZI)F
     .registers 17
 
-    # 2.92: the real status bar's icons already show headphones and the alarm
-    invoke-static {}, Ldev/flexy/controlcenter/SysIcons;->ok()Z
-
-    move-result v0
-
-    if-eqz v0, :cc_own_extras
-
-    return p3
-
-    :cc_own_extras
-
     .prologue
     .line 514
     invoke-virtual {p2}, Ldev/flexy/controlcenter/CCView;->pt()F
@@ -1027,23 +1016,6 @@
 
 .method private drawRight(Landroid/graphics/Canvas;Ldev/flexy/controlcenter/CCView;Ldev/flexy/controlcenter/Controls$State;FFFI)F
     .registers 18
-
-    # 2.92: the real status bar's icons (SysIcons) when they can be drawn
-    move/from16 v0, p6
-
-    invoke-static {p1, p2, p4, p5, v0}, Ldev/flexy/controlcenter/SysIcons;->drawRight(Landroid/graphics/Canvas;Ldev/flexy/controlcenter/CCView;FFF)F
-
-    move-result v1
-
-    invoke-static {}, Ldev/flexy/controlcenter/SysIcons;->ok()Z
-
-    move-result v2
-
-    if-eqz v2, :cc_own_right
-
-    return v1
-
-    :cc_own_right
 
     .prologue
     .line 429
