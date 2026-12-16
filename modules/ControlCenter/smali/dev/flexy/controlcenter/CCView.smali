@@ -5369,6 +5369,9 @@
 
     invoke-direct/range {v6 .. v11}, Ldev/flexy/controlcenter/CCView;->drawChromeButton(Landroid/graphics/Canvas;Landroid/graphics/RectF;Ldev/flexy/controlcenter/Glass$Press;Ljava/lang/String;F)V
 
+    # 3.33: the privacy item (the app using the camera, microphone or location) between the buttons
+    invoke-static {v6, v7, v11}, Ldev/flexy/controlcenter/Privacy;->drawRow(Ldev/flexy/controlcenter/CCView;Landroid/graphics/Canvas;F)V
+
     .line 4386
     :cond_1b0
     const v6, 0x3a83126f    # 0.001f
@@ -9783,7 +9786,33 @@
     goto/16 :goto_63
 .end method
 
-.method private drawSafely(Landroid/graphics/Canvas;)V
+# 3.33: how far the Control Center is open (0 while editing, in landscape or closed), for Privacy
+.method privacyShown()F
+    .registers 3
+
+    iget-boolean v0, p0, Ldev/flexy/controlcenter/CCView;->editing:Z
+
+    if-nez v0, :closed
+
+    iget-boolean v0, p0, Ldev/flexy/controlcenter/CCView;->landscape:Z
+
+    if-nez v0, :closed
+
+    iget v0, p0, Ldev/flexy/controlcenter/CCView;->expansion:F
+
+    iget v1, p0, Ldev/flexy/controlcenter/CCView;->prog:F
+
+    mul-float/2addr v0, v1
+
+    return v0
+
+    :closed
+    const/4 v0, 0x0
+
+    return v0
+.end method
+
+.method drawSafely(Landroid/graphics/Canvas;)V
     .registers 28
 
     .prologue
@@ -31553,7 +31582,8 @@
     .line 3011
     .line 3025
     :try_start_0
-    invoke-direct {p0, p1}, Ldev/flexy/controlcenter/CCView;->drawSafely(Landroid/graphics/Canvas;)V
+    # 3.33: through Privacy (blurred under its panel)
+    invoke-static {p0, p1}, Ldev/flexy/controlcenter/Privacy;->onDraw(Ldev/flexy/controlcenter/CCView;Landroid/graphics/Canvas;)V
     :try_end_3
     .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_3} :catch_4
 
@@ -31787,6 +31817,16 @@
     .registers 8
 
     .prologue
+    # 3.33: the privacy item and its panel first
+    invoke-static {p0, p1}, Ldev/flexy/controlcenter/Privacy;->touch(Ldev/flexy/controlcenter/CCView;Landroid/view/MotionEvent;)Z
+
+    move-result v0
+
+    if-eqz v0, :privacy_pass
+
+    return v0
+
+    :privacy_pass
     const/4 v5, 0x3
 
     const/4 v0, 0x1
