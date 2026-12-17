@@ -34,6 +34,8 @@ import java.util.List;
  * menu leans after the finger by up to 5.5 pt (top) or 4 pt (bottom).</li>
  * </ul>
  * The rows come from the menus' own models (ConnMenus), so the actions and the state are the old menus'.
+ * 3.47: the menus of cellular data, hotspot, VPN, NFC and airplane mode (the connectivity list) are these too; their
+ * title switch becomes the first row, checked while it is on, with its state as the second line.
  */
 final class TileMenu extends ConnMenu {
     static final float K = 1.069f;
@@ -111,6 +113,7 @@ final class TileMenu extends ConnMenu {
     private float kk = 1.0f;
     private final float zm;
     private boolean page;
+    private boolean wide;
     private boolean quick;
     private float lastAlpha = 1.0f;
     private final Glass.Look mixed = new Glass.Look();
@@ -233,6 +236,22 @@ final class TileMenu extends ConnMenu {
             if ("share".equals(id)) {
                 return new TileMenu(id, ConnMenus$$Lambda$13.lambdaFactory$()).onOpen(ConnMenus$$Lambda$14.lambdaFactory$());
             }
+            // 3.47: the other menus of the connectivity list the same way (their switch becomes a checked row)
+            if ("cellular".equals(id)) {
+                return new TileMenu(id, ConnMenus$$Lambda$7.lambdaFactory$());
+            }
+            if ("hotspot".equals(id)) {
+                return new TileMenu(id, ConnMenus$$Lambda$8.lambdaFactory$()).onOpen(ConnMenus$$Lambda$9.lambdaFactory$());
+            }
+            if ("vpn".equals(id)) {
+                return new TileMenu(id, ConnMenus$$Lambda$10.lambdaFactory$());
+            }
+            if ("nfc".equals(id)) {
+                return new TileMenu(id, ConnMenus$$Lambda$11.lambdaFactory$());
+            }
+            if ("airplane".equals(id)) {
+                return new TileMenu(id, ConnMenus$$Lambda$12.lambdaFactory$());
+            }
         } catch (Throwable th) {
             XLog.e("tile menu " + id, th);
         }
@@ -279,11 +298,46 @@ final class TileMenu extends ConnMenu {
         boolean share = "share".equals(id);
         boolean wifi = "wifi".equals(id);
         boolean afterSep = false;
+        boolean toggles = !share && !wifi && !"bluetooth".equals(id);
+        R head = null;
         int nets = 0;
         for (int i = 0; i < rows.size(); i++) {
             Row row = rows.get(i);
             if (row.kind == HEADER) {
+                if (!toggles || row.switchOn == null) {
+                    continue;
+                }
+                // the old menus' title switch: a row checked while it is on, the tap switches it
+                R h = new R();
+                h.kind = ITEM;
+                h.title = row.title;
+                h.action = row.action;
+                h.stays = true;
+                h.enabled = row.enabled && row.action != null;
+                try {
+                    h.check = row.switchOn.get();
+                } catch (Throwable th) {
+                    h.check = false;
+                }
+                list.add(h);
+                head = h;
                 continue;
+            }
+            if (head != null) {
+                R h = head;
+                head = null;
+                if (row.kind == INFO && row.title != null && !row.title.equals(ConnText.LOADING)
+                        && !row.title.equals(ConnText.SEARCHING)) {
+                    // the state under the switch (carrier, connections, status) is its second line
+                    h.sub = row.title;
+                    continue;
+                }
+                if (row.kind == ITEM) {
+                    // the switch apart from the choices under it (the SIM cards)
+                    R gap = new R();
+                    gap.kind = SEPARATOR;
+                    list.add(gap);
+                }
             }
             if (row.kind == SEPARATOR) {
                 if (share) {
@@ -457,9 +511,16 @@ final class TileMenu extends ConnMenu {
         float side = TILE * pt * kk;
         float cx = from.isEmpty() ? rect.centerX() : from.centerX();
         float cy = from.isEmpty() ? rect.centerY() : from.centerY();
+        // a capsule row (airplane mode, hotspot, VPN, NFC) is its own shape, not a tile
+        wide = !from.isEmpty() && from.width() > from.height() * 1.5f;
         if (page && !from.isEmpty()) {
             rest.set(from);
             sqz.set(from);
+        } else if (wide) {
+            rest.set(from);
+            float qx = from.width() * SQUEEZE / 2.0f;
+            float qy = from.height() * SQUEEZE / 2.0f;
+            sqz.set(cx - qx, cy - qy, cx + qx, cy + qy);
         } else {
             rest.set(cx - side / 2.0f, cy - side / 2.0f, cx + side / 2.0f, cy + side / 2.0f);
             float q = side * SQUEEZE / 2.0f;
@@ -561,8 +622,9 @@ final class TileMenu extends ConnMenu {
         more |= pillA.step(d, 0.15f, 1.0f);
         float s = unit(v);
         cur.set(base.left + sSide.v * s, base.top + sTop.v * s, base.right - sSide.v * s, base.bottom + sBottom.v * s);
-        float restR = TILE_R * v.pt() * kk;
-        float startR = page ? Math.min(fromRadius, restR) : fromRadius;
+        float restR = wide ? rest.height() / 2.0f : TILE_R * v.pt() * kk;
+        float startR = !page || wide ? fromRadius : Math.min(fromRadius, restR);
+        float sqzK = wide ? 0.5f : 0.375f;
         if (!closing) {
             openT += d;
             // from the list the tile stays under the menu: no squeeze, the blob springs out of the tile itself
@@ -642,7 +704,7 @@ final class TileMenu extends ConnMenu {
             } else if (c < C_SHRINK) {
                 float e = smooth(c / C_SHRINK);
                 lerp(rect, closeFrom, sqz, e);
-                radius = lerp(closeFromR, Math.min(rect.width(), rect.height()) * 0.375f, e);
+                radius = lerp(closeFromR, Math.min(rect.width(), rect.height()) * sqzK, e);
                 blurPt = BLUR * smooth(c / 0.05f);
                 glassA = 1.0f;
                 handing = false;
@@ -650,7 +712,7 @@ final class TileMenu extends ConnMenu {
             } else if (c < C_SHRINK + C_GROW) {
                 float e = smooth((c - C_SHRINK) / C_GROW);
                 lerp(rect, sqz, rest, e);
-                radius = lerp(sqz.width() * 0.375f, restR, e);
+                radius = lerp(Math.min(sqz.width(), sqz.height()) * sqzK, restR, e);
                 blurPt = BLUR * (1.0f - smooth((c - C_SHRINK) / 0.12f));
                 glassA = 1.0f;
                 handing = false;
@@ -802,7 +864,7 @@ final class TileMenu extends ConnMenu {
                 c.drawRect(base.left, m - half, base.right, m + half, v.flat(Style.alpha(LINE, a)));
                 continue;
             }
-            int color = r.kind == INFO ? Style.alpha(DIM, a) : white;
+            int color = r.kind == INFO || (r.kind == ITEM && !r.enabled) ? Style.alpha(DIM, a) : white;
             float mid = top + (r.sub != null ? TITLE2 - 5.0f : MID) * s;
             if (r.busy) {
                 spinner(c, x0 + CHECK_X * s, mid, s * 0.8f, a);
