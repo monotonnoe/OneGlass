@@ -1,14 +1,11 @@
 .class Ldev/flexy/controlcenter/NotifCenter$6;
-.super Ljava/lang/Object;
+.super Lde/robv/android/xposed/XC_MethodHook;
 .source "NotifCenter.java"
-
-# interfaces
-.implements Ljava/lang/Runnable;
 
 
 # annotations
-.annotation system Ldalvik/annotation/EnclosingClass;
-    value = Ldev/flexy/controlcenter/NotifCenter;
+.annotation system Ldalvik/annotation/EnclosingMethod;
+    value = Ldev/flexy/controlcenter/NotifCenter;->installHooks(Ljava/lang/ClassLoader;)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -17,81 +14,57 @@
 .end annotation
 
 
-# instance fields
-.field final synthetic this$0:Ldev/flexy/controlcenter/NotifCenter;
-
-
 # direct methods
-.method constructor <init>(Ldev/flexy/controlcenter/NotifCenter;)V
-    .registers 2
-    .annotation system Ldalvik/annotation/MethodParameters;
-        accessFlags = {
-            0x8010
-        }
-        names = {
-            null
-        }
-    .end annotation
+.method constructor <init>()V
+    .registers 1
 
-    .line 1053
-    iput-object p1, p0, Ldev/flexy/controlcenter/NotifCenter$6;->this$0:Ldev/flexy/controlcenter/NotifCenter;
-
-    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+    .line 748
+    invoke-direct {p0}, Lde/robv/android/xposed/XC_MethodHook;-><init>()V
 
     return-void
 .end method
 
 
 # virtual methods
-.method public run()V
-    .registers 4
+.method protected afterHookedMethod(Lde/robv/android/xposed/XC_MethodHook$MethodHookParam;)V
+    .registers 3
 
-    .line 1056
-    iget-object v0, p0, Ldev/flexy/controlcenter/NotifCenter$6;->this$0:Ldev/flexy/controlcenter/NotifCenter;
+    .line 752
+    :try_start_0
+    iget-object v0, p1, Lde/robv/android/xposed/XC_MethodHook$MethodHookParam;->thisObject:Ljava/lang/Object;
 
-    # getter for: Ldev/flexy/controlcenter/NotifCenter;->shown:Z
-    invoke-static {v0}, Ldev/flexy/controlcenter/NotifCenter;->access$100(Ldev/flexy/controlcenter/NotifCenter;)Z
+    instance-of v0, v0, Landroid/service/notification/NotificationListenerService;
 
-    move-result v0
+    if-eqz v0, :cond_d
 
-    if-nez v0, :cond_9
+    .line 753
+    iget-object p1, p1, Lde/robv/android/xposed/XC_MethodHook$MethodHookParam;->thisObject:Ljava/lang/Object;
 
-    return-void
+    check-cast p1, Landroid/service/notification/NotificationListenerService;
 
-    .line 1057
-    :cond_9
-    iget-object v0, p0, Ldev/flexy/controlcenter/NotifCenter$6;->this$0:Ldev/flexy/controlcenter/NotifCenter;
+    # setter for: Ldev/flexy/controlcenter/NotifCenter;->listener:Landroid/service/notification/NotificationListenerService;
+    invoke-static {p1}, Ldev/flexy/controlcenter/NotifCenter;->access$802(Landroid/service/notification/NotificationListenerService;)Landroid/service/notification/NotificationListenerService;
 
-    invoke-virtual {v0}, Ldev/flexy/controlcenter/NotifCenter;->invalidate()V
+    .line 755
+    :cond_d
+    # invokes: Ldev/flexy/controlcenter/NotifCenter;->changed()V
+    invoke-static {}, Ldev/flexy/controlcenter/NotifCenter;->access$900()V
+    :try_end_10
+    .catchall {:try_start_0 .. :try_end_10} :catchall_11
 
-    .line 1058
-    # getter for: Ldev/flexy/controlcenter/NotifCenter;->MAIN:Landroid/os/Handler;
-    invoke-static {}, Ldev/flexy/controlcenter/NotifCenter;->access$700()Landroid/os/Handler;
+    .line 758
+    goto :goto_17
 
-    move-result-object v0
+    .line 756
+    :catchall_11
+    move-exception p1
 
-    invoke-static {}, Ldev/flexy/controlcenter/Media;->has()Z
+    .line 757
+    const-string v0, "notification center: listener"
 
-    move-result v1
+    invoke-static {v0, p1}, Ldev/flexy/controlcenter/XLog;->e(Ljava/lang/String;Ljava/lang/Throwable;)V
 
-    if-eqz v1, :cond_21
-
-    invoke-static {}, Ldev/flexy/controlcenter/Media;->playing()Z
-
-    move-result v1
-
-    if-eqz v1, :cond_21
-
-    const-wide/16 v1, 0x1f4
-
-    goto :goto_23
-
-    :cond_21
-    const-wide/16 v1, 0x3a98
-
-    :goto_23
-    invoke-virtual {v0, p0, v1, v2}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
-
-    .line 1059
+    .line 759
+    :goto_17
     return-void
 .end method

@@ -420,91 +420,7 @@ final class LockGlass {
         } catch (Throwable t) {
             XLog.e("lock wallpaper listener", t);
         }
-        try {
-            // Folded or unfolded, turned: the picture placed again for the screen now shown
-            // (it was placed once, for the screen System UI started on).
-            app.getSystemService(DisplayManager.class).registerDisplayListener(
-                    new DisplayManager.DisplayListener() {
-                        @Override
-                        public void onDisplayAdded(int id) {
-                        }
-
-                        @Override
-                        public void onDisplayRemoved(int id) {
-                        }
-
-                        @Override
-                        public void onDisplayChanged(int id) {
-                            if (id != Display.DEFAULT_DISPLAY) return;
-                            screenChanged();
-                        }
-                    }, new Handler(Looper.getMainLooper()));
-        } catch (Throwable t) {
-            XLog.e("lock glass display listener", t);
-        }
         loadLockPicture();
-    }
-
-    /**
-     * Samsung keeps a lock wallpaper per screen of a Fold: this bit asks for the cover's
-     * ({@code dumpsys wallpaper} lists it as which 19, wallpaper_sub_display).
-     */
-    private static final int SUB_DISPLAY = 16;
-    /** The cover screen's own lock wallpaper, or null (one wallpaper for both screens). */
-    private static volatile Bitmap coverPicture;
-    /** The screen size the picture was placed for. */
-    private static final Point MAPPED_FOR = new Point();
-
-    private static Point screenSize() {
-        Point size = new Point();
-        app.getSystemService(DisplayManager.class).getDisplay(Display.DEFAULT_DISPLAY)
-                .getRealSize(size);
-        return size;
-    }
-
-    private static float ratio(int a, int b) {
-        return Math.max(a, b) / (float) Math.max(1, Math.min(a, b));
-    }
-
-    /** Of the two screens' wallpapers, the one shaped like the screen shown now. */
-    private static Bitmap forScreen(Bitmap main, Bitmap cover) {
-        if (main == null || cover == null) return main != null ? main : cover;
-        Point s = screenSize();
-        float r = ratio(s.x, s.y);
-        return Math.abs(ratio(cover.getWidth(), cover.getHeight()) - r)
-                < Math.abs(ratio(main.getWidth(), main.getHeight()) - r) ? cover : main;
-    }
-
-    /** Main thread: the screen changed size; the picture for it, placed for it. */
-    private static void screenChanged() {
-        Bitmap cur = picture;
-        if (cur == null || app == null) return;
-        Point s = screenSize();
-        synchronized (PICTURE_TO_SCREEN) {
-            if (s.equals(MAPPED_FOR)) return;
-        }
-        // The other screen's clock is another size: each digit's masks are built again, not
-        // stretched from the old size (stretched until a settle that, on the cover, did not
-        // always come: grey, thick digits beside the one that changed since).
-        for (Map.Entry<View, Digit> e : DIGITS.entrySet()) {
-            e.getValue().mask = null;
-            e.getKey().invalidate();
-        }
-        Bitmap lock = lockPicture;
-        // The other screen of a Fold (cover / unfolded): Samsung answers the wallpaper of the
-        // screen shown, so it is read again; only turned, the same picture is placed again.
-        if (Math.abs(ratio(s.x, s.y) - ratio(cur.getWidth(), cur.getHeight())) > 0.12f
-                && (coverPicture == null || forScreen(lock, coverPicture) == cur)) {
-            lockSource = "";
-            loadLockPicture();
-            return;
-        }
-        if (lock == null) {
-            usePicture(cur, "from the Home screen");
-            return;
-        }
-        Bitmap want = forScreen(lock, coverPicture);
-        usePicture(want, want == coverPicture ? "of the cover's lock screen" : "of the lock screen");
     }
 
     /**
@@ -518,7 +434,6 @@ final class LockGlass {
     private static void loadLockPicture() {
         new Thread(() -> {
             Bitmap b = null;
-            Bitmap cover = null;
             String source;
             try {
                 android.app.WallpaperManager wm = android.app.WallpaperManager.getInstance(app);
@@ -529,22 +444,6 @@ final class LockGlass {
                 if (source.equals(lockSource) && lockPicture != null) return;
                 lockSource = source;
                 b = readWallpaper(wm, which);
-                if (which == android.app.WallpaperManager.FLAG_LOCK && b != null) {
-                    try {
-                        Bitmap c = readWallpaper(wm, which | SUB_DISPLAY);
-                        // Only a different picture: a phone with one screen answers the
-                        // same file, or none.
-                        if (c != null && (c.getWidth() != b.getWidth()
-                                || c.getHeight() != b.getHeight())) {
-                            cover = c;
-                        }
-                        XLog.i("lock glass: cover lock wallpaper " + (c == null ? "none"
-                                : c.getWidth() + "x" + c.getHeight())
-                                + (cover == null ? " (not used)" : ""));
-                    } catch (Throwable t) {
-                        XLog.e("cover lock wallpaper", t);
-                    }
-                }
                 XLog.i("lock glass: lock wallpaper " + (b == null ? "not readable (live?)"
                         : b.getWidth() + "x" + b.getHeight()) + " from "
                         + (which == android.app.WallpaperManager.FLAG_LOCK ? "the lock screen"
@@ -553,7 +452,6 @@ final class LockGlass {
                 XLog.e("lock wallpaper", t);
             }
             Bitmap read = b;
-            Bitmap coverRead = cover;
             // The Home screen's picture stands in only when the lock screen's cannot be read:
             // it is decoded then, here, off the main thread.
             Bitmap home = read == null ? homePicture() : null;
@@ -567,10 +465,7 @@ final class LockGlass {
                     return;
                 }
                 homePicture = null;
-                coverPicture = coverRead;
-                Bitmap use = forScreen(read, coverRead);
-                usePicture(use, use == coverRead ? "of the cover's lock screen"
-                        : "of the lock screen");
+                usePicture(read, "of the lock screen");
             });
         }, "BlurIconsLockWallpaper").start();
     }
@@ -591,10 +486,7 @@ final class LockGlass {
                         .getRealSize(size);
                 float cover = Math.max(Math.min(size.x, size.y) / (float) o.outWidth,
                         Math.max(size.x, size.y) / (float) o.outHeight);
-                // The screen's own size: at half of it (as before) the cover's 1248 x 1972 picture
-                // came at 624 x 986 while the unfolded screen's came whole (its rounding), and the
-                // cover's clock refracted a picture twice as soft: grey, matte digits there.
-                float keep = Math.min(1f, cover);
+                float keep = Math.min(1f, cover * 0.5f);
                 int sample = 1;
                 while (sample * 2 <= 1f / keep) sample *= 2;
                 in.getChannel().position(0);
@@ -1050,14 +942,13 @@ final class LockGlass {
 
     /** Centre crop to the screen, like the wallpaper. */
     private static void mapPicture(Bitmap b) {
-        Point size = screenSize();
-        // The screen as it is now, turned or not (portrait only before: a landscape screen got
-        // the picture placed for portrait).
-        int sw = size.x;
-        int sh = size.y;
+        Point size = new Point();
+        app.getSystemService(DisplayManager.class).getDisplay(Display.DEFAULT_DISPLAY)
+                .getRealSize(size);
+        int sw = Math.min(size.x, size.y);
+        int sh = Math.max(size.x, size.y);
         float s = Math.max(sw / (float) b.getWidth(), sh / (float) b.getHeight());
         synchronized (PICTURE_TO_SCREEN) {
-            MAPPED_FOR.set(size.x, size.y);
             PICTURE_TO_SCREEN.setScale(s, s);
             PICTURE_TO_SCREEN.postTranslate((sw - b.getWidth() * s) / 2f,
                     (sh - b.getHeight() * s) / 2f);
@@ -1281,31 +1172,7 @@ final class LockGlass {
 
         private final int[] sized = new int[2];
 
-        /**
-         * The mask was made while One UI faded the clock in or out (its strongest pixel not
-         * opaque): the glass would be grey and see-through. Made again a moment later, until the
-         * digit is drawn whole, however long One UI's fade takes.
-         */
-        boolean faint;
-        private int faintTries;
-        private boolean faintPosted;
-
-        private void rebuildFaint(View v) {
-            if (faintPosted || faintTries >= 40) return;
-            faintPosted = true;
-            faintTries++;
-            v.postDelayed(() -> {
-                faintPosted = false;
-                if (faint && v.isAttachedToWindow()) {
-                    mask = null;
-                    v.invalidate();
-                }
-            }, 150);
-        }
-
         boolean draw(View v, Canvas canvas, MethodHookParam p) throws Exception {
-            if (!faint) faintTries = 0;
-            else rebuildFaint(v);
             if (view() != v) viewRef = new java.lang.ref.WeakReference<>(v);
             resolution(v, sized);
             width = sized[0];
@@ -1357,12 +1224,7 @@ final class LockGlass {
                 stretched = false;
                 effect(s, color);
             } else if (color != builtColor) {
-                if (!empty && Color.alpha(color) > Color.alpha(builtColor) + 8) {
-                    // More opaque than when its masks were made (One UI fades the clock in as
-                    // the screen wakes): the mask is the digit's alpha, made in the fade it is
-                    // faint, and the glass stayed grey and see-through until the minute changed.
-                    build(v, p, s, color);
-                } else if (!empty) {
+                if (!empty) {
                     // Only the colour: the same masks, the tint set again (no CPU work).
                     effect(s, color);
                 } else {
@@ -1470,7 +1332,6 @@ final class LockGlass {
                 // only that, so the mask keeps one byte a pixel instead of four.
                 mask = drawn.extractAlpha();
                 drawn.recycle();
-                faint = Fit.faint(mask);
                 ink(v, mask);
                 // A digit drawn empty (no glyph yet) gets no glass.
                 stroke = strokeWidth(mask);

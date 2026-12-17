@@ -3681,20 +3681,6 @@
 .method private static touch(Landroid/view/View;Landroid/view/MotionEvent;)Z
     .registers 9
 
-    invoke-static {}, Ldev/flexy/controlcenter/FoldTouch;->ncShown()Z
-
-    move-result v0
-
-    if-eqz v0, :fold_nc_hidden
-
-    const/4 v0, 0x0
-
-    sput-boolean v0, Ldev/flexy/controlcenter/PopNotif;->own:Z
-
-    return v0
-
-    :fold_nc_hidden
-
     .prologue
     const/4 v0, 0x3
 

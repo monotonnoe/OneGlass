@@ -397,10 +397,6 @@
     move-result-object v6
 
     invoke-static {v6, v1}, Ldev/flexy/controlcenter/GlassLook;->packWith(Landroid/content/Context;I)I
-    move-result v1
-
-    invoke-static {v6, v1}, Ldev/flexy/controlcenter/FoldPrefs;->packWith(Landroid/content/Context;I)I
-
 
     move-result v1
 
@@ -474,17 +470,6 @@
     return v1
 
     :glass_no
-    invoke-static {v0, p2}, Ldev/flexy/controlcenter/FoldPrefs;->update(Landroid/content/Context;Landroid/content/ContentValues;)Z
-
-    move-result v1
-
-    if-eqz v1, :fold_no
-
-    const/4 v1, 0x1
-
-    return v1
-
-    :fold_no
     invoke-static {v0, p1, p2}, Ldev/flexy/controlcenter/NcIcons;->update(Landroid/content/Context;Landroid/net/Uri;Landroid/content/ContentValues;)I
 
     move-result v0

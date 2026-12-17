@@ -231,7 +231,7 @@
 
 .field private static final NO_CUTOUT:Landroid/graphics/Rect;
 
-.field static final OPEN_DROP:F = 25.0f
+.field static final OPEN_DROP:F = -46.0f
 
 .field static final OPEN_SCALE:F = 1.0f
 
@@ -309,7 +309,7 @@
 
 .field private static final ROW_DAMPED:F
 
-.field static final ROW_DAMPING:F = 0.7f
+.field static final ROW_DAMPING:F = 0.72f
 
 .field static final ROW_DROP:F = 27.0f
 
@@ -319,7 +319,7 @@
 
 .field private static final ROW_NODES:I = 0xb
 
-.field static final ROW_RESPONSE:F = 0.47f
+.field static final ROW_RESPONSE:F = 0.56f
 
 .field static final ROW_RESPONSE_SPREAD:F = 0.0f
 
@@ -1164,7 +1164,9 @@
     sput-boolean v10, Ldev/flexy/controlcenter/CCView;->iosMotion:Z
 
     .line 812
-    invoke-static {v4, v5}, Ljava/lang/Math;->sqrt(D)D
+    const-wide v2, 0x3fded288ce703afcL    # 1 - 0.72^2
+
+    invoke-static {v2, v3}, Ljava/lang/Math;->sqrt(D)D
 
     move-result-wide v2
 
@@ -3619,13 +3621,6 @@
 .method private collapseIfSwipedUp(FF)V
     .registers 5
 
-    # 3.09: closing by the finger (CcClose)
-    invoke-static {p0, p1, p2}, Ldev/flexy/controlcenter/CcClose;->move(Ldev/flexy/controlcenter/CCView;FF)Z
-    move-result v0
-    if-eqz v0, :fold_cc_orig
-    return-void
-    :fold_cc_orig
-
     .prologue
     .line 6539
     iget v0, p0, Ldev/flexy/controlcenter/CCView;->page:I
@@ -4383,8 +4378,6 @@
 .method private down(Landroid/view/MotionEvent;FF)Z
     .registers 12
 
-    invoke-static {p0}, Ldev/flexy/controlcenter/CcClose;->down(Ldev/flexy/controlcenter/CCView;)V
-
     .prologue
     const-wide/16 v6, 0x15e
 
@@ -4877,11 +4870,6 @@
 
 .method private drawContent(Landroid/graphics/Canvas;FFFFFJF)Z
     .registers 49
-
-    # 3.09: closing by the finger, the status row and the + / power buttons melt with it too
-    invoke-static {}, Ldev/flexy/controlcenter/CcClose;->fade()F
-    move-result v0
-    mul-float p2, p2, v0
 
     .prologue
     .line 4212
@@ -8063,9 +8051,7 @@
     .line 6493
     iget-object v0, p0, Ldev/flexy/controlcenter/CCView;->backdrop:Ldev/flexy/controlcenter/BackdropPainter;
 
-    # 3.09: the grey stand-in scrim (backdrop not there yet) follows the capture's arrival only, not the melting
-    # of a finger close (CcClose): it came up grey as the backdrop melted
-    invoke-virtual {v0}, Ldev/flexy/controlcenter/BackdropPainter;->appear0()F
+    invoke-virtual {v0}, Ldev/flexy/controlcenter/BackdropPainter;->appear()F
 
     move-result v0
 
@@ -8101,10 +8087,6 @@
     mul-float/2addr v0, v2
 
     invoke-static {v0}, Ljava/lang/Math;->round(F)I
-
-    move-result v0
-
-    invoke-static {v0}, Ldev/flexy/controlcenter/FoldPrefs;->scrimAlpha(I)I
 
     move-result v0
 
@@ -9399,21 +9381,9 @@
     move-result v4
 
     .line 3867
-    const/high16 v17, 0x3f800000    # 1.0f
+    invoke-static {v4}, Ldev/flexy/controlcenter/OpenRise;->scale(F)F
 
-    const/16 v18, 0x0
-
-    const/high16 v19, 0x3f800000    # 1.0f
-
-    move/from16 v0, v19
-
-    invoke-static {v0, v4}, Ljava/lang/Math;->min(FF)F
-
-    move-result v19
-
-    mul-float v18, v18, v19
-
-    add-float v17, v17, v18
+    move-result v17
 
     .line 3868
     invoke-virtual {v12, v9}, Landroid/graphics/RenderNode;->setPivotX(F)Z
@@ -9456,27 +9426,25 @@
     invoke-virtual {v12, v0}, Landroid/graphics/RenderNode;->setScaleY(F)Z
 
     .line 3872
-    const/high16 v17, -0x3e280000    # -27.0f
-
+    move-object/from16 v17, p0
+    move/from16 v18, v4
+    move/from16 v19, v15
+    mul-int/lit8 v20, v5, 0x10
+    add-int v20, v20, v14
     move-object/from16 v0, p0
-
-    iget v0, v0, Ldev/flexy/controlcenter/CCView;->pt:F
-
-    move/from16 v18, v0
-
-    mul-float v17, v17, v18
-
-    const/high16 v18, 0x3f800000    # 1.0f
-
-    sub-float v4, v18, v4
-
-    mul-float v4, v4, v17
-
-    invoke-virtual {v12, v4}, Landroid/graphics/RenderNode;->setTranslationY(F)Z
-
-    .line 3873
-    move/from16 v0, p3
-
+    iget v0, v0, Ldev/flexy/controlcenter/CCView;->prog:F
+    move/from16 v21, v0
+    invoke-static/range {v17 .. v21}, Ldev/flexy/controlcenter/OpenRise;->dy(Ldev/flexy/controlcenter/CCView;FFIF)F
+    move-result v17
+    move/from16 v0, v17
+    invoke-virtual {v12, v0}, Landroid/graphics/RenderNode;->setTranslationY(F)Z
+    move-object/from16 v17, p0
+    move/from16 v18, v4
+    move/from16 v19, v9
+    invoke-static/range {v17 .. v19}, Ldev/flexy/controlcenter/OpenRise;->dx(Ldev/flexy/controlcenter/CCView;FF)F
+    move-result v17
+    add-float v17, v17, p3
+    move/from16 v0, v17
     invoke-virtual {v12, v0}, Landroid/graphics/RenderNode;->setTranslationX(F)Z
 
     .line 3887
@@ -9600,34 +9568,19 @@
     invoke-virtual {v12, v0}, Landroid/graphics/RenderNode;->setScaleY(F)Z
 
     .line 3884
-    const/high16 v17, -0x3e280000    # -27.0f
-
     move-object/from16 v0, p0
-
-    iget v0, v0, Ldev/flexy/controlcenter/CCView;->pt:F
-
-    move/from16 v18, v0
-
-    mul-float v17, v17, v18
-
-    const/high16 v18, 0x3f800000    # 1.0f
-
-    move-object/from16 v0, p0
-
     iget-object v0, v0, Ldev/flexy/controlcenter/CCView;->rowX:[F
-
-    move-object/from16 v19, v0
-
-    const/16 v20, 0x8
-
-    aget v19, v19, v20
-
-    sub-float v18, v18, v19
-
-    mul-float v17, v17, v18
-
+    const/16 v18, 0x8
+    aget v18, v0, v18
+    move-object/from16 v17, p0
+    move/from16 v19, v15
+    const/16 v20, -0x1
+    move-object/from16 v0, p0
+    iget v0, v0, Ldev/flexy/controlcenter/CCView;->prog:F
+    move/from16 v21, v0
+    invoke-static/range {v17 .. v21}, Ldev/flexy/controlcenter/OpenRise;->dy(Ldev/flexy/controlcenter/CCView;FFIF)F
+    move-result v17
     move/from16 v0, v17
-
     invoke-virtual {v12, v0}, Landroid/graphics/RenderNode;->setTranslationY(F)Z
 
     .line 3885
@@ -10498,10 +10451,6 @@
     mul-float v4, v4, v20
 
     invoke-static {v4}, Ldev/flexy/controlcenter/CCView;->noteDim(F)V
-    invoke-static {v4}, Ldev/flexy/controlcenter/FoldPrefs;->ccDim(F)F
-
-    move-result v4
-
 
     .line 3294
     const v5, 0x3b03126f    # 0.002f
@@ -10535,10 +10484,6 @@
     mul-float/2addr v4, v6
 
     invoke-static {v4}, Ljava/lang/Math;->round(F)I
-
-    move-result v4
-
-    invoke-static {v4}, Ldev/flexy/controlcenter/FoldPrefs;->scrimAlpha(I)I
 
     move-result v4
 
@@ -10914,8 +10859,7 @@
 
     iget-object v4, v0, Ldev/flexy/controlcenter/CCView;->backdrop:Ldev/flexy/controlcenter/BackdropPainter;
 
-    # 3.09: as above (stand-in scrim)
-    invoke-virtual {v4}, Ldev/flexy/controlcenter/BackdropPainter;->appear0()F
+    invoke-virtual {v4}, Ldev/flexy/controlcenter/BackdropPainter;->appear()F
 
     move-result v4
 
@@ -10966,10 +10910,6 @@
 
     move-result v4
 
-    invoke-static {v4}, Ldev/flexy/controlcenter/FoldPrefs;->scrimAlpha(I)I
-
-    move-result v4
-
     invoke-virtual {v6, v4}, Landroid/graphics/Paint;->setAlpha(I)V
 
     .line 3312
@@ -10995,14 +10935,6 @@
 
     .line 3314
     :cond_393
-    move-object/from16 v0, p0
-
-    invoke-static {}, Ldev/flexy/controlcenter/FoldPrefs;->ccBackdropOff()Z
-
-    move-result v4
-
-    if-nez v4, :goto_244
-
     move-object/from16 v0, p0
 
     iget-boolean v4, v0, Ldev/flexy/controlcenter/CCView;->tablet:Z
@@ -11039,14 +10971,6 @@
     move/from16 v7, v18
 
     move/from16 v8, v20
-
-    invoke-static {v6}, Ldev/flexy/controlcenter/FoldPrefs;->band(F)F
-
-    move-result v6
-
-    invoke-static {v7}, Ldev/flexy/controlcenter/FoldPrefs;->band(F)F
-
-    move-result v7
 
     invoke-virtual/range {v4 .. v11}, Ldev/flexy/controlcenter/BackdropPainter;->drawBand(Landroid/graphics/Canvas;FFFFFZ)Z
 
@@ -11112,7 +11036,7 @@
     add-float v18, v4, v5
 
     .line 3339
-    const/high16 v4, -0x3e380000    # -25.0f
+    const/high16 v4, -0x3dc80000    # -46.0f
 
     move-object/from16 v0, p0
 
@@ -11315,11 +11239,6 @@
 
 .method private drawStatusRow(Landroid/graphics/Canvas;Landroid/graphics/Canvas;F)V
     .registers 6
-
-    invoke-static {p3}, Ldev/flexy/controlcenter/FoldPrefs;->ccStatus(F)F
-
-    move-result p3
-
 
     .prologue
     .line 5019
@@ -18987,7 +18906,7 @@
 
     neg-float v1, v1
 
-    const v2, 0x3d958106    # 0.073f
+    const v2, 0x3dcccccd    # 0.1f
 
     div-float/2addr v1, v2
 
@@ -22088,18 +22007,6 @@
 .method private rowsWanted()Z
     .registers 3
 
-    invoke-static {}, Ldev/flexy/controlcenter/FoldPrefs;->rowsOff()Z
-
-    move-result v0
-
-    if-eqz v0, :fold_rows_on
-
-    const/4 v0, 0x0
-
-    return v0
-
-    :fold_rows_on
-
     .prologue
     .line 3652
     sget-boolean v0, Ldev/flexy/controlcenter/CCView;->iosMotion:Z
@@ -22849,22 +22756,6 @@
 
 .method private startSwipe(Landroid/view/MotionEvent;F)V
     .registers 10
-
-    invoke-static {p0, p1, p2}, Ldev/flexy/controlcenter/FoldPrefs;->startToNc(Ldev/flexy/controlcenter/CCView;Landroid/view/MotionEvent;F)Z
-
-    move-result v0
-
-    if-eqz v0, :fold_no_switch
-
-    const/16 v0, 0x8
-
-    iput v0, p0, Ldev/flexy/controlcenter/CCView;->target:I
-
-    invoke-virtual {p0}, Ldev/flexy/controlcenter/CCView;->disallowShade()V
-
-    return-void
-
-    :fold_no_switch
 
     .prologue
     const/4 v1, 0x0
@@ -25558,7 +25449,7 @@
 
     .line 3725
     :cond_2b6
-    const v14, 0x3ef0a3d7    # 0.47f
+    const v14, 0x3f0f5c29    # 0.56f
 
     const/4 v15, 0x0
 
@@ -25570,7 +25461,7 @@
 
     .line 3726
     :cond_2be
-    const v5, 0x3f333333    # 0.7f
+    const v5, 0x3f3851ec    # 0.72f
 
     goto/16 :goto_204
 
@@ -26643,8 +26534,6 @@
 
 .method private up(Landroid/view/MotionEvent;FFZ)V
     .registers 9
-
-    invoke-static {p0, p4}, Ldev/flexy/controlcenter/CcClose;->up(Ldev/flexy/controlcenter/CCView;Z)V
 
     .prologue
     .line 6608
@@ -31940,18 +31829,6 @@
 
 .method public onTouchEvent(Landroid/view/MotionEvent;)Z
     .registers 8
-
-    invoke-static {p0, p1}, Ldev/flexy/controlcenter/FoldPrefs;->ccTouch(Landroid/view/View;Landroid/view/MotionEvent;)Z
-
-    move-result v0
-
-    if-eqz v0, :fold_cc_touch
-
-    const/4 v0, 0x1
-
-    return v0
-
-    :fold_cc_touch
 
     .prologue
     # 3.33: the privacy item and its panel first

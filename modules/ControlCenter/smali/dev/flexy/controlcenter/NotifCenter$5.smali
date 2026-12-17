@@ -3,12 +3,12 @@
 .source "NotifCenter.java"
 
 # interfaces
-.implements Landroid/animation/ValueAnimator$AnimatorUpdateListener;
+.implements Landroid/content/ComponentCallbacks2;
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Ldev/flexy/controlcenter/NotifCenter;->closeTo(FFZ)V
+    value = Ldev/flexy/controlcenter/NotifCenter;-><init>(Landroid/content/Context;)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -20,38 +20,20 @@
 # instance fields
 .field final synthetic this$0:Ldev/flexy/controlcenter/NotifCenter;
 
-.field final synthetic val$from:F
-
-.field final synthetic val$to:F
-
 
 # direct methods
-.method constructor <init>(Ldev/flexy/controlcenter/NotifCenter;FF)V
-    .registers 4
+.method constructor <init>(Ldev/flexy/controlcenter/NotifCenter;)V
+    .registers 2
     .annotation system Ldalvik/annotation/MethodParameters;
         accessFlags = {
-            0x8010,
-            0x1010,
-            0x1010
+            0x8010
         }
         names = {
-            null,
-            null,
             null
         }
     .end annotation
 
-    .annotation system Ldalvik/annotation/Signature;
-        value = {
-            "()V"
-        }
-    .end annotation
-
-    .line 825
-    iput p2, p0, Ldev/flexy/controlcenter/NotifCenter$5;->val$from:F
-
-    iput p3, p0, Ldev/flexy/controlcenter/NotifCenter$5;->val$to:F
-
+    .line 692
     iput-object p1, p0, Ldev/flexy/controlcenter/NotifCenter$5;->this$0:Ldev/flexy/controlcenter/NotifCenter;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -61,42 +43,48 @@
 
 
 # virtual methods
-.method public onAnimationUpdate(Landroid/animation/ValueAnimator;)V
-    .registers 6
+.method public onConfigurationChanged(Landroid/content/res/Configuration;)V
+    .registers 2
 
-    .line 828
-    iget-object v0, p0, Ldev/flexy/controlcenter/NotifCenter$5;->this$0:Ldev/flexy/controlcenter/NotifCenter;
+    .line 708
+    return-void
+.end method
 
-    iget v1, p0, Ldev/flexy/controlcenter/NotifCenter$5;->val$from:F
+.method public onLowMemory()V
+    .registers 2
 
-    iget v2, p0, Ldev/flexy/controlcenter/NotifCenter$5;->val$to:F
+    .line 712
+    const/16 v0, 0x50
 
-    iget v3, p0, Ldev/flexy/controlcenter/NotifCenter$5;->val$from:F
+    invoke-virtual {p0, v0}, Ldev/flexy/controlcenter/NotifCenter$5;->onTrimMemory(I)V
 
-    sub-float/2addr v2, v3
+    .line 713
+    return-void
+.end method
 
-    invoke-virtual {p1}, Landroid/animation/ValueAnimator;->getAnimatedValue()Ljava/lang/Object;
+.method public onTrimMemory(I)V
+    .registers 3
+
+    .line 695
+    const/16 v0, 0xa
+
+    if-ge p1, v0, :cond_5
+
+    return-void
+
+    .line 696
+    :cond_5
+    # getter for: Ldev/flexy/controlcenter/NotifCenter;->MAIN:Landroid/os/Handler;
+    invoke-static {}, Ldev/flexy/controlcenter/NotifCenter;->access$500()Landroid/os/Handler;
 
     move-result-object p1
 
-    check-cast p1, Ljava/lang/Float;
+    new-instance v0, Ldev/flexy/controlcenter/NotifCenter$5$1;
 
-    invoke-virtual {p1}, Ljava/lang/Float;->floatValue()F
+    invoke-direct {v0, p0}, Ldev/flexy/controlcenter/NotifCenter$5$1;-><init>(Ldev/flexy/controlcenter/NotifCenter$5;)V
 
-    move-result p1
+    invoke-virtual {p1, v0}, Landroid/os/Handler;->post(Ljava/lang/Runnable;)Z
 
-    mul-float/2addr v2, p1
-
-    add-float/2addr v1, v2
-
-    # invokes: Ldev/flexy/controlcenter/NotifCenter;->setCloseLift(F)V
-    invoke-static {v0, v1}, Ldev/flexy/controlcenter/NotifCenter;->access$600(Ldev/flexy/controlcenter/NotifCenter;F)V
-
-    .line 829
-    iget-object p1, p0, Ldev/flexy/controlcenter/NotifCenter$5;->this$0:Ldev/flexy/controlcenter/NotifCenter;
-
-    invoke-static {p1}, Ldev/flexy/controlcenter/HiFps;->on(Landroid/view/View;)V
-
-    .line 830
+    .line 704
     return-void
 .end method

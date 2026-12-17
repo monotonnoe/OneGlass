@@ -7,6 +7,4 @@ local.properties
 captures/
 *.apk
 *.keystore
-local/*.apk
-local/*.idsig
 modules/*/out/

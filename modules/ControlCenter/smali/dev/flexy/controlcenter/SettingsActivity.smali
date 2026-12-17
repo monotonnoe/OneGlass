@@ -1435,8 +1435,6 @@
     iget-object v0, p0, Ldev/flexy/controlcenter/SettingsActivity;->rows:Ldev/flexy/controlcenter/Rows;
 
     invoke-static {p0, v0, p1}, Ldev/flexy/controlcenter/Haptics;->mainRow(Ldev/flexy/controlcenter/SettingsActivity;Ldev/flexy/controlcenter/Rows;Landroid/widget/LinearLayout;)V
-    invoke-static {p0, p1}, Ldev/flexy/controlcenter/FoldPrefs;->addSection(Landroid/app/Activity;Landroid/widget/LinearLayout;)V
-
 
     .line 344
     iget-object v0, p0, Ldev/flexy/controlcenter/SettingsActivity;->rows:Ldev/flexy/controlcenter/Rows;

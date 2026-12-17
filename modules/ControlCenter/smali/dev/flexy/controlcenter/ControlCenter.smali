@@ -1513,9 +1513,6 @@
 .method static onSplitState(Landroid/view/View;I)V
     .registers 6
 
-    invoke-static {p0, p1}, Ldev/flexy/controlcenter/FoldPrefs;->onSplitState(Landroid/view/View;I)V
-
-
     .prologue
     const/4 v3, 0x0
 

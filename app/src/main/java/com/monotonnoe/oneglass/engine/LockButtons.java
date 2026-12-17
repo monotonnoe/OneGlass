@@ -282,13 +282,10 @@ final class LockButtons {
         Object parent = view.getParent();
         int width2 = view.getWidth();
         int height2 = view.getHeight();
-        // Landscape too (the unfolded screen): the buttons keep their corners.
-        if (width <= 0 || height <= 0 || width2 <= 0 || height2 <= 0 || !(parent instanceof View)) {
+        if (width <= 0 || height <= width || width2 <= 0 || height2 <= 0 || !(parent instanceof View)) {
             return null;
         }
-        // With the Now Bar: placed by it below (beside it, as tall as it), else One UI's place.
-        int[] bar = nowBar(view) ? Fit.nowBar(view) : null;
-        if (nowBar(view) && bar == null) {
+        if (nowBar(view)) {
             return new float[]{0.0f, 0.0f};
         }
         View view2 = (View) parent;
@@ -314,19 +311,8 @@ final class LockButtons {
         }
         boolean z = right != null ? side(view) == 1 : (((float) i) + f2) + (((float) width2) / 2.0f) > ((float) width) / 2.0f;
         float[] fArr = new float[BUTTON_BLUR];
-        // The iPhone's places in points from the corners (LEFT_X, RIGHT_X and CENTER_Y of
-        // its 393 x 852 pt screen), not fractions of this screen.
-        float u = Fit.unit(view);
-        float cx = z ? width - (1f - RIGHT_X) * 393f * u : LEFT_X * 393f * u;
-        float cy = height - (1f - CENTER_Y) * 852f * u;
-        if (bar != null) {
-            // Centred in the room between the screen's edge and the Now Bar (as far from the
-            // edge as from the bar), on the bar's middle line.
-            cx = z ? (bar[2] + width) / 2f : bar[0] / 2f;
-            cy = (bar[1] + bar[3]) / 2f;
-        }
-        fArr[0] = ((cx - f2) - (width2 / 2.0f)) - i;
-        fArr[1] = ((cy - f) - (height2 / 2.0f)) - i2;
+        fArr[0] = ((((z ? RIGHT_X : LEFT_X) * width) - f2) - (width2 / 2.0f)) - i;
+        fArr[1] = (((CENTER_Y * height) - f) - (height2 / 2.0f)) - i2;
         return fArr;
     }
 
@@ -486,10 +472,7 @@ final class LockButtons {
             } else if (width > iArr[0]) {
                 iArr[0] = width;
             }
-            int[] bar = nowBar(view) ? Fit.nowBar(view) : null;
-            // Beside the Now Bar: as tall as the bar, so the three line up.
-            float full = bar != null ? bar[3] - bar[1] : DIAMETER * Fit.width(view);
-            float width2 = (width * full) / iArr[0];
+            float width2 = (width * (DIAMETER * view.getRootView().getWidth())) / iArr[0];
             float f3 = width2 / 2.0f;
             LockCard lockCard = GLASS.get(view);
             if (lockCard == null) {
@@ -498,7 +481,7 @@ final class LockButtons {
                 GLASS.put(view, lockCard);
             }
             shadow(canvas, f, f2, f3);
-            int blurRadius = blurRadius(Math.round(Fit.width(view)));
+            int blurRadius = blurRadius(view.getRootView().getWidth());
             try {
                 int round = Math.round(width2);
                 glassDrawn = lockCard.draw(canvas, view, Math.round(f - f3), Math.round(f2 - f3), round, round, f3, blurRadius, 100);

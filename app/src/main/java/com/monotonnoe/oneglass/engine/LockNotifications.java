@@ -134,13 +134,6 @@ final class LockNotifications {
 
     /** iOS's collapsed lock screen card on a 360 dp wide screen: 58 dp tall. */
     static final float CARD_HEIGHT_DP = 58f;
-    /**
-     * A card taller than 58 dp for texts that need it (a conversation: its title, the sender
-     * and the message are three lines), as iOS's cards grow with their text; per row, in px.
-     */
-    private static final Map<View, Integer> TALL = new WeakHashMap<>();
-    /** Room above and below the texts: 58 dp less a two-line text's 40 dp. */
-    private static final float TEXT_ROOM_DP = 18f;
     /** A collapsed One UI notification row on the lock screen: up to this tall it is fitted. */
     static final float COLLAPSED_MAX_DP = 110f;
     /** A collapsed notification's content: One UI's is 72 dp; an expanded one's is taller. */
@@ -181,10 +174,8 @@ final class LockNotifications {
                             }
                             float d = v.getResources().getDisplayMetrics().density;
                             int r = (Integer) p.getResult();
-                            int card = Math.max(Math.round(CARD_HEIGHT_DP * d),
-                                    TALL.getOrDefault(v, 0));
-                            if (r <= card || r > COLLAPSED_MAX_DP * d) return;
-                            p.setResult(card);
+                            if (r <= CARD_HEIGHT_DP * d || r > COLLAPSED_MAX_DP * d) return;
+                            p.setResult(Math.round(CARD_HEIGHT_DP * d));
                         }));
                 n += h == null ? 0 : h.size();
             }
@@ -352,11 +343,8 @@ final class LockNotifications {
         // beside the icon), whatever the row's height. Not the expanded one a touch opens
         // (80 dp for a short text, a header and the texts under it: 6.45 took it for
         // collapsed and moved its views as a collapsed one's, askew).
-        // A card grown for its texts (TALL) is as tall as One UI's content then: still collapsed.
-        float collapsedMax = Math.max(CONTENT_COLLAPSED_MAX_DP * d,
-                TALL.getOrDefault(rowView, 0) + 4f * d);
         boolean collapsed = allowed && texts != null && content.getHeight() > 0
-                && content.getHeight() <= collapsedMax
+                && content.getHeight() <= CONTENT_COLLAPSED_MAX_DP * d
                 && !userExpanded(rowView);
         // Laid out in the card at rest, 58 dp from the row's top: not in the part the stack
         // shows now, which it clips and shortens while the cards slide (a quick swipe up):
@@ -369,27 +357,6 @@ final class LockNotifications {
         }
         float cardTop = background.getTop() - contentTop;
         int cardHeight = Math.round(CARD_HEIGHT_DP * d);
-        if (collapsed) {
-            // Texts in more lines than a title and one text (a conversation's sender and
-            // message): the card grows to hold them instead of cutting the last line.
-            int columnId = background.getResources().getIdentifier(
-                    "notification_headerless_view_column", "id", "android");
-            View column = columnId != 0 ? texts.findViewById(columnId) : null;
-            int need = column != null && column.getHeight() > 0
-                    ? Math.round(column.getHeight() + TEXT_ROOM_DP * d) : 0;
-            // A few px over for an ordinary title and text (rounding) keep the 58 dp card.
-            // At most One UI's own collapsed content (75 dp for a conversation): a taller row
-            // makes One UI show the expanded content instead (header with the time, an arrow).
-            int tall = need > cardHeight + 4f * d ? Math.min(need, content.getHeight()) : 0;
-            if (tall <= cardHeight) tall = 0;
-            Integer was = TALL.get(rowView);
-            if (was == null ? tall != 0 : was != tall) {
-                if (tall != 0) TALL.put(rowView, tall);
-                else TALL.remove(rowView);
-                rowView.post(rowView::requestLayout);
-            }
-            if (tall != 0) cardHeight = tall;
-        }
         logLayoutOnce(rowView, content);
         // A notification whose content the lock screen hides (Secure Folder's, private
         // ones): One UI shows its header only, the app's name and time and an arrow. Laid out
@@ -402,7 +369,7 @@ final class LockNotifications {
         boolean headerOnly = allowed && !collapsed && texts == null
                 && appName instanceof android.widget.TextView && appName.isShown()
                 && appName.getWidth() > 0 && content.getHeight() > 0
-                && content.getHeight() <= collapsedMax
+                && content.getHeight() <= CONTENT_COLLAPSED_MAX_DP * d
                 && !userExpanded(rowView) && !hasShownTitle(content);
         boolean compact = collapsed || headerOnly;
         View icon = iconId != 0 ? content.findViewById(iconId) : null;
@@ -508,7 +475,7 @@ final class LockNotifications {
                 titleFont != null ? null : "'wght' " + LockFonts.TITLE_WEIGHT,
                 on && (titleFont != null || semibold != null));
         track(name, on && titleFont != null);
-        float size = Fit.text(content);
+        float size = TEXT_SIZE_OF_WIDTH * content.getWidth();
         resize(name, size, on && size > 0f);
         android.content.res.Resources res = content.getResources();
         for (String id : DIVIDERS) {
@@ -696,7 +663,7 @@ final class LockNotifications {
         track(title, on && titleFont != null);
         track(body, on && textFont != null);
         track(time, on && textFont != null);
-        float size = Fit.text(content);
+        float size = TEXT_SIZE_OF_WIDTH * content.getWidth();
         resize(title, size, on && size > 0f);
         resize(body, size, on && size > 0f);
         resize(time, size, on && size > 0f);
@@ -714,9 +681,8 @@ final class LockNotifications {
                 }
                 v = p instanceof View ? (View) p : null;
             }
-            // Its right edge 16 dp in from the card's right (left of a picture there), on the
-            // title's line.
-            float tx = on ? Fit.timeRight(content, d) - (x + time.getWidth()) : 0f;
+            // Its right edge 16 dp in from the card's right, on the title's line.
+            float tx = on ? content.getWidth() - 16f * d - (x + time.getWidth()) : 0f;
             move(time, 1f, Math.max(0f, tx), 0f, on);
         }
         lastCount = countAfterTitle(content, title, time, textFont, size, d, on);
