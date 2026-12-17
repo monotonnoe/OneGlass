@@ -24,6 +24,7 @@ import android.graphics.Shader;
  * <p>3.38: that tint reaches the glass's very edge (it stopped 0.4 % short of it, a grey ring
  * along the edge and round the corners), is stronger (0.7, the background showed through in
  * patches), and the expanded player (opened by a long press, MediaExpanded) gets it too.
+ * <p>3.39: the small tiles' glow too reaches the glass's edge (the same grey ring).
  */
 final class ArtGlow {
     private static final float CX = 0.25f;
@@ -150,11 +151,11 @@ final class ArtGlow {
             PAINT.setShader(shader);
             PAINT.setAlpha(Math.round(255f * Math.min(1f, alpha)));
             int save = c.save();
-            float in = Math.min(w, h) * 0.004f;
             // 3.17: the glass's own outline (its continuous corner, at its radius): a plain
             // round rect stood out past the glass along the edges and fell short at the corner.
-            IN.set(tile.left + in, tile.top + in, tile.right - in, tile.bottom - in);
-            Capsule.path(CLIP, IN, Math.max(0f, r - in));
+            // 3.39: right on that outline, no inset (it left a grey ring along the edge).
+            IN.set(tile);
+            Capsule.path(CLIP, IN, Math.max(0f, r));
             c.clipPath(CLIP);
             c.drawRect(tile, PAINT);
             c.restoreToCount(save);
