@@ -608,134 +608,14 @@
 .end method
 
 .method private drawExtras(Landroid/graphics/Canvas;Ldev/flexy/controlcenter/CCView;FFZZI)F
-    .registers 17
+    .registers 9
 
-    .prologue
-    .line 514
-    invoke-virtual {p2}, Ldev/flexy/controlcenter/CCView;->pt()F
+    # 3.34: StatusBattery.extras draws the alarm and headphones as before, plus the headset's battery
+    invoke-static/range {p1 .. p7}, Ldev/flexy/controlcenter/StatusBattery;->extras(Landroid/graphics/Canvas;Ldev/flexy/controlcenter/CCView;FFZZI)F
 
-    move-result v8
-
-    .line 516
-    if-eqz p6, :cond_62
-
-    .line 517
-    sget-object v0, Ldev/flexy/controlcenter/StatusRow;->INK_ALARM:[F
-
-    const/4 v1, 0x0
-
-    aget v0, v0, v1
-
-    mul-float v4, v0, v8
-
-    .line 518
-    const-string v1, "status.alarm"
-
-    const/high16 v0, 0x40000000    # 2.0f
-
-    div-float v0, v4, v0
-
-    sub-float v2, p3, v0
-
-    const v0, -0x40c7ae14    # -0.72f
-
-    mul-float/2addr v0, v8
-
-    add-float v3, p4, v0
-
-    sget-object v0, Ldev/flexy/controlcenter/StatusRow;->INK_ALARM:[F
-
-    const/4 v5, 0x1
-
-    aget v0, v0, v5
-
-    mul-float v5, v0, v8
-
-    move-object v0, p1
-
-    move/from16 v6, p7
-
-    invoke-static/range {v0 .. v6}, Ldev/flexy/controlcenter/Glyphs;->drawInkFit(Landroid/graphics/Canvas;Ljava/lang/String;FFFFI)V
-
-    .line 520
-    const v0, 0x40d0a3d7    # 6.52f
-
-    mul-float/2addr v0, v8
-
-    add-float/2addr v0, v4
-
-    sub-float v7, p3, v0
-
-    .line 522
-    :goto_2f
-    if-eqz p5, :cond_60
-
-    .line 523
-    sget-object v0, Ldev/flexy/controlcenter/StatusRow;->INK_HEADPHONES:[F
-
-    const/4 v1, 0x0
-
-    aget v0, v0, v1
-
-    mul-float v4, v0, v8
-
-    .line 524
-    const-string v1, "route.headphones"
-
-    const/high16 v0, 0x40000000    # 2.0f
-
-    div-float v0, v4, v0
-
-    sub-float v2, v7, v0
-
-    const v0, -0x418a3d71    # -0.24f
-
-    mul-float/2addr v0, v8
-
-    add-float v3, p4, v0
-
-    sget-object v0, Ldev/flexy/controlcenter/StatusRow;->INK_HEADPHONES:[F
-
-    const/4 v5, 0x1
-
-    aget v0, v0, v5
-
-    mul-float v5, v0, v8
-
-    move-object v0, p1
-
-    move/from16 v6, p7
-
-    invoke-static/range {v0 .. v6}, Ldev/flexy/controlcenter/Glyphs;->drawInkFit(Landroid/graphics/Canvas;Ljava/lang/String;FFFFI)V
-
-    .line 526
-    const v0, 0x40d0a3d7    # 6.52f
-
-    mul-float/2addr v0, v8
-
-    add-float/2addr v0, v4
-
-    sub-float v0, v7, v0
-
-    .line 528
-    :goto_5a
-    const v1, 0x40d0a3d7    # 6.52f
-
-    mul-float/2addr v1, v8
-
-    add-float/2addr v0, v1
+    move-result v0
 
     return v0
-
-    :cond_60
-    move v0, v7
-
-    goto :goto_5a
-
-    :cond_62
-    move v7, p3
-
-    goto :goto_2f
 .end method
 
 .method private drawRight(Landroid/graphics/Canvas;Ldev/flexy/controlcenter/CCView;Ldev/flexy/controlcenter/Controls$State;FFFI)F

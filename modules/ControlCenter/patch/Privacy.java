@@ -37,10 +37,13 @@ import java.util.Map;
  * line, then one row per app: its icon (20 pt), its name (15 pt) and, from the panel's middle, the circle and what it
  * used ("Location, recently"); a tap anywhere closes it.</li>
  * </ul>
- * The data are the system's app ops (SystemUI may read them): camera, microphone and location, in use now or used in
- * the last five minutes, by apps that have a launcher icon (system services left out).
+ * The data are the system's app ops (SystemUI may read them): camera and microphone in use now or used in the last
+ * five minutes, location in use now, by apps that have a launcher icon (system services left out).
  * CCView.onDraw goes through onDraw(), the power button's drawing is followed by drawRow(), CCView.onTouchEvent asks
  * touch() first and StatusRow.draw asks statusArrow() for the location arrow left of its right-hand icons.
+ * <p>3.34: location counts only while it is in use now: an app holds a location request (the monitor_location ops
+ * run) or got a fix in the last few seconds; no "recently" for it. The row fades in and out (ease in-out) instead of
+ * popping, so it goes away smoothly when the app stops tracking.
  */
 final class Privacy {
     static final int CAMERA = 0;
@@ -50,9 +53,16 @@ final class Privacy {
     private static final String[] OPS = {
         "android:camera", "android:record_audio", "android:fine_location", "android:coarse_location",
     };
+    private static final String[] OPS_MONITOR = {
+        "android:camera", "android:record_audio", "android:fine_location", "android:coarse_location",
+        "android:monitor_location", "android:monitor_location_high_power",
+    };
+    /** A location fix this recent still counts as in use (apps that ask every few seconds stay shown). */
+    private static final long LOCATION_NOTED_MS = 8000L;
+    private static final long FADE_IN_MS = 260L;
+    private static final long FADE_OUT_MS = 520L;
     private static final long RECENT_MS = 5L * 60L * 1000L;
-    private static final long ARROW_MS = 30L * 1000L;
-    private static final long QUERY_MS = 1500L;
+    private static final long QUERY_MS = 1000L;
     private static final int OP_FLAGS_ALL = 0x1f;
 
     private static final int[] COLOR = {0xff30d158, 0xffff9f0a, 0xff0a84ff};
@@ -107,6 +117,20 @@ final class Privacy {
     private static volatile boolean asking;
     private static WeakReference<CCView> viewRef = new WeakReference<>(null);
     private static boolean glyphsAdded;
+
+    private static Use rowUse;
+    private static float rowA;
+    private static long rowAt;
+    private static final Runnable REFRESH = new Runnable() {
+        @Override
+        public void run() {
+            CCView view = viewRef.get();
+            if (view != null) {
+                view.refresh();
+            }
+        }
+    };
+    private static boolean monitorOps = true;
 
     private static final RectF rowHit = new RectF();
     private static boolean rowShown;
@@ -187,7 +211,18 @@ final class Privacy {
     private static List<Use> query(Context ctx) throws Exception {
         AppOpsManager ao = ctx.getSystemService(AppOpsManager.class);
         Method m = AppOpsManager.class.getMethod("getPackagesForOps", String[].class);
-        List<?> list = (List<?>) m.invoke(ao, (Object) OPS);
+        List<?> list;
+        if (monitorOps) {
+            try {
+                list = (List<?>) m.invoke(ao, (Object) OPS_MONITOR);
+            } catch (Throwable th) {
+                monitorOps = false;
+                XLog.e("privacy monitor ops", th);
+                list = (List<?>) m.invoke(ao, (Object) OPS);
+            }
+        } else {
+            list = (List<?>) m.invoke(ao, (Object) OPS);
+        }
         long now = System.currentTimeMillis();
         Map<String, Use> byKey = new HashMap<>();
         if (list != null) {
@@ -210,7 +245,15 @@ final class Privacy {
                     int type = op.endsWith("camera") ? CAMERA : op.endsWith("record_audio") ? MIC : LOCATION;
                     boolean active = Boolean.TRUE.equals(call(oe, "isRunning"));
                     long last = lastAccess(oe);
-                    if (!active && (last <= 0 || now - last > RECENT_MS)) {
+                    if (type == LOCATION) {
+                        // only now: a running request, or a fix delivered a moment ago (the monitor ops only run)
+                        if (!active && !op.contains("monitor") && last > 0 && now - last <= LOCATION_NOTED_MS) {
+                            active = true;
+                        }
+                        if (!active) {
+                            continue;
+                        }
+                    } else if (!active && (last <= 0 || now - last > RECENT_MS)) {
                         continue;
                     }
                     String key = pkg + "|" + type;
@@ -385,11 +428,41 @@ final class Privacy {
             addGlyphs();
             ask(v);
             List<Use> list = uses;
-            if (list.isEmpty() || v.landscape()) {
+            Use top = list.isEmpty() ? null : list.get(0);
+            if (top != null) {
+                rowUse = top;
+            }
+            float target = top != null ? 1.0f : 0.0f;
+            long now = SystemClock.uptimeMillis();
+            if (v.privacyShown() <= 0.01f || v.landscape()) {
+                // not on screen: no fade, the row is simply there or not when it opens
+                rowA = target;
+            } else if (rowA != target) {
+                long dt = rowAt == 0L ? 0L : Math.min(50L, now - rowAt);
+                rowA = target > rowA ? Math.min(target, rowA + dt / (float) FADE_IN_MS)
+                        : Math.max(target, rowA - dt / (float) FADE_OUT_MS);
+            }
+            if (rowA != target) {
+                // the content is recorded once and replayed: record it again next frame
+                rowAt = now;
+                if (viewRef.get() != v) {
+                    viewRef = new WeakReference<>(v);
+                }
+                v.removeCallbacks(REFRESH);
+                v.postOnAnimation(REFRESH);
+            } else {
+                rowAt = 0L;
+            }
+            if (rowA <= 0.0f) {
+                rowUse = null;
+            }
+            Use u = rowUse;
+            if (u == null || v.landscape()) {
                 rowShown = false;
                 return;
             }
-            Use u = list.get(0);
+            float k = rowA * rowA * (3.0f - 2.0f * rowA);
+            alpha *= k;
             float pt = v.pt();
             float cy = v.sy(ROW_Y);
             float cx = v.sx(ROW_CX);
@@ -407,7 +480,7 @@ final class Privacy {
             Glyphs.drawInkFit(c, "chevron.right", tx + tw + GAP * pt + CHEVRON_W * pt / 2.0f, cy,
                     CHEVRON_W * pt, CHEVRON_H * pt, Style.alpha(CHEVRON, alpha));
             rowHit.set(x - 8.0f * pt, cy - 16.0f * pt, x + total + 8.0f * pt, cy + 16.0f * pt);
-            rowShown = alpha > 0.5f;
+            rowShown = top != null && alpha > 0.5f;
         } catch (Throwable th) {
             rowShown = false;
             XLog.e("privacy row", th);
@@ -539,15 +612,14 @@ final class Privacy {
     // ---- status row ----
 
     /**
-     * StatusRow.draw, left of the right-hand icons: the location arrow while an app uses location (or did in the last
-     * 30 s), 11 x 10.5 pt, 7.7 pt before the icons, as on the iPad. Returns the new left edge.
+     * StatusRow.draw, left of the right-hand icons: the location arrow while an app uses location now, 11 x 10.5 pt,
+     * 7.7 pt before the icons, as on the iPad. Returns the new left edge.
      */
     static float statusArrow(Canvas c, CCView v, float left, float cy, int color) {
         try {
-            long now = System.currentTimeMillis();
             boolean on = false;
             for (Use u : uses) {
-                if (u.type == LOCATION && (u.active || now - u.last < ARROW_MS)) {
+                if (u.type == LOCATION && u.active) {
                     on = true;
                     break;
                 }

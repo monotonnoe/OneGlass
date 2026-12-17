@@ -17,6 +17,10 @@ import android.graphics.RectF;
  * battery with a 0.072 H gap all round (iOS draws it that way, the background shows through the outline).</li>
  * </ul>
  * StatusRow.drawBattery calls draw() in place of its old body.
+ * <p>3.34: StatusRow.drawExtras calls extras() in place of its old body: the same alarm and headphones, and right of
+ * the headphones the iPad's small upright battery of the connected Bluetooth headset (HeadsetBattery): on the iPad it is
+ * 8 x 20 px with the cap (body 18 px, 1 px outline, the cap 4 x 1 px), the level filled from the bottom 1 px inside,
+ * 4 px after the headphones; scaled here by our battery's height (13.4 / 14 pt).
  */
 final class StatusBattery {
     private static final int EMPTY = 0x80ffffff;
@@ -52,7 +56,90 @@ final class StatusBattery {
         CLEAR.setStrokeJoin(Paint.Join.ROUND);
     }
 
+    // the headset's battery, pt
+    private static final float MINI_W = 3.83f;
+    private static final float MINI_BODY_H = 8.62f;
+    private static final float MINI_CAP_W = 1.91f;
+    private static final float MINI_CAP_H = 0.62f;
+    private static final float MINI_STROKE = 0.48f;
+    private static final float MINI_R = 0.72f;
+    private static final float MINI_INSET = 0.96f;
+    private static final float MINI_GAP = 1.91f;
+    private static final float MINI_DY = -0.48f;
+    // StatusRow's own values
+    private static final float EXTRA_GAP = 6.52f;
+    private static final float[] INK_ALARM = {10.85f, 11.9f};
+    private static final float ALARM_DY = -0.72f;
+    private static final float[] INK_HEADPHONES = {11.73f, 12.08f};
+    private static final float HEADPHONES_DY = -0.24f;
+
+    private static final Paint LINE = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private static final RectF MINI = new RectF();
+
+    static {
+        LINE.setStyle(Paint.Style.STROKE);
+    }
+
     private StatusBattery() {
+    }
+
+    /** StatusRow.drawExtras: right to left the alarm, the headset's battery and the headphones; the left edge back. */
+    static float extras(Canvas c, CCView v, float right, float cy, boolean headphones, boolean alarm, int color) {
+        float pt = v.pt();
+        float x = right;
+        float left = right;
+        if (alarm) {
+            float w = INK_ALARM[0] * pt;
+            Glyphs.drawInkFit(c, "status.alarm", x - w / 2.0f, cy + ALARM_DY * pt, w, INK_ALARM[1] * pt, color);
+            left = x - w;
+            x = left - EXTRA_GAP * pt;
+        }
+        if (headphones) {
+            int level = -1;
+            try {
+                level = HeadsetBattery.level(v);
+            } catch (Throwable th) {
+                XLog.e("headset battery", th);
+            }
+            if (level >= 0) {
+                mini(c, pt, x, cy + MINI_DY * pt, level, color);
+                x -= (MINI_W + MINI_GAP) * pt;
+            }
+            float w = INK_HEADPHONES[0] * pt;
+            Glyphs.drawInkFit(c, "route.headphones", x - w / 2.0f, cy + HEADPHONES_DY * pt, w,
+                    INK_HEADPHONES[1] * pt, color);
+            left = x - w;
+        }
+        return left;
+    }
+
+    /** The upright battery, its right edge at right, centred (with the cap) on cy. */
+    private static void mini(Canvas c, float pt, float right, float cy, int level, int color) {
+        float w = MINI_W * pt;
+        float bodyH = MINI_BODY_H * pt;
+        float capH = MINI_CAP_H * pt;
+        float top = cy - (bodyH + capH) / 2.0f + capH;
+        float left = right - w;
+        float s = Math.max(1.0f, MINI_STROKE * pt);
+        LINE.setStrokeWidth(s);
+        LINE.setColor(color);
+        MINI.set(left + s / 2.0f, top + s / 2.0f, right - s / 2.0f, top + bodyH - s / 2.0f);
+        float r = MINI_R * pt;
+        c.drawRoundRect(MINI, r, r, LINE);
+        float capW = MINI_CAP_W * pt;
+        float mid = left + w / 2.0f;
+        MINI.set(mid - capW / 2.0f, top - capH, mid + capW / 2.0f, top + s / 2.0f);
+        float cr = capH * 0.6f;
+        c.drawRoundRect(MINI, cr, cr, paint(color));
+        float in = MINI_INSET * pt;
+        float innerTop = top + in;
+        float innerBottom = top + bodyH - in;
+        float lv = Math.max(0, Math.min(100, level)) / 100.0f;
+        if (lv > 0.0f) {
+            float ft = innerBottom - (innerBottom - innerTop) * Math.max(lv, 0.08f);
+            MINI.set(left + in, ft, right - in, innerBottom);
+            c.drawRect(MINI, paint(color));
+        }
     }
 
     static void draw(Canvas canvas, CCView cc, RectF box, Controls.State state, float alpha) {
