@@ -37,8 +37,8 @@ import java.util.Map;
  * line, then one row per app: its icon (20 pt), its name (15 pt) and, from the panel's middle, the circle and what it
  * used ("Location, recently"); a tap anywhere closes it.</li>
  * </ul>
- * The data are the system's app ops (SystemUI may read them): camera and microphone in use now or used in the last
- * five minutes, location in use now, by apps that have a launcher icon (system services left out).
+ * The data are the system's app ops (SystemUI may read them): camera, microphone and location in use now (3.34: no
+ * "recently" any more, as the system's own indicator), by apps that have a launcher icon (system services left out).
  * CCView.onDraw goes through onDraw(), the power button's drawing is followed by drawRow(), CCView.onTouchEvent asks
  * touch() first and StatusRow.draw asks statusArrow() for the location arrow left of its right-hand icons.
  * <p>3.34: location counts only while it is in use now: an app holds a location request (the monitor_location ops
@@ -61,7 +61,6 @@ final class Privacy {
     private static final long LOCATION_NOTED_MS = 8000L;
     private static final long FADE_IN_MS = 260L;
     private static final long FADE_OUT_MS = 520L;
-    private static final long RECENT_MS = 5L * 60L * 1000L;
     private static final long QUERY_MS = 1000L;
     private static final int OP_FLAGS_ALL = 0x1f;
 
@@ -185,6 +184,11 @@ final class Privacy {
                         XLog.e("privacy query", th);
                     } finally {
                         asking = false;
+                        final CCView view = viewRef.get();
+                        if (view != null) {
+                            // the Control Center may sit still and draw nothing: keep asking while it shows
+                            view.post(POLL_LATER);
+                        }
                     }
                 }
             });
@@ -193,6 +197,27 @@ final class Privacy {
             XLog.e("privacy thread", th);
         }
     }
+
+    private static final Runnable POLL = new Runnable() {
+        @Override
+        public void run() {
+            CCView view = viewRef.get();
+            if (view != null && view.isAttachedToWindow() && view.privacyShown() > 0.0f) {
+                ask(view);
+            }
+        }
+    };
+
+    private static final Runnable POLL_LATER = new Runnable() {
+        @Override
+        public void run() {
+            CCView view = viewRef.get();
+            if (view != null) {
+                view.removeCallbacks(POLL);
+                view.postDelayed(POLL, QUERY_MS + 50L);
+            }
+        }
+    };
 
     private static boolean same(List<Use> a, List<Use> b) {
         if (a.size() != b.size()) {
@@ -253,7 +278,8 @@ final class Privacy {
                         if (!active) {
                             continue;
                         }
-                    } else if (!active && (last <= 0 || now - last > RECENT_MS)) {
+                    } else if (!active) {
+                        // 3.34: camera and microphone only while in use, as the system's own indicator
                         continue;
                     }
                     String key = pkg + "|" + type;

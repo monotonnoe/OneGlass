@@ -21,7 +21,7 @@
 .method constructor <init>()V
     .registers 1
 
-    .line 124
+    .line 123
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -32,7 +32,7 @@
 .method public run()V
     .registers 2
 
-    .line 127
+    .line 126
     # getter for: Ldev/flexy/controlcenter/Privacy;->viewRef:Ljava/lang/ref/WeakReference;
     invoke-static {}, Ldev/flexy/controlcenter/Privacy;->access$000()Ljava/lang/ref/WeakReference;
 
@@ -44,13 +44,13 @@
 
     check-cast v0, Ldev/flexy/controlcenter/CCView;
 
-    .line 128
+    .line 127
     if-eqz v0, :cond_f
 
-    .line 129
+    .line 128
     invoke-virtual {v0}, Ldev/flexy/controlcenter/CCView;->refresh()V
 
-    .line 131
+    .line 130
     :cond_f
     return-void
 .end method

@@ -109,11 +109,13 @@
 
 .field private static final PANEL_R:F = 375.25f
 
+.field private static final POLL:Ljava/lang/Runnable;
+
+.field private static final POLL_LATER:Ljava/lang/Runnable;
+
 .field private static final QUERY_MS:J = 0x3e8L
 
 .field private static final R:Landroid/graphics/RectF;
-
-.field private static final RECENT_MS:J = 0x493e0L
 
 .field private static final REFRESH:Ljava/lang/Runnable;
 
@@ -220,7 +222,7 @@
 
     sput-object v0, Ldev/flexy/controlcenter/Privacy;->OPS_MONITOR:[Ljava/lang/String;
 
-    .line 68
+    .line 67
     const/16 v0, -0x60f6
 
     const v1, -0xf57b01
@@ -233,7 +235,7 @@
 
     sput-object v0, Ldev/flexy/controlcenter/Privacy;->COLOR:[I
 
-    .line 69
+    .line 68
     const-string v0, "mic.fill"
 
     const-string v1, "location.fill"
@@ -246,20 +248,20 @@
 
     sput-object v0, Ldev/flexy/controlcenter/Privacy;->GLYPH:[Ljava/lang/String;
 
-    .line 71
+    .line 70
     const/4 v0, 0x2
 
     new-array v1, v0, [F
 
-    fill-array-data v1, :array_94
+    fill-array-data v1, :array_a2
 
     new-array v2, v0, [F
 
-    fill-array-data v2, :array_9c
+    fill-array-data v2, :array_aa
 
     new-array v0, v0, [F
 
-    fill-array-data v0, :array_a4
+    fill-array-data v0, :array_b2
 
     filled-new-array {v1, v2, v0}, [[F
 
@@ -267,35 +269,35 @@
 
     sput-object v0, Ldev/flexy/controlcenter/Privacy;->INK:[[F
 
-    .line 110
+    .line 109
     invoke-static {}, Ljava/util/Collections;->emptyList()Ljava/util/List;
 
     move-result-object v0
 
     sput-object v0, Ldev/flexy/controlcenter/Privacy;->uses:Ljava/util/List;
 
-    .line 111
+    .line 110
     new-instance v0, Ljava/util/HashMap;
 
     invoke-direct {v0}, Ljava/util/HashMap;-><init>()V
 
     sput-object v0, Ldev/flexy/controlcenter/Privacy;->LAUNCHABLE:Ljava/util/Map;
 
-    .line 112
+    .line 111
     new-instance v0, Ljava/util/HashMap;
 
     invoke-direct {v0}, Ljava/util/HashMap;-><init>()V
 
     sput-object v0, Ldev/flexy/controlcenter/Privacy;->LABELS:Ljava/util/Map;
 
-    .line 113
+    .line 112
     new-instance v0, Ljava/util/HashMap;
 
     invoke-direct {v0}, Ljava/util/HashMap;-><init>()V
 
     sput-object v0, Ldev/flexy/controlcenter/Privacy;->ICONS:Ljava/util/Map;
 
-    .line 118
+    .line 117
     new-instance v0, Ljava/lang/ref/WeakReference;
 
     const/4 v1, 0x0
@@ -304,56 +306,70 @@
 
     sput-object v0, Ldev/flexy/controlcenter/Privacy;->viewRef:Ljava/lang/ref/WeakReference;
 
-    .line 124
+    .line 123
     new-instance v0, Ldev/flexy/controlcenter/Privacy$1;
 
     invoke-direct {v0}, Ldev/flexy/controlcenter/Privacy$1;-><init>()V
 
     sput-object v0, Ldev/flexy/controlcenter/Privacy;->REFRESH:Ljava/lang/Runnable;
 
-    .line 133
+    .line 132
     const/4 v0, 0x1
 
     sput-boolean v0, Ldev/flexy/controlcenter/Privacy;->monitorOps:Z
 
-    .line 135
+    .line 134
     new-instance v0, Landroid/graphics/RectF;
 
     invoke-direct {v0}, Landroid/graphics/RectF;-><init>()V
 
     sput-object v0, Ldev/flexy/controlcenter/Privacy;->rowHit:Landroid/graphics/RectF;
 
-    .line 142
+    .line 141
     new-instance v0, Landroid/graphics/RectF;
 
     invoke-direct {v0}, Landroid/graphics/RectF;-><init>()V
 
     sput-object v0, Ldev/flexy/controlcenter/Privacy;->R:Landroid/graphics/RectF;
 
-    .line 143
+    .line 142
     new-instance v0, Landroid/graphics/Path;
 
     invoke-direct {v0}, Landroid/graphics/Path;-><init>()V
 
     sput-object v0, Ldev/flexy/controlcenter/Privacy;->CLIP:Landroid/graphics/Path;
 
+    .line 201
+    new-instance v0, Ldev/flexy/controlcenter/Privacy$3;
+
+    invoke-direct {v0}, Ldev/flexy/controlcenter/Privacy$3;-><init>()V
+
+    sput-object v0, Ldev/flexy/controlcenter/Privacy;->POLL:Ljava/lang/Runnable;
+
+    .line 211
+    new-instance v0, Ldev/flexy/controlcenter/Privacy$4;
+
+    invoke-direct {v0}, Ldev/flexy/controlcenter/Privacy$4;-><init>()V
+
+    sput-object v0, Ldev/flexy/controlcenter/Privacy;->POLL_LATER:Ljava/lang/Runnable;
+
     return-void
 
     nop
 
-    :array_94
+    :array_a2
     .array-data 4
         0x41280000    # 10.5f
         0x40e00000    # 7.0f
     .end array-data
 
-    :array_9c
+    :array_aa
     .array-data 4
         0x40e00000    # 7.0f
         0x41280000    # 10.5f
     .end array-data
 
-    :array_a4
+    :array_b2
     .array-data 4
         0x41100000    # 9.0f
         0x41080000    # 8.5f
@@ -363,10 +379,10 @@
 .method private constructor <init>()V
     .registers 1
 
-    .line 145
+    .line 144
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    .line 146
+    .line 145
     return-void
 .end method
 
@@ -433,10 +449,37 @@
     return p0
 .end method
 
+.method static synthetic access$500()Ljava/lang/Runnable;
+    .registers 1
+
+    .line 48
+    sget-object v0, Ldev/flexy/controlcenter/Privacy;->POLL_LATER:Ljava/lang/Runnable;
+
+    return-object v0
+.end method
+
+.method static synthetic access$600(Ldev/flexy/controlcenter/CCView;)V
+    .registers 1
+
+    .line 48
+    invoke-static {p0}, Ldev/flexy/controlcenter/Privacy;->ask(Ldev/flexy/controlcenter/CCView;)V
+
+    return-void
+.end method
+
+.method static synthetic access$700()Ljava/lang/Runnable;
+    .registers 1
+
+    .line 48
+    sget-object v0, Ldev/flexy/controlcenter/Privacy;->POLL:Ljava/lang/Runnable;
+
+    return-object v0
+.end method
+
 .method private static addGlyphs()V
     .registers 8
 
-    .line 347
+    .line 373
     const-string v0, "video.fill"
 
     const-string v1, "location.fill"
@@ -447,16 +490,16 @@
 
     if-eqz v3, :cond_b
 
-    .line 348
+    .line 374
     return-void
 
-    .line 350
+    .line 376
     :cond_b
     const/4 v3, 0x1
 
     sput-boolean v3, Ldev/flexy/controlcenter/Privacy;->glyphsAdded:Z
 
-    .line 352
+    .line 378
     :try_start_e
     const-string v4, "privacy.hand"
 
@@ -468,19 +511,19 @@
 
     invoke-static {v4, v3, v5, v7, v6}, Ldev/flexy/controlcenter/GlyphData;->add(Ljava/lang/String;ZLjava/lang/String;Ljava/lang/String;F)V
 
-    .line 353
+    .line 379
     invoke-static {v2}, Ldev/flexy/controlcenter/GlyphData;->has(Ljava/lang/String;)Z
 
     move-result v4
 
     if-nez v4, :cond_22
 
-    .line 354
+    .line 380
     const-string v4, "M395-435q-35-35-35-85v-240q0-50 35-85t85-35q50 0 85 35t35 85v240q0 50-35 85t-85 35q-50 0-85-35Zm45 275v-83q-92-13-157.5-78T203-479q-2-17 9-29t28-12q17 0 28.5 11.5T284-480q14 70 69.5 115T480-320q72 0 127-45.5T676-480q4-17 15.5-28.5T720-520q17 0 28 12t9 29q-14 91-79 157t-158 79v83q0 17-11.5 28.5T480-120q-17 0-28.5-11.5T440-160Z"
 
     invoke-static {v2, v3, v4, v7, v6}, Ldev/flexy/controlcenter/GlyphData;->add(Ljava/lang/String;ZLjava/lang/String;Ljava/lang/String;F)V
 
-    .line 356
+    .line 382
     :cond_22
     invoke-static {v1}, Ldev/flexy/controlcenter/GlyphData;->has(Ljava/lang/String;)Z
 
@@ -488,12 +531,12 @@
 
     if-nez v2, :cond_2d
 
-    .line 357
+    .line 383
     const-string v2, "M402-402 143-507q-13-5-19-15.5t-6-21.5q0-11 6.5-21.5T144-581l614-228q12-5 23-2t19 11q8 8 11 19t-2 23L581-144q-5 13-15.5 19.5T544-118q-11 0-21.5-6T507-143L402-402Z"
 
     invoke-static {v1, v3, v2, v7, v6}, Ldev/flexy/controlcenter/GlyphData;->add(Ljava/lang/String;ZLjava/lang/String;Ljava/lang/String;F)V
 
-    .line 359
+    .line 385
     :cond_2d
     invoke-static {v0}, Ldev/flexy/controlcenter/GlyphData;->has(Ljava/lang/String;)Z
 
@@ -501,27 +544,27 @@
 
     if-nez v1, :cond_38
 
-    .line 360
+    .line 386
     const-string v1, "M160-160q-33 0-56.5-23.5T80-240v-480q0-33 23.5-56.5T160-800h480q33 0 56.5 23.5T720-720v180l126-126q10-10 22-5t12 19v344q0 14-12 19t-22-5L720-420v180q0 33-23.5 56.5T640-160H160Z"
 
     invoke-static {v0, v3, v1, v7, v6}, Ldev/flexy/controlcenter/GlyphData;->add(Ljava/lang/String;ZLjava/lang/String;Ljava/lang/String;F)V
     :try_end_38
     .catchall {:try_start_e .. :try_end_38} :catchall_39
 
-    .line 364
+    .line 390
     :cond_38
     goto :goto_3f
 
-    .line 362
+    .line 388
     :catchall_39
     move-exception v0
 
-    .line 363
+    .line 389
     const-string v1, "privacy glyphs"
 
     invoke-static {v1, v0}, Ldev/flexy/controlcenter/XLog;->e(Ljava/lang/String;Ljava/lang/Throwable;)V
 
-    .line 365
+    .line 391
     :goto_3f
     return-void
 .end method
@@ -529,12 +572,12 @@
 .method private static ask(Ldev/flexy/controlcenter/CCView;)V
     .registers 7
 
-    .line 151
+    .line 150
     invoke-static {}, Landroid/os/SystemClock;->uptimeMillis()J
 
     move-result-wide v0
 
-    .line 152
+    .line 151
     sget-boolean v2, Ldev/flexy/controlcenter/Privacy;->asking:Z
 
     if-nez v2, :cond_6a
@@ -551,23 +594,23 @@
 
     goto :goto_6a
 
-    .line 155
+    .line 154
     :cond_13
     sput-wide v0, Ldev/flexy/controlcenter/Privacy;->askedAt:J
 
-    .line 156
+    .line 155
     const/4 v0, 0x1
 
     sput-boolean v0, Ldev/flexy/controlcenter/Privacy;->asking:Z
 
-    .line 157
+    .line 156
     new-instance v0, Ljava/lang/ref/WeakReference;
 
     invoke-direct {v0, p0}, Ljava/lang/ref/WeakReference;-><init>(Ljava/lang/Object;)V
 
     sput-object v0, Ldev/flexy/controlcenter/Privacy;->viewRef:Ljava/lang/ref/WeakReference;
 
-    .line 158
+    .line 157
     invoke-virtual {p0}, Ldev/flexy/controlcenter/CCView;->getContext()Landroid/content/Context;
 
     move-result-object v0
@@ -578,7 +621,7 @@
 
     if-eqz v0, :cond_32
 
-    .line 159
+    .line 158
     invoke-virtual {p0}, Ldev/flexy/controlcenter/CCView;->getContext()Landroid/content/Context;
 
     move-result-object p0
@@ -594,14 +637,14 @@
 
     move-result-object p0
 
-    .line 161
+    .line 160
     :goto_36
     :try_start_36
     sget-object v0, Ldev/flexy/controlcenter/Privacy;->bg:Landroid/os/Handler;
 
     if-nez v0, :cond_55
 
-    .line 162
+    .line 161
     new-instance v0, Landroid/os/HandlerThread;
 
     const-string v1, "cc-privacy"
@@ -610,12 +653,12 @@
 
     sput-object v0, Ldev/flexy/controlcenter/Privacy;->thread:Landroid/os/HandlerThread;
 
-    .line 163
+    .line 162
     sget-object v0, Ldev/flexy/controlcenter/Privacy;->thread:Landroid/os/HandlerThread;
 
     invoke-virtual {v0}, Landroid/os/HandlerThread;->start()V
 
-    .line 164
+    .line 163
     new-instance v0, Landroid/os/Handler;
 
     sget-object v1, Ldev/flexy/controlcenter/Privacy;->thread:Landroid/os/HandlerThread;
@@ -628,7 +671,7 @@
 
     sput-object v0, Ldev/flexy/controlcenter/Privacy;->bg:Landroid/os/Handler;
 
-    .line 166
+    .line 165
     :cond_55
     sget-object v0, Ldev/flexy/controlcenter/Privacy;->bg:Landroid/os/Handler;
 
@@ -640,28 +683,28 @@
     :try_end_5f
     .catchall {:try_start_36 .. :try_end_5f} :catchall_60
 
-    .line 194
+    .line 198
     goto :goto_69
 
-    .line 191
+    .line 195
     :catchall_60
     move-exception p0
 
-    .line 192
+    .line 196
     const/4 v0, 0x0
 
     sput-boolean v0, Ldev/flexy/controlcenter/Privacy;->asking:Z
 
-    .line 193
+    .line 197
     const-string v0, "privacy thread"
 
     invoke-static {v0, p0}, Ldev/flexy/controlcenter/XLog;->e(Ljava/lang/String;Ljava/lang/Throwable;)V
 
-    .line 195
+    .line 199
     :goto_69
     return-void
 
-    .line 153
+    .line 152
     :cond_6a
     :goto_6a
     return-void
@@ -675,7 +718,7 @@
         }
     .end annotation
 
-    .line 343
+    .line 369
     invoke-virtual {p0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
 
     move-result-object v0
@@ -700,29 +743,29 @@
 .method private static drawIcon(Landroid/graphics/Canvas;Landroid/graphics/drawable/Drawable;Landroid/graphics/RectF;FF)V
     .registers 10
 
-    .line 539
+    .line 565
     if-nez p1, :cond_3
 
-    .line 540
+    .line 566
     return-void
 
-    .line 542
+    .line 568
     :cond_3
     invoke-virtual {p0}, Landroid/graphics/Canvas;->save()I
 
     move-result v0
 
-    .line 543
+    .line 569
     sget-object v1, Ldev/flexy/controlcenter/Privacy;->CLIP:Landroid/graphics/Path;
 
     invoke-static {v1, p2, p3}, Ldev/flexy/controlcenter/ContinuousCorners;->path(Landroid/graphics/Path;Landroid/graphics/RectF;F)Landroid/graphics/Path;
 
-    .line 544
+    .line 570
     sget-object p3, Ldev/flexy/controlcenter/Privacy;->CLIP:Landroid/graphics/Path;
 
     invoke-virtual {p0, p3}, Landroid/graphics/Canvas;->clipPath(Landroid/graphics/Path;)Z
 
-    .line 545
+    .line 571
     const/high16 p3, 0x437f0000    # 255.0f
 
     mul-float/2addr p4, p3
@@ -731,15 +774,15 @@
 
     move-result p3
 
-    .line 546
+    .line 572
     instance-of p4, p1, Landroid/graphics/drawable/AdaptiveIconDrawable;
 
     if-eqz p4, :cond_68
 
-    .line 548
+    .line 574
     check-cast p1, Landroid/graphics/drawable/AdaptiveIconDrawable;
 
-    .line 549
+    .line 575
     invoke-virtual {p2}, Landroid/graphics/RectF;->width()F
 
     move-result p4
@@ -752,7 +795,7 @@
 
     div-float/2addr p4, v1
 
-    .line 550
+    .line 576
     invoke-virtual {p2}, Landroid/graphics/RectF;->centerX()F
 
     move-result v1
@@ -767,7 +810,7 @@
 
     move-result v1
 
-    .line 551
+    .line 577
     invoke-virtual {p2}, Landroid/graphics/RectF;->centerY()F
 
     move-result p2
@@ -778,59 +821,59 @@
 
     move-result p2
 
-    .line 552
+    .line 578
     invoke-static {p4}, Ljava/lang/Math;->round(F)I
 
     move-result p4
 
-    .line 553
+    .line 579
     invoke-virtual {p1}, Landroid/graphics/drawable/AdaptiveIconDrawable;->getBackground()Landroid/graphics/drawable/Drawable;
 
     move-result-object v2
 
-    .line 554
+    .line 580
     invoke-virtual {p1}, Landroid/graphics/drawable/AdaptiveIconDrawable;->getForeground()Landroid/graphics/drawable/Drawable;
 
     move-result-object p1
 
-    .line 555
+    .line 581
     if-eqz v2, :cond_59
 
-    .line 556
+    .line 582
     add-int v3, v1, p4
 
     add-int v4, p2, p4
 
     invoke-virtual {v2, v1, p2, v3, v4}, Landroid/graphics/drawable/Drawable;->setBounds(IIII)V
 
-    .line 557
+    .line 583
     invoke-virtual {v2, p3}, Landroid/graphics/drawable/Drawable;->setAlpha(I)V
 
-    .line 558
+    .line 584
     invoke-virtual {v2, p0}, Landroid/graphics/drawable/Drawable;->draw(Landroid/graphics/Canvas;)V
 
-    .line 560
+    .line 586
     :cond_59
     if-eqz p1, :cond_67
 
-    .line 561
+    .line 587
     add-int v2, v1, p4
 
     add-int/2addr p4, p2
 
     invoke-virtual {p1, v1, p2, v2, p4}, Landroid/graphics/drawable/Drawable;->setBounds(IIII)V
 
-    .line 562
+    .line 588
     invoke-virtual {p1, p3}, Landroid/graphics/drawable/Drawable;->setAlpha(I)V
 
-    .line 563
+    .line 589
     invoke-virtual {p1, p0}, Landroid/graphics/drawable/Drawable;->draw(Landroid/graphics/Canvas;)V
 
-    .line 565
+    .line 591
     :cond_67
     goto :goto_89
 
-    .line 566
+    .line 592
     :cond_68
     iget p4, p2, Landroid/graphics/RectF;->left:F
 
@@ -858,24 +901,24 @@
 
     invoke-virtual {p1, p4, v1, v2, p2}, Landroid/graphics/drawable/Drawable;->setBounds(IIII)V
 
-    .line 567
+    .line 593
     invoke-virtual {p1, p3}, Landroid/graphics/drawable/Drawable;->setAlpha(I)V
 
-    .line 568
+    .line 594
     invoke-virtual {p1, p0}, Landroid/graphics/drawable/Drawable;->draw(Landroid/graphics/Canvas;)V
 
-    .line 570
+    .line 596
     :goto_89
     invoke-virtual {p0, v0}, Landroid/graphics/Canvas;->restoreToCount(I)V
 
-    .line 571
+    .line 597
     return-void
 .end method
 
 .method private static drawPanel(Ldev/flexy/controlcenter/CCView;Landroid/graphics/Canvas;F)V
     .registers 29
 
-    .line 491
+    .line 517
     move-object/from16 v6, p0
 
     move-object/from16 v14, p1
@@ -886,7 +929,7 @@
 
     move-result v5
 
-    .line 492
+    .line 518
     const/high16 v0, 0x40000000    # 2.0f
 
     invoke-static {v0, v15}, Ldev/flexy/controlcenter/Style;->alpha(IF)I
@@ -895,42 +938,42 @@
 
     invoke-virtual {v14, v0}, Landroid/graphics/Canvas;->drawColor(I)V
 
-    .line 493
+    .line 519
     const/high16 v0, 0x418e0000    # 17.75f
 
     invoke-virtual {v6, v0}, Ldev/flexy/controlcenter/CCView;->sx(F)F
 
     move-result v4
 
-    .line 494
+    .line 520
     const v0, 0x43bba000    # 375.25f
 
     invoke-virtual {v6, v0}, Ldev/flexy/controlcenter/CCView;->sx(F)F
 
     move-result v3
 
-    .line 495
+    .line 521
     add-float v0, v4, v3
 
     const/high16 v16, 0x40000000    # 2.0f
 
     div-float v17, v0, v16
 
-    .line 496
+    .line 522
     const/4 v0, -0x1
 
     invoke-static {v0, v15}, Ldev/flexy/controlcenter/Style;->alpha(IF)I
 
     move-result v2
 
-    .line 497
+    .line 523
     const/high16 v0, 0x42b20000    # 89.0f
 
     invoke-virtual {v6, v0}, Ldev/flexy/controlcenter/CCView;->sy(F)F
 
     move-result v0
 
-    .line 498
+    .line 524
     const/high16 v1, 0x41280000    # 10.5f
 
     mul-float/2addr v1, v5
@@ -955,7 +998,7 @@
 
     invoke-static/range {v7 .. v13}, Ldev/flexy/controlcenter/Glyphs;->drawInkFit(Landroid/graphics/Canvas;Ljava/lang/String;FFFFI)V
 
-    .line 499
+    .line 525
     const/high16 v1, 0x41880000    # 17.0f
 
     const/16 v7, 0x28a
@@ -964,7 +1007,7 @@
 
     move-result-object v1
 
-    .line 500
+    .line 526
     const-string v7, "\u041a\u043e\u043d\u0444\u0438\u0434\u0435\u043d\u0446\u0438\u0430\u043b\u044c\u043d\u043e\u0441\u0442\u044c"
 
     const-string v8, "Privacy"
@@ -989,7 +1032,7 @@
 
     invoke-virtual {v14, v7, v8, v0, v1}, Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V
 
-    .line 501
+    .line 527
     sget-object v0, Ldev/flexy/controlcenter/Privacy;->R:Landroid/graphics/RectF;
 
     const/high16 v1, 0x42d70000    # 107.5f
@@ -1012,7 +1055,7 @@
 
     invoke-virtual {v0, v4, v7, v3, v1}, Landroid/graphics/RectF;->set(FFFF)V
 
-    .line 502
+    .line 528
     sget-object v0, Ldev/flexy/controlcenter/Privacy;->R:Landroid/graphics/RectF;
 
     const v1, 0x28ffffff
@@ -1027,10 +1070,10 @@
 
     invoke-virtual {v14, v0, v1}, Landroid/graphics/Canvas;->drawRect(Landroid/graphics/RectF;Landroid/graphics/Paint;)V
 
-    .line 503
+    .line 529
     sget-object v13, Ldev/flexy/controlcenter/Privacy;->uses:Ljava/util/List;
 
-    .line 504
+    .line 530
     const/16 v18, 0x0
 
     move/from16 v12, v18
@@ -1046,7 +1089,7 @@
 
     if-ge v12, v0, :cond_1ad
 
-    .line 505
+    .line 531
     invoke-interface {v13, v12}, Ljava/util/List;->get(I)Ljava/lang/Object;
 
     move-result-object v0
@@ -1055,7 +1098,7 @@
 
     check-cast v11, Ldev/flexy/controlcenter/Privacy$Use;
 
-    .line 506
+    .line 532
     int-to-float v0, v12
 
     const/high16 v1, 0x42300000    # 44.0f
@@ -1070,12 +1113,12 @@
 
     move-result v19
 
-    .line 507
+    .line 533
     const/high16 v0, 0x41a00000    # 20.0f
 
     mul-float/2addr v0, v5
 
-    .line 508
+    .line 534
     sget-object v1, Ldev/flexy/controlcenter/Privacy;->R:Landroid/graphics/RectF;
 
     mul-float v7, v5, v16
@@ -1092,7 +1135,7 @@
 
     invoke-virtual {v1, v7, v9, v0, v8}, Landroid/graphics/RectF;->set(FFFF)V
 
-    .line 509
+    .line 535
     iget-object v0, v11, Ldev/flexy/controlcenter/Privacy$Use;->icon:Landroid/graphics/drawable/Drawable;
 
     sget-object v1, Ldev/flexy/controlcenter/Privacy;->R:Landroid/graphics/RectF;
@@ -1103,7 +1146,7 @@
 
     invoke-static {v14, v0, v1, v7, v15}, Ldev/flexy/controlcenter/Privacy;->drawIcon(Landroid/graphics/Canvas;Landroid/graphics/drawable/Drawable;Landroid/graphics/RectF;FF)V
 
-    .line 510
+    .line 536
     const/high16 v0, 0x41700000    # 15.0f
 
     const/16 v10, 0x190
@@ -1112,21 +1155,21 @@
 
     move-result-object v0
 
-    .line 511
+    .line 537
     const/high16 v1, 0x41fc0000    # 31.5f
 
     mul-float/2addr v1, v5
 
     add-float/2addr v1, v4
 
-    .line 512
+    .line 538
     const/high16 v7, 0x41040000    # 8.25f
 
     mul-float/2addr v7, v5
 
     sub-float v20, v17, v7
 
-    .line 513
+    .line 539
     iget-object v7, v11, Ldev/flexy/controlcenter/Privacy$Use;->label:Ljava/lang/CharSequence;
 
     const/high16 v8, 0x41200000    # 10.0f
@@ -1147,7 +1190,7 @@
 
     move-result-object v7
 
-    .line 514
+    .line 540
     const v8, 0x41293333    # 10.575f
 
     mul-float/2addr v8, v5
@@ -1158,12 +1201,12 @@
 
     invoke-virtual {v14, v7, v1, v8, v0}, Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V
 
-    .line 515
+    .line 541
     const/high16 v0, 0x41980000    # 19.0f
 
     mul-float v21, v5, v0
 
-    .line 516
+    .line 542
     div-float v7, v21, v16
 
     add-float v9, v20, v7
@@ -1200,7 +1243,7 @@
 
     invoke-virtual/range {v0 .. v5}, Ldev/flexy/controlcenter/CCView;->fillCircle(Landroid/graphics/Canvas;FFFI)V
 
-    .line 517
+    .line 543
     sget-object v0, Ldev/flexy/controlcenter/Privacy;->GLYPH:[Ljava/lang/String;
 
     iget v1, v11, Ldev/flexy/controlcenter/Privacy$Use;->type:I
@@ -1255,7 +1298,7 @@
 
     invoke-static/range {v7 .. v13}, Ldev/flexy/controlcenter/Glyphs;->drawInkFit(Landroid/graphics/Canvas;Ljava/lang/String;FFFFI)V
 
-    .line 519
+    .line 545
     const v4, -0x33000001    # -1.3421772E8f
 
     invoke-static {v4, v15}, Ldev/flexy/controlcenter/Style;->alpha(IF)I
@@ -1268,7 +1311,7 @@
 
     move-result-object v2
 
-    .line 520
+    .line 546
     new-instance v4, Ljava/lang/StringBuilder;
 
     invoke-direct {v4}, Ljava/lang/StringBuilder;-><init>()V
@@ -1309,7 +1352,7 @@
 
     move-result-object v3
 
-    .line 521
+    .line 547
     add-float v20, v20, v21
 
     const/high16 v4, 0x41000000    # 8.0f
@@ -1318,7 +1361,7 @@
 
     add-float v4, v20, v5
 
-    .line 522
+    .line 548
     sub-float v5, v23, v4
 
     sget-object v7, Landroid/text/TextUtils$TruncateAt;->END:Landroid/text/TextUtils$TruncateAt;
@@ -1331,7 +1374,7 @@
 
     move-result-object v3
 
-    .line 523
+    .line 549
     const v5, 0x4112a3d7    # 9.165f
 
     mul-float v5, v5, v25
@@ -1342,7 +1385,7 @@
 
     invoke-virtual {v14, v3, v4, v5, v2}, Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V
 
-    .line 504
+    .line 530
     add-int/lit8 v12, v0, 0x1
 
     move-object v13, v1
@@ -1357,7 +1400,7 @@
 
     goto/16 :goto_92
 
-    .line 525
+    .line 551
     :cond_1ad
     return-void
 .end method
@@ -1365,7 +1408,7 @@
 .method static drawRow(Ldev/flexy/controlcenter/CCView;Landroid/graphics/Canvas;F)V
     .registers 30
 
-    .line 428
+    .line 454
     move-object/from16 v0, p0
 
     const/4 v7, 0x0
@@ -1373,13 +1416,13 @@
     :try_start_3
     invoke-static {}, Ldev/flexy/controlcenter/Privacy;->addGlyphs()V
 
-    .line 429
+    .line 455
     invoke-static/range {p0 .. p0}, Ldev/flexy/controlcenter/Privacy;->ask(Ldev/flexy/controlcenter/CCView;)V
 
-    .line 430
+    .line 456
     sget-object v1, Ldev/flexy/controlcenter/Privacy;->uses:Ljava/util/List;
 
-    .line 431
+    .line 457
     invoke-interface {v1}, Ljava/util/List;->isEmpty()Z
 
     move-result v2
@@ -1401,14 +1444,14 @@
 
     move-object v8, v1
 
-    .line 432
+    .line 458
     :goto_1b
     if-eqz v8, :cond_1f
 
-    .line 433
+    .line 459
     sput-object v8, Ldev/flexy/controlcenter/Privacy;->rowUse:Ldev/flexy/controlcenter/Privacy$Use;
 
-    .line 435
+    .line 461
     :cond_1f
     const/4 v1, 0x0
 
@@ -1421,13 +1464,13 @@
     :cond_25
     move v2, v1
 
-    .line 436
+    .line 462
     :goto_26
     invoke-static {}, Landroid/os/SystemClock;->uptimeMillis()J
 
     move-result-wide v4
 
-    .line 437
+    .line 463
     invoke-virtual/range {p0 .. p0}, Ldev/flexy/controlcenter/CCView;->privacyShown()F
 
     move-result v6
@@ -1448,7 +1491,7 @@
 
     goto :goto_76
 
-    .line 440
+    .line 466
     :cond_3e
     sget v6, Ldev/flexy/controlcenter/Privacy;->rowA:F
 
@@ -1456,7 +1499,7 @@
 
     if-eqz v6, :cond_78
 
-    .line 441
+    .line 467
     sget-wide v11, Ldev/flexy/controlcenter/Privacy;->rowAt:J
 
     cmp-long v6, v11, v9
@@ -1478,7 +1521,7 @@
 
     move-result-wide v11
 
-    .line 442
+    .line 468
     :goto_56
     sget v6, Ldev/flexy/controlcenter/Privacy;->rowA:F
 
@@ -1502,7 +1545,7 @@
 
     goto :goto_73
 
-    .line 443
+    .line 469
     :cond_68
     sget v6, Ldev/flexy/controlcenter/Privacy;->rowA:F
 
@@ -1523,12 +1566,12 @@
 
     goto :goto_78
 
-    .line 439
+    .line 465
     :cond_76
     :goto_76
     sput v2, Ldev/flexy/controlcenter/Privacy;->rowA:F
 
-    .line 445
+    .line 471
     :cond_78
     :goto_78
     sget v6, Ldev/flexy/controlcenter/Privacy;->rowA:F
@@ -1537,10 +1580,10 @@
 
     if-eqz v2, :cond_9a
 
-    .line 447
+    .line 473
     sput-wide v4, Ldev/flexy/controlcenter/Privacy;->rowAt:J
 
-    .line 448
+    .line 474
     sget-object v2, Ldev/flexy/controlcenter/Privacy;->viewRef:Ljava/lang/ref/WeakReference;
 
     invoke-virtual {v2}, Ljava/lang/ref/WeakReference;->get()Ljava/lang/Object;
@@ -1549,31 +1592,31 @@
 
     if-eq v2, v0, :cond_8f
 
-    .line 449
+    .line 475
     new-instance v2, Ljava/lang/ref/WeakReference;
 
     invoke-direct {v2, v0}, Ljava/lang/ref/WeakReference;-><init>(Ljava/lang/Object;)V
 
     sput-object v2, Ldev/flexy/controlcenter/Privacy;->viewRef:Ljava/lang/ref/WeakReference;
 
-    .line 451
+    .line 477
     :cond_8f
     sget-object v2, Ldev/flexy/controlcenter/Privacy;->REFRESH:Ljava/lang/Runnable;
 
     invoke-virtual {v0, v2}, Ldev/flexy/controlcenter/CCView;->removeCallbacks(Ljava/lang/Runnable;)Z
 
-    .line 452
+    .line 478
     sget-object v2, Ldev/flexy/controlcenter/Privacy;->REFRESH:Ljava/lang/Runnable;
 
     invoke-virtual {v0, v2}, Ldev/flexy/controlcenter/CCView;->postOnAnimation(Ljava/lang/Runnable;)V
 
     goto :goto_9c
 
-    .line 454
+    .line 480
     :cond_9a
     sput-wide v9, Ldev/flexy/controlcenter/Privacy;->rowAt:J
 
-    .line 456
+    .line 482
     :goto_9c
     sget v2, Ldev/flexy/controlcenter/Privacy;->rowA:F
 
@@ -1581,14 +1624,14 @@
 
     if-gtz v1, :cond_a4
 
-    .line 457
+    .line 483
     sput-object v3, Ldev/flexy/controlcenter/Privacy;->rowUse:Ldev/flexy/controlcenter/Privacy$Use;
 
-    .line 459
+    .line 485
     :cond_a4
     sget-object v9, Ldev/flexy/controlcenter/Privacy;->rowUse:Ldev/flexy/controlcenter/Privacy$Use;
 
-    .line 460
+    .line 486
     if-eqz v9, :cond_19d
 
     invoke-virtual/range {p0 .. p0}, Ldev/flexy/controlcenter/CCView;->landscape()Z
@@ -1599,7 +1642,7 @@
 
     goto/16 :goto_19d
 
-    .line 464
+    .line 490
     :cond_b0
     sget v1, Ldev/flexy/controlcenter/Privacy;->rowA:F
 
@@ -1619,29 +1662,29 @@
 
     mul-float/2addr v1, v3
 
-    .line 465
+    .line 491
     mul-float v11, p2, v1
 
-    .line 466
+    .line 492
     invoke-virtual/range {p0 .. p0}, Ldev/flexy/controlcenter/CCView;->pt()F
 
     move-result v12
 
-    .line 467
+    .line 493
     const/high16 v1, 0x42860000    # 67.0f
 
     invoke-virtual {v0, v1}, Ldev/flexy/controlcenter/CCView;->sy(F)F
 
     move-result v20
 
-    .line 468
+    .line 494
     const v1, 0x43448000    # 196.5f
 
     invoke-virtual {v0, v1}, Ldev/flexy/controlcenter/CCView;->sx(F)F
 
     move-result v1
 
-    .line 469
+    .line 495
     const/4 v13, -0x1
 
     invoke-static {v13, v11}, Ldev/flexy/controlcenter/Style;->alpha(IF)I
@@ -1656,7 +1699,7 @@
 
     move-result-object v15
 
-    .line 470
+    .line 496
     iget-object v2, v9, Ldev/flexy/controlcenter/Privacy$Use;->label:Ljava/lang/CharSequence;
 
     const/high16 v3, 0x432a0000    # 170.0f
@@ -1673,17 +1716,17 @@
 
     move-result-object v14
 
-    .line 471
+    .line 497
     invoke-virtual {v15, v14}, Landroid/text/TextPaint;->measureText(Ljava/lang/String;)F
 
     move-result v21
 
-    .line 472
+    .line 498
     const/high16 v2, 0x419c0000    # 19.5f
 
     mul-float v22, v12, v2
 
-    .line 473
+    .line 499
     const/high16 v2, 0x41200000    # 10.0f
 
     mul-float v23, v12, v2
@@ -1700,12 +1743,12 @@
 
     add-float v25, v2, v24
 
-    .line 474
+    .line 500
     div-float v2, v25, v10
 
     sub-float v26, v1, v2
 
-    .line 475
+    .line 501
     div-float v5, v22, v10
 
     add-float v16, v26, v5
@@ -1730,7 +1773,7 @@
 
     invoke-virtual/range {v1 .. v6}, Ldev/flexy/controlcenter/CCView;->fillCircle(Landroid/graphics/Canvas;FFFI)V
 
-    .line 476
+    .line 502
     sget-object v0, Ldev/flexy/controlcenter/Privacy;->GLYPH:[Ljava/lang/String;
 
     iget v1, v9, Ldev/flexy/controlcenter/Privacy$Use;->type:I
@@ -1759,12 +1802,12 @@
 
     mul-float v18, v1, v12
 
-    .line 477
+    .line 503
     invoke-static {v13, v11}, Ldev/flexy/controlcenter/Style;->alpha(IF)I
 
     move-result v19
 
-    .line 476
+    .line 502
     move-object/from16 v13, p1
 
     move-object v1, v14
@@ -1779,12 +1822,12 @@
 
     invoke-static/range {v13 .. v19}, Ldev/flexy/controlcenter/Glyphs;->drawInkFit(Landroid/graphics/Canvas;Ljava/lang/String;FFFFI)V
 
-    .line 478
+    .line 504
     add-float v22, v26, v22
 
     add-float v3, v22, v23
 
-    .line 479
+    .line 505
     const v4, 0x412ed70a
 
     mul-float/2addr v4, v12
@@ -1797,7 +1840,7 @@
 
     invoke-virtual {v5, v1, v3, v4, v0}, Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V
 
-    .line 480
+    .line 506
     const-string v14, "chevron.right"
 
     add-float v3, v3, v21
@@ -1812,14 +1855,14 @@
 
     mul-float v18, v12, v0
 
-    .line 481
+    .line 507
     const v0, 0x3bffffff
 
     invoke-static {v0, v11}, Ldev/flexy/controlcenter/Style;->alpha(IF)I
 
     move-result v19
 
-    .line 480
+    .line 506
     move-object/from16 v13, p1
 
     move/from16 v16, v20
@@ -1828,7 +1871,7 @@
 
     invoke-static/range {v13 .. v19}, Ldev/flexy/controlcenter/Glyphs;->drawInkFit(Landroid/graphics/Canvas;Ljava/lang/String;FFFFI)V
 
-    .line 482
+    .line 508
     sget-object v0, Ldev/flexy/controlcenter/Privacy;->rowHit:Landroid/graphics/RectF;
 
     const/high16 v1, 0x41000000    # 8.0f
@@ -1851,7 +1894,7 @@
 
     invoke-virtual {v0, v3, v4, v1, v5}, Landroid/graphics/RectF;->set(FFFF)V
 
-    .line 483
+    .line 509
     if-eqz v8, :cond_199
 
     const/high16 v0, 0x3f000000    # 0.5f
@@ -1868,32 +1911,32 @@
     :goto_19a
     sput-boolean v2, Ldev/flexy/controlcenter/Privacy;->rowShown:Z
 
-    .line 487
+    .line 513
     goto :goto_1a8
 
-    .line 461
+    .line 487
     :cond_19d
     :goto_19d
     sput-boolean v7, Ldev/flexy/controlcenter/Privacy;->rowShown:Z
     :try_end_19f
     .catchall {:try_start_3 .. :try_end_19f} :catchall_1a0
 
-    .line 462
+    .line 488
     return-void
 
-    .line 484
+    .line 510
     :catchall_1a0
     move-exception v0
 
-    .line 485
+    .line 511
     sput-boolean v7, Ldev/flexy/controlcenter/Privacy;->rowShown:Z
 
-    .line 486
+    .line 512
     const-string v1, "privacy row"
 
     invoke-static {v1, v0}, Ldev/flexy/controlcenter/XLog;->e(Ljava/lang/String;Ljava/lang/Throwable;)V
 
-    .line 488
+    .line 514
     :goto_1a8
     return-void
 .end method
@@ -1901,7 +1944,7 @@
 .method private static ease(F)F
     .registers 3
 
-    .line 422
+    .line 448
     const/high16 v0, 0x3f800000    # 1.0f
 
     sub-float p0, v0, p0
@@ -1918,10 +1961,10 @@
 .method private static kind(I)Ljava/lang/String;
     .registers 2
 
-    .line 528
+    .line 554
     packed-switch p0, :pswitch_data_1e
 
-    .line 534
+    .line 560
     const-string p0, "\u0413\u0435\u043e\u043f\u043e\u0437\u0438\u0446\u0438\u044f"
 
     const-string v0, "Location"
@@ -1932,7 +1975,7 @@
 
     return-object p0
 
-    .line 532
+    .line 558
     :pswitch_c
     const-string p0, "\u041c\u0438\u043a\u0440\u043e\u0444\u043e\u043d"
 
@@ -1944,7 +1987,7 @@
 
     return-object p0
 
-    .line 530
+    .line 556
     :pswitch_15
     const-string p0, "\u041a\u0430\u043c\u0435\u0440\u0430"
 
@@ -1966,14 +2009,14 @@
 .method static synthetic lambda$query$0(Ldev/flexy/controlcenter/Privacy$Use;Ldev/flexy/controlcenter/Privacy$Use;)I
     .registers 4
 
-    .line 317
+    .line 343
     iget-boolean v0, p0, Ldev/flexy/controlcenter/Privacy$Use;->active:Z
 
     iget-boolean v1, p1, Ldev/flexy/controlcenter/Privacy$Use;->active:Z
 
     if-eq v0, v1, :cond_e
 
-    .line 318
+    .line 344
     iget-boolean p0, p0, Ldev/flexy/controlcenter/Privacy$Use;->active:Z
 
     if-eqz p0, :cond_c
@@ -1988,7 +2031,7 @@
     :goto_d
     return p0
 
-    .line 320
+    .line 346
     :cond_e
     iget v0, p0, Ldev/flexy/controlcenter/Privacy$Use;->type:I
 
@@ -1996,7 +2039,7 @@
 
     if-eq v0, v1, :cond_1a
 
-    .line 321
+    .line 347
     iget p0, p0, Ldev/flexy/controlcenter/Privacy$Use;->type:I
 
     iget p1, p1, Ldev/flexy/controlcenter/Privacy$Use;->type:I
@@ -2005,7 +2048,7 @@
 
     return p0
 
-    .line 323
+    .line 349
     :cond_1a
     iget-wide v0, p1, Ldev/flexy/controlcenter/Privacy$Use;->last:J
 
@@ -2021,7 +2064,7 @@
 .method private static lastAccess(Ljava/lang/Object;)J
     .registers 6
 
-    .line 330
+    .line 356
     const-wide/16 v0, -0x1
 
     :try_start_2
@@ -2055,7 +2098,7 @@
 
     move-result-object v2
 
-    .line 331
+    .line 357
     instance-of v3, v2, Ljava/lang/Long;
 
     if-eqz v3, :cond_2a
@@ -2071,11 +2114,11 @@
     :cond_2a
     return-wide v0
 
-    .line 332
+    .line 358
     :catchall_2b
     move-exception v2
 
-    .line 334
+    .line 360
     :try_start_2c
     const-string v2, "getTime"
 
@@ -2083,7 +2126,7 @@
 
     move-result-object p0
 
-    .line 335
+    .line 361
     instance-of v2, p0, Ljava/lang/Long;
 
     if-eqz v2, :cond_3c
@@ -2099,18 +2142,18 @@
     :cond_3c
     return-wide v0
 
-    .line 336
+    .line 362
     :catchall_3d
     move-exception p0
 
-    .line 337
+    .line 363
     return-wide v0
 .end method
 
 .method static onDraw(Ldev/flexy/controlcenter/CCView;Landroid/graphics/Canvas;)V
     .registers 9
 
-    .line 371
+    .line 397
     sget-boolean v0, Ldev/flexy/controlcenter/Privacy;->open:Z
 
     const/high16 v1, 0x3f000000    # 0.5f
@@ -2129,13 +2172,13 @@
 
     if-gez v0, :cond_14
 
-    .line 373
+    .line 399
     sput-boolean v2, Ldev/flexy/controlcenter/Privacy;->open:Z
 
-    .line 374
+    .line 400
     sput v3, Ldev/flexy/controlcenter/Privacy;->t:F
 
-    .line 376
+    .line 402
     :cond_14
     invoke-virtual {p0}, Ldev/flexy/controlcenter/CCView;->privacyShown()F
 
@@ -2145,14 +2188,14 @@
 
     if-lez v0, :cond_1f
 
-    .line 378
+    .line 404
     invoke-static {p0}, Ldev/flexy/controlcenter/Privacy;->ask(Ldev/flexy/controlcenter/CCView;)V
 
-    .line 380
+    .line 406
     :cond_1f
     invoke-static {p0}, Ldev/flexy/controlcenter/Privacy;->step(Ldev/flexy/controlcenter/CCView;)V
 
-    .line 381
+    .line 407
     sget v0, Ldev/flexy/controlcenter/Privacy;->t:F
 
     const v4, 0x3a83126f    # 0.001f
@@ -2169,14 +2212,14 @@
 
     goto :goto_8e
 
-    .line 385
+    .line 411
     :cond_32
     :try_start_32
     sget-object v0, Ldev/flexy/controlcenter/Privacy;->node:Landroid/graphics/RenderNode;
 
     if-nez v0, :cond_3f
 
-    .line 386
+    .line 412
     new-instance v0, Landroid/graphics/RenderNode;
 
     const-string v5, "cc-privacy"
@@ -2185,7 +2228,7 @@
 
     sput-object v0, Ldev/flexy/controlcenter/Privacy;->node:Landroid/graphics/RenderNode;
 
-    .line 388
+    .line 414
     :cond_3f
     sget-object v0, Ldev/flexy/controlcenter/Privacy;->node:Landroid/graphics/RenderNode;
 
@@ -2199,7 +2242,7 @@
 
     invoke-virtual {v0, v2, v2, v5, v6}, Landroid/graphics/RenderNode;->setPosition(IIII)Z
 
-    .line 389
+    .line 415
     sget-object v0, Ldev/flexy/controlcenter/Privacy;->node:Landroid/graphics/RenderNode;
 
     invoke-virtual {v0}, Landroid/graphics/RenderNode;->beginRecording()Landroid/graphics/RecordingCanvas;
@@ -2208,22 +2251,22 @@
     :try_end_52
     .catchall {:try_start_32 .. :try_end_52} :catchall_87
 
-    .line 391
+    .line 417
     :try_start_52
     invoke-virtual {p0, v0}, Ldev/flexy/controlcenter/CCView;->drawSafely(Landroid/graphics/Canvas;)V
     :try_end_55
     .catchall {:try_start_52 .. :try_end_55} :catchall_80
 
-    .line 393
+    .line 419
     :try_start_55
     sget-object v0, Ldev/flexy/controlcenter/Privacy;->node:Landroid/graphics/RenderNode;
 
     invoke-virtual {v0}, Landroid/graphics/RenderNode;->endRecording()V
 
-    .line 394
+    .line 420
     nop
 
-    .line 395
+    .line 421
     invoke-virtual {p0}, Ldev/flexy/controlcenter/CCView;->pt()F
 
     move-result v0
@@ -2240,7 +2283,7 @@
 
     mul-float/2addr v0, v2
 
-    .line 396
+    .line 422
     sget-object v2, Ldev/flexy/controlcenter/Privacy;->node:Landroid/graphics/RenderNode;
 
     cmpl-float v1, v0, v1
@@ -2261,15 +2304,15 @@
     :goto_77
     invoke-virtual {v2, v0}, Landroid/graphics/RenderNode;->setRenderEffect(Landroid/graphics/RenderEffect;)Z
 
-    .line 397
+    .line 423
     sget-object v0, Ldev/flexy/controlcenter/Privacy;->node:Landroid/graphics/RenderNode;
 
     invoke-virtual {p1, v0}, Landroid/graphics/Canvas;->drawRenderNode(Landroid/graphics/RenderNode;)V
 
-    .line 400
+    .line 426
     goto :goto_91
 
-    .line 393
+    .line 419
     :catchall_80
     move-exception v0
 
@@ -2277,28 +2320,28 @@
 
     invoke-virtual {v1}, Landroid/graphics/RenderNode;->endRecording()V
 
-    .line 394
+    .line 420
     throw v0
     :try_end_87
     .catchall {:try_start_55 .. :try_end_87} :catchall_87
 
-    .line 398
+    .line 424
     :catchall_87
     move-exception v0
 
-    .line 399
+    .line 425
     const-string v1, "privacy blur"
 
     invoke-static {v1, v0}, Ldev/flexy/controlcenter/XLog;->e(Ljava/lang/String;Ljava/lang/Throwable;)V
 
     goto :goto_91
 
-    .line 382
+    .line 408
     :cond_8e
     :goto_8e
     invoke-virtual {p0, p1}, Ldev/flexy/controlcenter/CCView;->drawSafely(Landroid/graphics/Canvas;)V
 
-    .line 402
+    .line 428
     :goto_91
     sget v0, Ldev/flexy/controlcenter/Privacy;->t:F
 
@@ -2306,7 +2349,7 @@
 
     if-lez v0, :cond_a7
 
-    .line 404
+    .line 430
     :try_start_97
     sget v0, Ldev/flexy/controlcenter/Privacy;->t:F
 
@@ -2318,19 +2361,19 @@
     :try_end_a0
     .catchall {:try_start_97 .. :try_end_a0} :catchall_a1
 
-    .line 407
+    .line 433
     goto :goto_a7
 
-    .line 405
+    .line 431
     :catchall_a1
     move-exception p1
 
-    .line 406
+    .line 432
     const-string v0, "privacy panel"
 
     invoke-static {v0, p1}, Ldev/flexy/controlcenter/XLog;->e(Ljava/lang/String;Ljava/lang/Throwable;)V
 
-    .line 409
+    .line 435
     :cond_a7
     :goto_a7
     sget-boolean p1, Ldev/flexy/controlcenter/Privacy;->open:Z
@@ -2356,11 +2399,11 @@
 
     if-lez p1, :cond_c0
 
-    .line 410
+    .line 436
     :cond_bd
     invoke-virtual {p0}, Ldev/flexy/controlcenter/CCView;->postInvalidateOnAnimation()V
 
-    .line 412
+    .line 438
     :cond_c0
     return-void
 .end method
@@ -2384,7 +2427,7 @@
         }
     .end annotation
 
-    .line 212
+    .line 237
     const-class v0, Landroid/app/AppOpsManager;
 
     move-object/from16 v1, p0
@@ -2397,7 +2440,7 @@
 
     check-cast v2, Landroid/app/AppOpsManager;
 
-    .line 213
+    .line 238
     const-class v0, Landroid/app/AppOpsManager;
 
     const-string v3, "getPackagesForOps"
@@ -2412,14 +2455,14 @@
 
     move-result-object v3
 
-    .line 215
+    .line 240
     sget-boolean v0, Ldev/flexy/controlcenter/Privacy;->monitorOps:Z
 
     const/4 v4, 0x0
 
     if-eqz v0, :cond_40
 
-    .line 217
+    .line 242
     :try_start_1e
     sget-object v0, Ldev/flexy/controlcenter/Privacy;->OPS_MONITOR:[Ljava/lang/String;
 
@@ -2437,19 +2480,19 @@
 
     goto :goto_3f
 
-    .line 218
+    .line 243
     :catchall_2b
     move-exception v0
 
-    .line 219
+    .line 244
     sput-boolean v4, Ldev/flexy/controlcenter/Privacy;->monitorOps:Z
 
-    .line 220
+    .line 245
     const-string v5, "privacy monitor ops"
 
     invoke-static {v5, v0}, Ldev/flexy/controlcenter/XLog;->e(Ljava/lang/String;Ljava/lang/Throwable;)V
 
-    .line 221
+    .line 246
     sget-object v0, Ldev/flexy/controlcenter/Privacy;->OPS:[Ljava/lang/String;
 
     filled-new-array {v0}, [Ljava/lang/Object;
@@ -2462,11 +2505,11 @@
 
     check-cast v0, Ljava/util/List;
 
-    .line 222
+    .line 247
     :goto_3f
     goto :goto_4c
 
-    .line 224
+    .line 249
     :cond_40
     sget-object v0, Ldev/flexy/controlcenter/Privacy;->OPS:[Ljava/lang/String;
 
@@ -2480,23 +2523,23 @@
 
     check-cast v0, Ljava/util/List;
 
-    .line 226
+    .line 251
     :goto_4c
     invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
 
     move-result-wide v2
 
-    .line 227
+    .line 252
     new-instance v5, Ljava/util/HashMap;
 
     invoke-direct {v5}, Ljava/util/HashMap;-><init>()V
 
-    .line 228
+    .line 253
     const/4 v6, 0x1
 
-    if-eqz v0, :cond_153
+    if-eqz v0, :cond_146
 
-    .line 229
+    .line 254
     invoke-interface {v0}, Ljava/util/List;->iterator()Ljava/util/Iterator;
 
     move-result-object v0
@@ -2507,13 +2550,13 @@
 
     move-result v7
 
-    if-eqz v7, :cond_153
+    if-eqz v7, :cond_146
 
     invoke-interface {v0}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 
     move-result-object v7
 
-    .line 230
+    .line 255
     const-string v8, "getPackageName"
 
     invoke-static {v7, v8}, Ldev/flexy/controlcenter/Privacy;->call(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;
@@ -2522,7 +2565,7 @@
 
     check-cast v8, Ljava/lang/String;
 
-    .line 231
+    .line 256
     const-string v9, "getUid"
 
     invoke-static {v7, v9}, Ldev/flexy/controlcenter/Privacy;->call(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;
@@ -2535,7 +2578,7 @@
 
     move-result v9
 
-    .line 232
+    .line 257
     if-eqz v8, :cond_5c
 
     const v10, 0x186a0
@@ -2554,7 +2597,7 @@
 
     if-nez v10, :cond_5c
 
-    .line 233
+    .line 258
     invoke-virtual/range {p0 .. p0}, Landroid/content/Context;->getPackageName()Ljava/lang/String;
 
     move-result-object v10
@@ -2565,10 +2608,10 @@
 
     if-eqz v10, :cond_98
 
-    .line 234
+    .line 259
     goto :goto_5c
 
-    .line 236
+    .line 261
     :cond_98
     const-string v10, "getOps"
 
@@ -2578,31 +2621,30 @@
 
     check-cast v7, Ljava/util/List;
 
-    .line 237
+    .line 262
     if-nez v7, :cond_a3
 
-    .line 238
+    .line 263
     goto :goto_5c
 
-    .line 240
+    .line 265
     :cond_a3
     invoke-interface {v7}, Ljava/util/List;->iterator()Ljava/util/Iterator;
 
     move-result-object v7
 
-    :cond_a7
     :goto_a7
     invoke-interface {v7}, Ljava/util/Iterator;->hasNext()Z
 
     move-result v10
 
-    if-eqz v10, :cond_151
+    if-eqz v10, :cond_144
 
     invoke-interface {v7}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 
     move-result-object v10
 
-    .line 241
+    .line 266
     const-string v11, "getOpStr"
 
     invoke-static {v10, v11}, Ldev/flexy/controlcenter/Privacy;->call(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;
@@ -2611,13 +2653,13 @@
 
     check-cast v11, Ljava/lang/String;
 
-    .line 242
+    .line 267
     if-nez v11, :cond_bc
 
-    .line 243
+    .line 268
     goto :goto_a7
 
-    .line 245
+    .line 270
     :cond_bc
     const-string v12, "camera"
 
@@ -2649,7 +2691,7 @@
     :cond_d1
     move v12, v13
 
-    .line 246
+    .line 271
     :goto_d2
     sget-object v14, Ljava/lang/Boolean;->TRUE:Ljava/lang/Boolean;
 
@@ -2663,17 +2705,15 @@
 
     move-result v14
 
-    .line 247
+    .line 272
     invoke-static {v10}, Ldev/flexy/controlcenter/Privacy;->lastAccess(Ljava/lang/Object;)J
 
     move-result-wide v15
 
-    .line 248
-    const-wide/16 v17, 0x0
-
+    .line 273
     if-ne v12, v13, :cond_100
 
-    .line 250
+    .line 275
     if-nez v14, :cond_fd
 
     const-string v10, "monitor"
@@ -2684,7 +2724,9 @@
 
     if-nez v10, :cond_fd
 
-    cmp-long v10, v15, v17
+    const-wide/16 v10, 0x0
+
+    cmp-long v10, v15, v10
 
     if-lez v10, :cond_fd
 
@@ -2696,37 +2738,25 @@
 
     if-gtz v10, :cond_fd
 
-    .line 251
+    .line 276
     move v14, v6
 
-    .line 253
+    .line 278
     :cond_fd
-    if-nez v14, :cond_110
+    if-nez v14, :cond_103
 
-    .line 254
+    .line 279
     goto :goto_a7
 
-    .line 256
+    .line 281
     :cond_100
-    if-nez v14, :cond_110
+    if-nez v14, :cond_103
 
-    cmp-long v10, v15, v17
-
-    if-lez v10, :cond_a7
-
-    sub-long v10, v2, v15
-
-    const-wide/32 v17, 0x493e0
-
-    cmp-long v10, v10, v17
-
-    if-lez v10, :cond_110
-
-    .line 257
+    .line 283
     goto :goto_a7
 
-    .line 259
-    :cond_110
+    .line 285
+    :cond_103
     new-instance v10, Ljava/lang/StringBuilder;
 
     invoke-direct {v10}, Ljava/lang/StringBuilder;-><init>()V
@@ -2749,79 +2779,79 @@
 
     move-result-object v10
 
-    .line 260
+    .line 286
     invoke-interface {v5, v10}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
 
     move-result-object v11
 
     check-cast v11, Ldev/flexy/controlcenter/Privacy$Use;
 
-    .line 261
-    if-nez v11, :cond_13d
+    .line 287
+    if-nez v11, :cond_130
 
-    .line 262
+    .line 288
     new-instance v11, Ldev/flexy/controlcenter/Privacy$Use;
 
     invoke-direct {v11}, Ldev/flexy/controlcenter/Privacy$Use;-><init>()V
 
-    .line 263
+    .line 289
     iput-object v8, v11, Ldev/flexy/controlcenter/Privacy$Use;->pkg:Ljava/lang/String;
 
-    .line 264
+    .line 290
     iput v9, v11, Ldev/flexy/controlcenter/Privacy$Use;->uid:I
 
-    .line 265
+    .line 291
     iput v12, v11, Ldev/flexy/controlcenter/Privacy$Use;->type:I
 
-    .line 266
+    .line 292
     invoke-interface {v5, v10, v11}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 
-    .line 268
-    :cond_13d
+    .line 294
+    :cond_130
     iget-boolean v10, v11, Ldev/flexy/controlcenter/Privacy$Use;->active:Z
 
     or-int/2addr v10, v14
 
     iput-boolean v10, v11, Ldev/flexy/controlcenter/Privacy$Use;->active:Z
 
-    .line 269
+    .line 295
     iget-wide v12, v11, Ldev/flexy/controlcenter/Privacy$Use;->last:J
 
-    if-eqz v14, :cond_148
+    if-eqz v14, :cond_13b
 
     move-wide v14, v2
 
-    goto :goto_149
+    goto :goto_13c
 
-    :cond_148
+    :cond_13b
     move-wide v14, v15
 
-    :goto_149
+    :goto_13c
     invoke-static {v12, v13, v14, v15}, Ljava/lang/Math;->max(JJ)J
 
     move-result-wide v12
 
     iput-wide v12, v11, Ldev/flexy/controlcenter/Privacy$Use;->last:J
 
-    .line 270
+    .line 296
     goto/16 :goto_a7
 
-    .line 271
-    :cond_151
+    .line 297
+    :cond_144
     goto/16 :goto_5c
 
-    .line 273
-    :cond_153
+    .line 299
+    :cond_146
     invoke-virtual/range {p0 .. p0}, Landroid/content/Context;->getPackageManager()Landroid/content/pm/PackageManager;
 
     move-result-object v1
 
-    .line 274
+    .line 300
     new-instance v2, Ljava/util/ArrayList;
 
     invoke-direct {v2}, Ljava/util/ArrayList;-><init>()V
 
-    .line 275
+    .line 301
     invoke-interface {v5}, Ljava/util/Map;->values()Ljava/util/Collection;
 
     move-result-object v0
@@ -2830,12 +2860,12 @@
 
     move-result-object v3
 
-    :goto_164
+    :goto_157
     invoke-interface {v3}, Ljava/util/Iterator;->hasNext()Z
 
     move-result v0
 
-    if-eqz v0, :cond_1ff
+    if-eqz v0, :cond_1f2
 
     invoke-interface {v3}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 
@@ -2845,13 +2875,13 @@
 
     check-cast v5, Ldev/flexy/controlcenter/Privacy$Use;
 
-    .line 277
+    .line 303
     sget-object v7, Ldev/flexy/controlcenter/Privacy;->LAUNCHABLE:Ljava/util/Map;
 
     monitor-enter v7
 
-    .line 278
-    :try_start_174
+    .line 304
+    :try_start_167
     sget-object v0, Ldev/flexy/controlcenter/Privacy;->LAUNCHABLE:Ljava/util/Map;
 
     iget-object v8, v5, Ldev/flexy/controlcenter/Privacy$Use;->pkg:Ljava/lang/String;
@@ -2862,82 +2892,82 @@
 
     check-cast v0, Ljava/lang/Boolean;
 
-    .line 279
+    .line 305
     monitor-exit v7
-    :try_end_17f
-    .catchall {:try_start_174 .. :try_end_17f} :catchall_1fc
+    :try_end_172
+    .catchall {:try_start_167 .. :try_end_172} :catchall_1ef
 
-    .line 280
-    if-nez v0, :cond_19f
+    .line 306
+    if-nez v0, :cond_192
 
-    .line 281
+    .line 307
     iget-object v0, v5, Ldev/flexy/controlcenter/Privacy$Use;->pkg:Ljava/lang/String;
 
     invoke-virtual {v1, v0}, Landroid/content/pm/PackageManager;->getLaunchIntentForPackage(Ljava/lang/String;)Landroid/content/Intent;
 
     move-result-object v0
 
-    if-eqz v0, :cond_18b
+    if-eqz v0, :cond_17e
 
     move v0, v6
 
-    goto :goto_18c
+    goto :goto_17f
 
-    :cond_18b
+    :cond_17e
     move v0, v4
 
-    :goto_18c
+    :goto_17f
     invoke-static {v0}, Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;
 
     move-result-object v0
 
-    .line 282
+    .line 308
     sget-object v7, Ldev/flexy/controlcenter/Privacy;->LAUNCHABLE:Ljava/util/Map;
 
     monitor-enter v7
 
-    .line 283
-    :try_start_193
+    .line 309
+    :try_start_186
     sget-object v8, Ldev/flexy/controlcenter/Privacy;->LAUNCHABLE:Ljava/util/Map;
 
     iget-object v9, v5, Ldev/flexy/controlcenter/Privacy$Use;->pkg:Ljava/lang/String;
 
     invoke-interface {v8, v9, v0}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 
-    .line 284
+    .line 310
     monitor-exit v7
 
-    goto :goto_19f
+    goto :goto_192
 
-    :catchall_19c
+    :catchall_18f
     move-exception v0
 
     monitor-exit v7
-    :try_end_19e
-    .catchall {:try_start_193 .. :try_end_19e} :catchall_19c
+    :try_end_191
+    .catchall {:try_start_186 .. :try_end_191} :catchall_18f
 
     throw v0
 
-    .line 286
-    :cond_19f
-    :goto_19f
+    .line 312
+    :cond_192
+    :goto_192
     invoke-virtual {v0}, Ljava/lang/Boolean;->booleanValue()Z
 
     move-result v0
 
-    if-nez v0, :cond_1a6
+    if-nez v0, :cond_199
 
-    .line 287
-    goto :goto_164
+    .line 313
+    goto :goto_157
 
-    .line 291
-    :cond_1a6
+    .line 317
+    :cond_199
     sget-object v8, Ldev/flexy/controlcenter/Privacy;->LABELS:Ljava/util/Map;
 
     monitor-enter v8
 
-    .line 292
-    :try_start_1a9
+    .line 318
+    :try_start_19c
     sget-object v0, Ldev/flexy/controlcenter/Privacy;->LABELS:Ljava/util/Map;
 
     iget-object v7, v5, Ldev/flexy/controlcenter/Privacy$Use;->pkg:Ljava/lang/String;
@@ -2948,7 +2978,7 @@
 
     check-cast v0, Ljava/lang/CharSequence;
 
-    .line 293
+    .line 319
     sget-object v7, Ldev/flexy/controlcenter/Privacy;->ICONS:Ljava/util/Map;
 
     iget-object v9, v5, Ldev/flexy/controlcenter/Privacy$Use;->pkg:Ljava/lang/String;
@@ -2959,137 +2989,137 @@
 
     check-cast v7, Landroid/graphics/drawable/Drawable;
 
-    .line 294
+    .line 320
     monitor-exit v8
-    :try_end_1be
-    .catchall {:try_start_1a9 .. :try_end_1be} :catchall_1f9
+    :try_end_1b1
+    .catchall {:try_start_19c .. :try_end_1b1} :catchall_1ec
 
-    .line 295
-    if-nez v0, :cond_1f0
+    .line 321
+    if-nez v0, :cond_1e3
 
-    .line 297
-    :try_start_1c0
+    .line 323
+    :try_start_1b3
     iget-object v0, v5, Ldev/flexy/controlcenter/Privacy$Use;->pkg:Ljava/lang/String;
 
     invoke-virtual {v1, v0, v4}, Landroid/content/pm/PackageManager;->getApplicationInfo(Ljava/lang/String;I)Landroid/content/pm/ApplicationInfo;
 
     move-result-object v0
 
-    .line 298
+    .line 324
     invoke-virtual {v1, v0}, Landroid/content/pm/PackageManager;->getApplicationLabel(Landroid/content/pm/ApplicationInfo;)Ljava/lang/CharSequence;
 
     move-result-object v7
 
-    .line 299
+    .line 325
     invoke-virtual {v1, v0}, Landroid/content/pm/PackageManager;->getApplicationIcon(Landroid/content/pm/ApplicationInfo;)Landroid/graphics/drawable/Drawable;
 
     move-result-object v0
-    :try_end_1ce
-    .catchall {:try_start_1c0 .. :try_end_1ce} :catchall_1d4
+    :try_end_1c1
+    .catchall {:try_start_1b3 .. :try_end_1c1} :catchall_1c7
 
-    .line 303
+    .line 329
     move-object/from16 v19, v7
 
     move-object v7, v0
 
     move-object/from16 v0, v19
 
-    goto :goto_1d8
+    goto :goto_1cb
 
-    .line 300
-    :catchall_1d4
+    .line 326
+    :catchall_1c7
     move-exception v0
 
-    .line 301
+    .line 327
     iget-object v0, v5, Ldev/flexy/controlcenter/Privacy$Use;->pkg:Ljava/lang/String;
 
-    .line 302
+    .line 328
     const/4 v7, 0x0
 
-    .line 304
-    :goto_1d8
+    .line 330
+    :goto_1cb
     sget-object v8, Ldev/flexy/controlcenter/Privacy;->LABELS:Ljava/util/Map;
 
     monitor-enter v8
 
-    .line 305
-    :try_start_1db
+    .line 331
+    :try_start_1ce
     sget-object v9, Ldev/flexy/controlcenter/Privacy;->LABELS:Ljava/util/Map;
 
     iget-object v10, v5, Ldev/flexy/controlcenter/Privacy$Use;->pkg:Ljava/lang/String;
 
     invoke-interface {v9, v10, v0}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 
-    .line 306
-    if-eqz v7, :cond_1eb
+    .line 332
+    if-eqz v7, :cond_1de
 
-    .line 307
+    .line 333
     sget-object v9, Ldev/flexy/controlcenter/Privacy;->ICONS:Ljava/util/Map;
 
     iget-object v10, v5, Ldev/flexy/controlcenter/Privacy$Use;->pkg:Ljava/lang/String;
 
     invoke-interface {v9, v10, v7}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 
-    .line 309
-    :cond_1eb
+    .line 335
+    :cond_1de
     monitor-exit v8
 
-    goto :goto_1f0
+    goto :goto_1e3
 
-    :catchall_1ed
+    :catchall_1e0
     move-exception v0
 
     monitor-exit v8
-    :try_end_1ef
-    .catchall {:try_start_1db .. :try_end_1ef} :catchall_1ed
+    :try_end_1e2
+    .catchall {:try_start_1ce .. :try_end_1e2} :catchall_1e0
 
     throw v0
 
-    .line 311
-    :cond_1f0
-    :goto_1f0
+    .line 337
+    :cond_1e3
+    :goto_1e3
     iput-object v0, v5, Ldev/flexy/controlcenter/Privacy$Use;->label:Ljava/lang/CharSequence;
 
-    .line 312
+    .line 338
     iput-object v7, v5, Ldev/flexy/controlcenter/Privacy$Use;->icon:Landroid/graphics/drawable/Drawable;
 
-    .line 313
+    .line 339
     invoke-interface {v2, v5}, Ljava/util/List;->add(Ljava/lang/Object;)Z
 
-    .line 314
-    goto/16 :goto_164
+    .line 340
+    goto/16 :goto_157
 
-    .line 294
-    :catchall_1f9
+    .line 320
+    :catchall_1ec
     move-exception v0
 
-    :try_start_1fa
+    :try_start_1ed
     monitor-exit v8
-    :try_end_1fb
-    .catchall {:try_start_1fa .. :try_end_1fb} :catchall_1f9
+    :try_end_1ee
+    .catchall {:try_start_1ed .. :try_end_1ee} :catchall_1ec
 
     throw v0
 
-    .line 279
-    :catchall_1fc
+    .line 305
+    :catchall_1ef
     move-exception v0
 
-    :try_start_1fd
+    :try_start_1f0
     monitor-exit v7
-    :try_end_1fe
-    .catchall {:try_start_1fd .. :try_end_1fe} :catchall_1fc
+    :try_end_1f1
+    .catchall {:try_start_1f0 .. :try_end_1f1} :catchall_1ef
 
     throw v0
 
-    .line 316
-    :cond_1ff
+    .line 342
+    :cond_1f2
     new-instance v0, Ldev/flexy/controlcenter/Privacy$$ExternalSyntheticLambda0;
 
     invoke-direct {v0}, Ldev/flexy/controlcenter/Privacy$$ExternalSyntheticLambda0;-><init>()V
 
     invoke-static {v2, v0}, Ljava/util/Collections;->sort(Ljava/util/List;Ljava/util/Comparator;)V
 
-    .line 325
+    .line 351
     return-object v2
 .end method
 
@@ -3107,7 +3137,7 @@
         }
     .end annotation
 
-    .line 198
+    .line 223
     invoke-interface {p0}, Ljava/util/List;->size()I
 
     move-result v0
@@ -3120,10 +3150,10 @@
 
     if-eq v0, v1, :cond_c
 
-    .line 199
+    .line 224
     return v2
 
-    .line 201
+    .line 226
     :cond_c
     move v0, v2
 
@@ -3134,21 +3164,21 @@
 
     if-ge v0, v1, :cond_3a
 
-    .line 202
+    .line 227
     invoke-interface {p0, v0}, Ljava/util/List;->get(I)Ljava/lang/Object;
 
     move-result-object v1
 
     check-cast v1, Ldev/flexy/controlcenter/Privacy$Use;
 
-    .line 203
+    .line 228
     invoke-interface {p1, v0}, Ljava/util/List;->get(I)Ljava/lang/Object;
 
     move-result-object v3
 
     check-cast v3, Ldev/flexy/controlcenter/Privacy$Use;
 
-    .line 204
+    .line 229
     iget-object v4, v1, Ldev/flexy/controlcenter/Privacy$Use;->pkg:Ljava/lang/String;
 
     iget-object v5, v3, Ldev/flexy/controlcenter/Privacy$Use;->pkg:Ljava/lang/String;
@@ -3173,18 +3203,18 @@
 
     goto :goto_39
 
-    .line 201
+    .line 226
     :cond_36
     add-int/lit8 v0, v0, 0x1
 
     goto :goto_d
 
-    .line 205
+    .line 230
     :cond_39
     :goto_39
     return v2
 
-    .line 208
+    .line 233
     :cond_3a
     const/4 p0, 0x1
 
@@ -3194,10 +3224,10 @@
 .method static statusArrow(Landroid/graphics/Canvas;Ldev/flexy/controlcenter/CCView;FFI)F
     .registers 14
 
-    .line 620
+    .line 646
     nop
 
-    .line 621
+    .line 647
     :try_start_1
     sget-object v0, Ldev/flexy/controlcenter/Privacy;->uses:Ljava/util/List;
 
@@ -3218,7 +3248,7 @@
 
     check-cast v1, Ldev/flexy/controlcenter/Privacy$Use;
 
-    .line 622
+    .line 648
     iget v2, v1, Ldev/flexy/controlcenter/Privacy$Use;->type:I
 
     const/4 v3, 0x2
@@ -3229,47 +3259,47 @@
 
     if-eqz v1, :cond_1f
 
-    .line 623
+    .line 649
     nop
 
-    .line 624
+    .line 650
     const/4 v0, 0x1
 
     goto :goto_21
 
-    .line 626
+    .line 652
     :cond_1f
     goto :goto_7
 
-    .line 621
+    .line 647
     :cond_20
     const/4 v0, 0x0
 
-    .line 627
+    .line 653
     :goto_21
     invoke-static {p1}, Ldev/flexy/controlcenter/Privacy;->ask(Ldev/flexy/controlcenter/CCView;)V
 
-    .line 628
+    .line 654
     if-nez v0, :cond_27
 
-    .line 629
+    .line 655
     return p2
 
-    .line 631
+    .line 657
     :cond_27
     invoke-static {}, Ldev/flexy/controlcenter/Privacy;->addGlyphs()V
 
-    .line 632
+    .line 658
     invoke-virtual {p1}, Ldev/flexy/controlcenter/CCView;->pt()F
 
     move-result p1
 
-    .line 633
+    .line 659
     const/high16 v0, 0x41300000    # 11.0f
 
     mul-float v5, p1, v0
 
-    .line 634
+    .line 660
     const v0, 0x40f66666    # 7.7f
 
     mul-float/2addr v0, p1
@@ -3282,7 +3312,7 @@
 
     sub-float/2addr v0, v8
 
-    .line 635
+    .line 661
     const-string v2, "location.fill"
 
     const/high16 v1, 0x41280000    # 10.5f
@@ -3301,33 +3331,33 @@
     :try_end_4a
     .catchall {:try_start_1 .. :try_end_4a} :catchall_4c
 
-    .line 636
+    .line 662
     sub-float/2addr v0, v8
 
     return v0
 
-    .line 637
+    .line 663
     :catchall_4c
     move-exception p0
 
-    .line 638
+    .line 664
     const-string p1, "privacy arrow"
 
     invoke-static {p1, p0}, Ldev/flexy/controlcenter/XLog;->e(Ljava/lang/String;Ljava/lang/Throwable;)V
 
-    .line 639
+    .line 665
     return p2
 .end method
 
 .method private static step(Ldev/flexy/controlcenter/CCView;)V
     .registers 7
 
-    .line 415
+    .line 441
     invoke-static {}, Landroid/os/SystemClock;->uptimeMillis()J
 
     move-result-wide v0
 
-    .line 416
+    .line 442
     sget-wide v2, Ldev/flexy/controlcenter/Privacy;->stepAt:J
 
     const-wide/16 v4, 0x0
@@ -3359,11 +3389,11 @@
 
     move-result p0
 
-    .line 417
+    .line 443
     :goto_1e
     sput-wide v0, Ldev/flexy/controlcenter/Privacy;->stepAt:J
 
-    .line 418
+    .line 444
     sget-boolean v0, Ldev/flexy/controlcenter/Privacy;->open:Z
 
     if-eqz v0, :cond_2e
@@ -3392,14 +3422,14 @@
     :goto_35
     sput p0, Ldev/flexy/controlcenter/Privacy;->t:F
 
-    .line 419
+    .line 445
     return-void
 .end method
 
 .method static touch(Ldev/flexy/controlcenter/CCView;Landroid/view/MotionEvent;)Z
     .registers 9
 
-    .line 578
+    .line 604
     const/4 v0, 0x0
 
     :try_start_1
@@ -3407,7 +3437,7 @@
 
     move-result v1
 
-    .line 579
+    .line 605
     sget-boolean v2, Ldev/flexy/controlcenter/Privacy;->open:Z
 
     const-wide/16 v3, 0x0
@@ -3426,13 +3456,13 @@
 
     goto :goto_7d
 
-    .line 587
+    .line 613
     :cond_16
     const v2, 0x3f7d70a4    # 0.99f
 
     if-nez v1, :cond_46
 
-    .line 588
+    .line 614
     sget-boolean v1, Ldev/flexy/controlcenter/Privacy;->rowShown:Z
 
     if-eqz v1, :cond_40
@@ -3455,7 +3485,7 @@
 
     sget-object p0, Ldev/flexy/controlcenter/Privacy;->rowHit:Landroid/graphics/RectF;
 
-    .line 589
+    .line 615
     invoke-virtual {p1}, Landroid/view/MotionEvent;->getX()F
 
     move-result v1
@@ -3478,28 +3508,28 @@
     :goto_41
     sput-boolean v5, Ldev/flexy/controlcenter/Privacy;->pressRow:Z
 
-    .line 590
+    .line 616
     sget-boolean p0, Ldev/flexy/controlcenter/Privacy;->pressRow:Z
 
     return p0
 
-    .line 592
+    .line 618
     :cond_46
     sget-boolean v6, Ldev/flexy/controlcenter/Privacy;->pressRow:Z
 
     if-nez v6, :cond_4b
 
-    .line 593
+    .line 619
     return v0
 
-    .line 595
+    .line 621
     :cond_4b
     if-ne v1, v5, :cond_77
 
-    .line 596
+    .line 622
     sput-boolean v0, Ldev/flexy/controlcenter/Privacy;->pressRow:Z
 
-    .line 597
+    .line 623
     sget-object v1, Ldev/flexy/controlcenter/Privacy;->rowHit:Landroid/graphics/RectF;
 
     invoke-virtual {p1}, Landroid/view/MotionEvent;->getX()F
@@ -3532,32 +3562,32 @@
 
     if-lez p1, :cond_7c
 
-    .line 598
+    .line 624
     sput-boolean v5, Ldev/flexy/controlcenter/Privacy;->open:Z
 
-    .line 599
+    .line 625
     sput-wide v3, Ldev/flexy/controlcenter/Privacy;->stepAt:J
 
-    .line 600
+    .line 626
     invoke-virtual {p0}, Ldev/flexy/controlcenter/CCView;->invalidate()V
 
     goto :goto_7c
 
-    .line 602
+    .line 628
     :cond_77
     const/4 p0, 0x3
 
     if-ne v1, p0, :cond_7c
 
-    .line 603
+    .line 629
     sput-boolean v0, Ldev/flexy/controlcenter/Privacy;->pressRow:Z
 
-    .line 605
+    .line 631
     :cond_7c
     :goto_7c
     return v5
 
-    .line 580
+    .line 606
     :cond_7d
     :goto_7d
     if-ne v1, v5, :cond_8a
@@ -3566,30 +3596,30 @@
 
     if-eqz p1, :cond_8a
 
-    .line 581
+    .line 607
     sput-boolean v0, Ldev/flexy/controlcenter/Privacy;->open:Z
 
-    .line 582
+    .line 608
     sput-wide v3, Ldev/flexy/controlcenter/Privacy;->stepAt:J
 
-    .line 583
+    .line 609
     invoke-virtual {p0}, Ldev/flexy/controlcenter/CCView;->invalidate()V
     :try_end_8a
     .catchall {:try_start_1 .. :try_end_8a} :catchall_8b
 
-    .line 585
+    .line 611
     :cond_8a
     return v5
 
-    .line 606
+    .line 632
     :catchall_8b
     move-exception p0
 
-    .line 607
+    .line 633
     const-string p1, "privacy touch"
 
     invoke-static {p1, p0}, Ldev/flexy/controlcenter/XLog;->e(Ljava/lang/String;Ljava/lang/Throwable;)V
 
-    .line 608
+    .line 634
     return v0
 .end method

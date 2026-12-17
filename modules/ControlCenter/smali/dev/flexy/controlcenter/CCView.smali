@@ -5370,7 +5370,21 @@
     invoke-direct/range {v6 .. v11}, Ldev/flexy/controlcenter/CCView;->drawChromeButton(Landroid/graphics/Canvas;Landroid/graphics/RectF;Ldev/flexy/controlcenter/Glass$Press;Ljava/lang/String;F)V
 
     # 3.33: the privacy item (the app using the camera, microphone or location) between the buttons
-    invoke-static {v6, v7, v11}, Ldev/flexy/controlcenter/Privacy;->drawRow(Ldev/flexy/controlcenter/CCView;Landroid/graphics/Canvas;F)V
+    # 3.34: on the status row's layer (9) when the rows are layers, so it moves with the content, not with the buttons
+    move-object v8, v7
+
+    if-eqz v34, :cond_privacy_canvas
+
+    const/16 v9, 0x9
+
+    aget-object v9, v34, v9
+
+    if-eqz v9, :cond_privacy_canvas
+
+    move-object v8, v9
+
+    :cond_privacy_canvas
+    invoke-static {v6, v8, v11}, Ldev/flexy/controlcenter/Privacy;->drawRow(Ldev/flexy/controlcenter/CCView;Landroid/graphics/Canvas;F)V
 
     .line 4386
     :cond_1b0

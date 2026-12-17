@@ -30,7 +30,7 @@
         }
     .end annotation
 
-    .line 166
+    .line 165
     iput-object p1, p0, Ldev/flexy/controlcenter/Privacy$2;->val$ctx:Landroid/content/Context;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -43,7 +43,7 @@
 .method public run()V
     .registers 4
 
-    .line 170
+    .line 169
     const/4 v0, 0x0
 
     :try_start_1
@@ -54,7 +54,7 @@
 
     move-result-object v1
 
-    .line 171
+    .line 170
     # getter for: Ldev/flexy/controlcenter/Privacy;->uses:Ljava/util/List;
     invoke-static {}, Ldev/flexy/controlcenter/Privacy;->access$200()Ljava/util/List;
 
@@ -65,13 +65,13 @@
 
     move-result v2
 
-    if-nez v2, :cond_2f
+    if-nez v2, :cond_28
 
-    .line 172
+    .line 171
     # setter for: Ldev/flexy/controlcenter/Privacy;->uses:Ljava/util/List;
     invoke-static {v1}, Ldev/flexy/controlcenter/Privacy;->access$202(Ljava/util/List;)Ljava/util/List;
 
-    .line 173
+    .line 172
     # getter for: Ldev/flexy/controlcenter/Privacy;->viewRef:Ljava/lang/ref/WeakReference;
     invoke-static {}, Ldev/flexy/controlcenter/Privacy;->access$000()Ljava/lang/ref/WeakReference;
 
@@ -83,51 +83,119 @@
 
     check-cast v1, Ldev/flexy/controlcenter/CCView;
 
-    .line 174
-    if-eqz v1, :cond_2f
+    .line 173
+    if-eqz v1, :cond_28
 
-    .line 176
+    .line 175
     new-instance v2, Ldev/flexy/controlcenter/Privacy$2$1;
 
     invoke-direct {v2, p0, v1}, Ldev/flexy/controlcenter/Privacy$2$1;-><init>(Ldev/flexy/controlcenter/Privacy$2;Ldev/flexy/controlcenter/CCView;)V
 
     invoke-virtual {v1, v2}, Ldev/flexy/controlcenter/CCView;->post(Ljava/lang/Runnable;)Z
     :try_end_28
-    .catchall {:try_start_1 .. :try_end_28} :catchall_29
+    .catchall {:try_start_1 .. :try_end_28} :catchall_38
 
-    goto :goto_2f
+    .line 186
+    :cond_28
+    # setter for: Ldev/flexy/controlcenter/Privacy;->asking:Z
+    invoke-static {v0}, Ldev/flexy/controlcenter/Privacy;->access$402(Z)Z
 
-    .line 184
-    :catchall_29
+    .line 187
+    # getter for: Ldev/flexy/controlcenter/Privacy;->viewRef:Ljava/lang/ref/WeakReference;
+    invoke-static {}, Ldev/flexy/controlcenter/Privacy;->access$000()Ljava/lang/ref/WeakReference;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Ljava/lang/ref/WeakReference;->get()Ljava/lang/Object;
+
+    move-result-object v0
+
+    check-cast v0, Ldev/flexy/controlcenter/CCView;
+
+    .line 188
+    if-eqz v0, :cond_54
+
+    .line 190
+    goto :goto_4d
+
+    .line 183
+    :catchall_38
     move-exception v1
 
-    .line 185
-    :try_start_2a
+    .line 184
+    :try_start_39
     const-string v2, "privacy query"
 
     invoke-static {v2, v1}, Ldev/flexy/controlcenter/XLog;->e(Ljava/lang/String;Ljava/lang/Throwable;)V
-    :try_end_2f
-    .catchall {:try_start_2a .. :try_end_2f} :catchall_34
+    :try_end_3e
+    .catchall {:try_start_39 .. :try_end_3e} :catchall_56
 
-    .line 187
-    :cond_2f
-    :goto_2f
+    .line 186
     # setter for: Ldev/flexy/controlcenter/Privacy;->asking:Z
     invoke-static {v0}, Ldev/flexy/controlcenter/Privacy;->access$402(Z)Z
 
+    .line 187
+    # getter for: Ldev/flexy/controlcenter/Privacy;->viewRef:Ljava/lang/ref/WeakReference;
+    invoke-static {}, Ldev/flexy/controlcenter/Privacy;->access$000()Ljava/lang/ref/WeakReference;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Ljava/lang/ref/WeakReference;->get()Ljava/lang/Object;
+
+    move-result-object v0
+
+    check-cast v0, Ldev/flexy/controlcenter/CCView;
+
     .line 188
+    if-eqz v0, :cond_54
+
+    .line 190
+    :goto_4d
+    # getter for: Ldev/flexy/controlcenter/Privacy;->POLL_LATER:Ljava/lang/Runnable;
+    invoke-static {}, Ldev/flexy/controlcenter/Privacy;->access$500()Ljava/lang/Runnable;
+
+    move-result-object v1
+
+    invoke-virtual {v0, v1}, Ldev/flexy/controlcenter/CCView;->post(Ljava/lang/Runnable;)Z
+
+    .line 192
+    :cond_54
     nop
 
-    .line 189
+    .line 193
     return-void
 
-    .line 187
-    :catchall_34
+    .line 186
+    :catchall_56
     move-exception v1
 
     # setter for: Ldev/flexy/controlcenter/Privacy;->asking:Z
     invoke-static {v0}, Ldev/flexy/controlcenter/Privacy;->access$402(Z)Z
 
+    .line 187
+    # getter for: Ldev/flexy/controlcenter/Privacy;->viewRef:Ljava/lang/ref/WeakReference;
+    invoke-static {}, Ldev/flexy/controlcenter/Privacy;->access$000()Ljava/lang/ref/WeakReference;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Ljava/lang/ref/WeakReference;->get()Ljava/lang/Object;
+
+    move-result-object v0
+
+    check-cast v0, Ldev/flexy/controlcenter/CCView;
+
     .line 188
+    if-eqz v0, :cond_6d
+
+    .line 190
+    # getter for: Ldev/flexy/controlcenter/Privacy;->POLL_LATER:Ljava/lang/Runnable;
+    invoke-static {}, Ldev/flexy/controlcenter/Privacy;->access$500()Ljava/lang/Runnable;
+
+    move-result-object v2
+
+    invoke-virtual {v0, v2}, Ldev/flexy/controlcenter/CCView;->post(Ljava/lang/Runnable;)Z
+
+    .line 192
+    :cond_6d
     throw v1
 .end method
