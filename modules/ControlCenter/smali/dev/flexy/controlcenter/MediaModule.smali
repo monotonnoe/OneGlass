@@ -384,7 +384,12 @@
     move-result v2
 
     :cond_glow_go
-    invoke-static {p1, v1, v2, p3}, Ldev/flexy/controlcenter/ArtGlow;->draw(Landroid/graphics/Canvas;Landroid/graphics/RectF;FF)V
+    # 3.36: with the player's cover, so a large cover gets the even tint round it
+    iget-object v0, p0, Ldev/flexy/controlcenter/MediaModule;->player:Ldev/flexy/controlcenter/MediaPlayer;
+
+    iget-object v0, v0, Ldev/flexy/controlcenter/MediaPlayer;->art:Landroid/graphics/RectF;
+
+    invoke-static {p1, v1, v2, p3, v0}, Ldev/flexy/controlcenter/ArtGlow;->draw(Landroid/graphics/Canvas;Landroid/graphics/RectF;FFLandroid/graphics/RectF;)V
 
     const/4 v0, 0x0
 
