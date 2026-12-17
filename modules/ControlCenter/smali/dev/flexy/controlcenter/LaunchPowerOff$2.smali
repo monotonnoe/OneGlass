@@ -33,7 +33,7 @@
         }
     .end annotation
 
-    .line 124
+    .line 128
     iput-object p1, p0, Ldev/flexy/controlcenter/LaunchPowerOff$2;->this$0:Ldev/flexy/controlcenter/LaunchPowerOff;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -46,12 +46,12 @@
 .method public run()V
     .registers 2
 
-    .line 127
+    .line 131
     iget-object v0, p0, Ldev/flexy/controlcenter/LaunchPowerOff$2;->this$0:Ldev/flexy/controlcenter/LaunchPowerOff;
 
     # invokes: Ldev/flexy/controlcenter/LaunchPowerOff;->onHold()V
     invoke-static {v0}, Ldev/flexy/controlcenter/LaunchPowerOff;->access$100(Ldev/flexy/controlcenter/LaunchPowerOff;)V
 
-    .line 128
+    .line 132
     return-void
 .end method

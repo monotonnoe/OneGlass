@@ -142,7 +142,7 @@
     if-eqz v1, :cond_1c
 
     .line 131
-    invoke-static {p2}, Ldev/flexy/controlcenter/ConnMenus;->forPart(Ljava/lang/String;)Ldev/flexy/controlcenter/ConnMenu;
+    invoke-static {p2}, Ldev/flexy/controlcenter/TileMenu;->forPart(Ljava/lang/String;)Ldev/flexy/controlcenter/ConnMenu;
 
     move-result-object v1
 

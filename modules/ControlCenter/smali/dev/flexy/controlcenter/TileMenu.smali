@@ -17,6 +17,10 @@
 
 .field static final BLUR:F = 14.0f
 
+.field static final BT_SUB:F = 13.0f
+
+.field static final BT_ZOOM:F = 1.111f
+
 .field static final CHECK_SHIFT:F = 17.0f
 
 .field static final CHECK_X:F = 21.0f
@@ -25,11 +29,15 @@
 
 .field static final CORNER_TIME:F = 0.15f
 
-.field static final C_GROW:F = 0.18f
+.field static final C_FADE:F = 0.05f
 
-.field static final C_HAND:F = 0.08f
+.field static final C_GROW:F = 0.15f
 
-.field static final C_SHRINK:F = 0.183f
+.field static final C_HAND:F = 0.06f
+
+.field static final C_QUICK:F = 0.12f
+
+.field static final C_SHRINK:F = 0.15f
 
 .field static final DIM:I = 0x73ffffff
 
@@ -39,13 +47,13 @@
 
 .field static final DISC_OFF:I = 0x28ffffff
 
-.field static final FLAT:F = 0.18f
+.field static final FLAT:F = 0.11f
 
-.field static final FLAT_T:F = 0.0333f
+.field static final FLAT_T:F = 0.05f
 
-.field static final HOP:F = 0.165f
+.field static final HOP:F = 0.11f
 
-.field static final HOP_T:F = 0.07f
+.field static final HOP_T:F = 0.09f
 
 .field static final ICON:F = 26.75f
 
@@ -135,8 +143,6 @@
 
 .field private final cur:Landroid/graphics/RectF;
 
-.field private fadeIn:F
-
 .field private finger:Z
 
 .field private ghostA:F
@@ -157,6 +163,8 @@
 
 .field private laid:Z
 
+.field private lastAlpha:F
+
 .field private final list:Ljava/util/List;
     .annotation system Ldalvik/annotation/Signature;
         value = {
@@ -169,6 +177,8 @@
 
 .field private menuA:F
 
+.field private final mixed:Ldev/flexy/controlcenter/Glass$Look;
+
 .field private final model:Ldev/flexy/controlcenter/ConnMenu$Model;
 
 .field private node:Landroid/graphics/RenderNode;
@@ -179,6 +189,8 @@
 
 .field private opener:Ljava/lang/Runnable;
 
+.field private page:Z
+
 .field private final path:Landroid/graphics/Path;
 
 .field private final pill:Landroid/graphics/RectF;
@@ -188,6 +200,8 @@
 .field private final pillH:Ldev/flexy/controlcenter/TileMenu$Sp;
 
 .field private final pillY:Ldev/flexy/controlcenter/TileMenu$Sp;
+
+.field private quick:Z
 
 .field private final resize:Ldev/flexy/controlcenter/TileMenu$Sp;
 
@@ -209,12 +223,14 @@
 
 .field private wPt:F
 
+.field private final zm:F
+
 
 # direct methods
 .method static constructor <clinit>()V
     .registers 1
 
-    .line 140
+    .line 149
     invoke-static {}, Ldev/flexy/controlcenter/TileMenu;->stroke()Landroid/graphics/Paint;
 
     move-result-object v0
@@ -225,179 +241,200 @@
 .end method
 
 .method private constructor <init>(Ljava/lang/String;Ldev/flexy/controlcenter/ConnMenu$Model;)V
-    .registers 6
+    .registers 7
 
-    .line 207
+    .line 216
     invoke-direct {p0, p2}, Ldev/flexy/controlcenter/ConnMenu;-><init>(Ldev/flexy/controlcenter/ConnMenu$Model;)V
 
-    .line 101
+    .line 106
     const/high16 v0, -0x80000000
 
     iput v0, p0, Ldev/flexy/controlcenter/TileMenu;->built:I
 
-    .line 102
+    .line 107
     new-instance v0, Ljava/util/ArrayList;
 
     invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V
 
     iput-object v0, p0, Ldev/flexy/controlcenter/TileMenu;->list:Ljava/util/List;
 
-    .line 106
+    .line 111
     const/high16 v0, 0x3f800000    # 1.0f
 
     iput v0, p0, Ldev/flexy/controlcenter/TileMenu;->kk:F
 
-    .line 108
+    .line 115
+    iput v0, p0, Ldev/flexy/controlcenter/TileMenu;->lastAlpha:F
+
+    .line 116
+    new-instance v1, Ldev/flexy/controlcenter/Glass$Look;
+
+    invoke-direct {v1}, Ldev/flexy/controlcenter/Glass$Look;-><init>()V
+
+    iput-object v1, p0, Ldev/flexy/controlcenter/TileMenu;->mixed:Ldev/flexy/controlcenter/Glass$Look;
+
+    .line 118
     new-instance v1, Landroid/graphics/RectF;
 
     invoke-direct {v1}, Landroid/graphics/RectF;-><init>()V
 
     iput-object v1, p0, Ldev/flexy/controlcenter/TileMenu;->rest:Landroid/graphics/RectF;
 
-    .line 109
+    .line 119
     new-instance v1, Landroid/graphics/RectF;
 
     invoke-direct {v1}, Landroid/graphics/RectF;-><init>()V
 
     iput-object v1, p0, Ldev/flexy/controlcenter/TileMenu;->sqz:Landroid/graphics/RectF;
 
-    .line 110
+    .line 120
     new-instance v1, Landroid/graphics/RectF;
 
     invoke-direct {v1}, Landroid/graphics/RectF;-><init>()V
 
     iput-object v1, p0, Ldev/flexy/controlcenter/TileMenu;->base:Landroid/graphics/RectF;
 
-    .line 111
+    .line 121
     new-instance v1, Landroid/graphics/RectF;
 
     invoke-direct {v1}, Landroid/graphics/RectF;-><init>()V
 
     iput-object v1, p0, Ldev/flexy/controlcenter/TileMenu;->goal:Landroid/graphics/RectF;
 
-    .line 112
+    .line 122
     new-instance v1, Landroid/graphics/RectF;
 
     invoke-direct {v1}, Landroid/graphics/RectF;-><init>()V
 
     iput-object v1, p0, Ldev/flexy/controlcenter/TileMenu;->old:Landroid/graphics/RectF;
 
-    .line 113
+    .line 123
     new-instance v1, Landroid/graphics/RectF;
 
     invoke-direct {v1}, Landroid/graphics/RectF;-><init>()V
 
     iput-object v1, p0, Ldev/flexy/controlcenter/TileMenu;->cur:Landroid/graphics/RectF;
 
-    .line 114
+    .line 124
     new-instance v1, Landroid/graphics/RectF;
 
     invoke-direct {v1}, Landroid/graphics/RectF;-><init>()V
 
     iput-object v1, p0, Ldev/flexy/controlcenter/TileMenu;->closeFrom:Landroid/graphics/RectF;
 
-    .line 115
+    .line 125
     new-instance v1, Landroid/graphics/RectF;
 
     invoke-direct {v1}, Landroid/graphics/RectF;-><init>()V
 
     iput-object v1, p0, Ldev/flexy/controlcenter/TileMenu;->tmp:Landroid/graphics/RectF;
 
-    .line 118
+    .line 128
     const/high16 v1, -0x40800000    # -1.0f
 
     iput v1, p0, Ldev/flexy/controlcenter/TileMenu;->closeT:F
 
-    .line 120
+    .line 130
     iput v0, p0, Ldev/flexy/controlcenter/TileMenu;->glassA:F
 
-    .line 122
+    .line 132
     iput v0, p0, Ldev/flexy/controlcenter/TileMenu;->ghostA:F
 
-    .line 124
-    iput v0, p0, Ldev/flexy/controlcenter/TileMenu;->fadeIn:F
-
-    .line 126
+    .line 135
     new-instance v1, Ldev/flexy/controlcenter/TileMenu$Sp;
 
     invoke-direct {v1, v0}, Ldev/flexy/controlcenter/TileMenu$Sp;-><init>(F)V
 
     iput-object v1, p0, Ldev/flexy/controlcenter/TileMenu;->resize:Ldev/flexy/controlcenter/TileMenu$Sp;
 
-    .line 127
-    new-instance v0, Ldev/flexy/controlcenter/TileMenu$Sp;
+    .line 136
+    new-instance v1, Ldev/flexy/controlcenter/TileMenu$Sp;
 
-    const/4 v1, 0x0
+    const/4 v2, 0x0
 
-    invoke-direct {v0, v1}, Ldev/flexy/controlcenter/TileMenu$Sp;-><init>(F)V
+    invoke-direct {v1, v2}, Ldev/flexy/controlcenter/TileMenu$Sp;-><init>(F)V
 
-    iput-object v0, p0, Ldev/flexy/controlcenter/TileMenu;->pillY:Ldev/flexy/controlcenter/TileMenu$Sp;
+    iput-object v1, p0, Ldev/flexy/controlcenter/TileMenu;->pillY:Ldev/flexy/controlcenter/TileMenu$Sp;
 
-    .line 128
-    new-instance v0, Ldev/flexy/controlcenter/TileMenu$Sp;
+    .line 137
+    new-instance v1, Ldev/flexy/controlcenter/TileMenu$Sp;
 
-    const/high16 v2, 0x41f00000    # 30.0f
+    const/high16 v3, 0x41f00000    # 30.0f
 
-    invoke-direct {v0, v2}, Ldev/flexy/controlcenter/TileMenu$Sp;-><init>(F)V
+    invoke-direct {v1, v3}, Ldev/flexy/controlcenter/TileMenu$Sp;-><init>(F)V
 
-    iput-object v0, p0, Ldev/flexy/controlcenter/TileMenu;->pillH:Ldev/flexy/controlcenter/TileMenu$Sp;
-
-    .line 129
-    new-instance v0, Ldev/flexy/controlcenter/TileMenu$Sp;
-
-    invoke-direct {v0, v1}, Ldev/flexy/controlcenter/TileMenu$Sp;-><init>(F)V
-
-    iput-object v0, p0, Ldev/flexy/controlcenter/TileMenu;->pillA:Ldev/flexy/controlcenter/TileMenu$Sp;
-
-    .line 130
-    new-instance v0, Ldev/flexy/controlcenter/TileMenu$Sp;
-
-    invoke-direct {v0, v1}, Ldev/flexy/controlcenter/TileMenu$Sp;-><init>(F)V
-
-    iput-object v0, p0, Ldev/flexy/controlcenter/TileMenu;->sTop:Ldev/flexy/controlcenter/TileMenu$Sp;
-
-    .line 131
-    new-instance v0, Ldev/flexy/controlcenter/TileMenu$Sp;
-
-    invoke-direct {v0, v1}, Ldev/flexy/controlcenter/TileMenu$Sp;-><init>(F)V
-
-    iput-object v0, p0, Ldev/flexy/controlcenter/TileMenu;->sBottom:Ldev/flexy/controlcenter/TileMenu$Sp;
-
-    .line 132
-    new-instance v0, Ldev/flexy/controlcenter/TileMenu$Sp;
-
-    invoke-direct {v0, v1}, Ldev/flexy/controlcenter/TileMenu$Sp;-><init>(F)V
-
-    iput-object v0, p0, Ldev/flexy/controlcenter/TileMenu;->sSide:Ldev/flexy/controlcenter/TileMenu$Sp;
+    iput-object v1, p0, Ldev/flexy/controlcenter/TileMenu;->pillH:Ldev/flexy/controlcenter/TileMenu$Sp;
 
     .line 138
-    new-instance v0, Landroid/graphics/Path;
+    new-instance v1, Ldev/flexy/controlcenter/TileMenu$Sp;
 
-    invoke-direct {v0}, Landroid/graphics/Path;-><init>()V
+    invoke-direct {v1, v2}, Ldev/flexy/controlcenter/TileMenu$Sp;-><init>(F)V
 
-    iput-object v0, p0, Ldev/flexy/controlcenter/TileMenu;->path:Landroid/graphics/Path;
+    iput-object v1, p0, Ldev/flexy/controlcenter/TileMenu;->pillA:Ldev/flexy/controlcenter/TileMenu$Sp;
 
     .line 139
-    new-instance v0, Landroid/graphics/RectF;
+    new-instance v1, Ldev/flexy/controlcenter/TileMenu$Sp;
 
-    invoke-direct {v0}, Landroid/graphics/RectF;-><init>()V
+    invoke-direct {v1, v2}, Ldev/flexy/controlcenter/TileMenu$Sp;-><init>(F)V
 
-    iput-object v0, p0, Ldev/flexy/controlcenter/TileMenu;->pill:Landroid/graphics/RectF;
+    iput-object v1, p0, Ldev/flexy/controlcenter/TileMenu;->sTop:Ldev/flexy/controlcenter/TileMenu$Sp;
 
-    .line 208
+    .line 140
+    new-instance v1, Ldev/flexy/controlcenter/TileMenu$Sp;
+
+    invoke-direct {v1, v2}, Ldev/flexy/controlcenter/TileMenu$Sp;-><init>(F)V
+
+    iput-object v1, p0, Ldev/flexy/controlcenter/TileMenu;->sBottom:Ldev/flexy/controlcenter/TileMenu$Sp;
+
+    .line 141
+    new-instance v1, Ldev/flexy/controlcenter/TileMenu$Sp;
+
+    invoke-direct {v1, v2}, Ldev/flexy/controlcenter/TileMenu$Sp;-><init>(F)V
+
+    iput-object v1, p0, Ldev/flexy/controlcenter/TileMenu;->sSide:Ldev/flexy/controlcenter/TileMenu$Sp;
+
+    .line 147
+    new-instance v1, Landroid/graphics/Path;
+
+    invoke-direct {v1}, Landroid/graphics/Path;-><init>()V
+
+    iput-object v1, p0, Ldev/flexy/controlcenter/TileMenu;->path:Landroid/graphics/Path;
+
+    .line 148
+    new-instance v1, Landroid/graphics/RectF;
+
+    invoke-direct {v1}, Landroid/graphics/RectF;-><init>()V
+
+    iput-object v1, p0, Ldev/flexy/controlcenter/TileMenu;->pill:Landroid/graphics/RectF;
+
+    .line 217
     iput-object p1, p0, Ldev/flexy/controlcenter/TileMenu;->id:Ljava/lang/String;
 
-    .line 209
+    .line 218
     iput-object p2, p0, Ldev/flexy/controlcenter/TileMenu;->model:Ldev/flexy/controlcenter/ConnMenu$Model;
 
-    .line 210
+    .line 219
+    const-string p2, "bluetooth"
+
+    invoke-virtual {p2, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result p1
+
+    if-eqz p1, :cond_ac
+
+    const v0, 0x3f8e353f    # 1.111f
+
+    :cond_ac
+    iput v0, p0, Ldev/flexy/controlcenter/TileMenu;->zm:F
+
+    .line 220
     return-void
 .end method
 
 .method static backStart()F
     .registers 1
 
-    .line 244
+    .line 254
     sget v0, Ldev/flexy/controlcenter/TileMenu;->backStart:F
 
     return v0
@@ -406,17 +443,17 @@
 .method private static bump(FF)F
     .registers 6
 
-    .line 500
+    .line 525
     const/4 v0, 0x0
 
     cmpg-float v1, p0, v0
 
     if-gtz v1, :cond_6
 
-    .line 501
+    .line 526
     return v0
 
-    .line 503
+    .line 528
     :cond_6
     float-to-double v0, p0
 
@@ -448,12 +485,12 @@
 .method private check(Landroid/graphics/Canvas;FFFI)V
     .registers 10
 
-    .line 785
+    .line 845
     iget-object v0, p0, Ldev/flexy/controlcenter/TileMenu;->path:Landroid/graphics/Path;
 
     invoke-virtual {v0}, Landroid/graphics/Path;->reset()V
 
-    .line 786
+    .line 846
     iget-object v0, p0, Ldev/flexy/controlcenter/TileMenu;->path:Landroid/graphics/Path;
 
     const/high16 v1, 0x40880000    # 4.25f
@@ -470,7 +507,7 @@
 
     invoke-virtual {v0, v2, v3}, Landroid/graphics/Path;->moveTo(FF)V
 
-    .line 787
+    .line 847
     iget-object v0, p0, Ldev/flexy/controlcenter/TileMenu;->path:Landroid/graphics/Path;
 
     const v2, 0x3f933333    # 1.15f
@@ -487,7 +524,7 @@
 
     invoke-virtual {v0, v2, v3}, Landroid/graphics/Path;->lineTo(FF)V
 
-    .line 788
+    .line 848
     iget-object v0, p0, Ldev/flexy/controlcenter/TileMenu;->path:Landroid/graphics/Path;
 
     add-float/2addr p2, v1
@@ -500,12 +537,12 @@
 
     invoke-virtual {v0, p2, p3}, Landroid/graphics/Path;->lineTo(FF)V
 
-    .line 789
+    .line 849
     sget-object p2, Ldev/flexy/controlcenter/TileMenu;->STROKE:Landroid/graphics/Paint;
 
     invoke-virtual {p2, p5}, Landroid/graphics/Paint;->setColor(I)V
 
-    .line 790
+    .line 850
     sget-object p2, Ldev/flexy/controlcenter/TileMenu;->STROKE:Landroid/graphics/Paint;
 
     const/high16 p3, 0x3fe00000    # 1.75f
@@ -514,21 +551,21 @@
 
     invoke-virtual {p2, p4}, Landroid/graphics/Paint;->setStrokeWidth(F)V
 
-    .line 791
+    .line 851
     iget-object p2, p0, Ldev/flexy/controlcenter/TileMenu;->path:Landroid/graphics/Path;
 
     sget-object p3, Ldev/flexy/controlcenter/TileMenu;->STROKE:Landroid/graphics/Paint;
 
     invoke-virtual {p1, p2, p3}, Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V
 
-    .line 792
+    .line 852
     return-void
 .end method
 
 .method private static eq(Ljava/lang/String;Ljava/lang/String;)Z
     .registers 2
 
-    .line 353
+    .line 363
     if-nez p0, :cond_8
 
     if-nez p1, :cond_6
@@ -554,26 +591,18 @@
 .method private fit(Ldev/flexy/controlcenter/CCView;Landroid/graphics/RectF;)V
     .registers 10
 
-    .line 399
-    invoke-virtual {p1}, Ldev/flexy/controlcenter/CCView;->pt()F
+    .line 418
+    invoke-direct {p0, p1}, Ldev/flexy/controlcenter/TileMenu;->unit(Ldev/flexy/controlcenter/CCView;)F
 
     move-result v0
 
-    const v1, 0x3f88d4fe    # 1.069f
-
-    mul-float/2addr v0, v1
-
-    iget v1, p0, Ldev/flexy/controlcenter/TileMenu;->kk:F
-
-    mul-float/2addr v0, v1
-
-    .line 400
+    .line 419
     const/4 v1, 0x0
 
     move v2, v1
 
-    .line 401
-    :goto_d
+    .line 420
+    :goto_6
     iget v3, p0, Ldev/flexy/controlcenter/TileMenu;->hPt:F
 
     mul-float/2addr v3, v0
@@ -584,32 +613,32 @@
 
     cmpl-float v3, v3, v4
 
-    if-lez v3, :cond_4e
+    if-lez v3, :cond_47
 
     add-int/lit8 v3, v2, 0x1
 
     const/16 v4, 0x50
 
-    if-ge v2, v4, :cond_4e
+    if-ge v2, v4, :cond_47
 
-    .line 402
+    .line 421
     nop
 
-    .line 403
+    .line 422
     const/4 v2, -0x1
 
     move v4, v1
 
-    :goto_21
+    :goto_1a
     iget-object v5, p0, Ldev/flexy/controlcenter/TileMenu;->list:Ljava/util/List;
 
     invoke-interface {v5}, Ljava/util/List;->size()I
 
     move-result v5
 
-    if-ge v4, v5, :cond_41
+    if-ge v4, v5, :cond_3a
 
-    .line 404
+    .line 423
     iget-object v5, p0, Ldev/flexy/controlcenter/TileMenu;->list:Ljava/util/List;
 
     invoke-interface {v5, v4}, Ljava/util/List;->get(I)Ljava/lang/Object;
@@ -618,59 +647,59 @@
 
     check-cast v5, Ldev/flexy/controlcenter/TileMenu$R;
 
-    .line 405
+    .line 424
     iget-boolean v6, v5, Ldev/flexy/controlcenter/TileMenu$R;->net:Z
 
-    if-eqz v6, :cond_3e
+    if-eqz v6, :cond_37
 
     iget-boolean v6, v5, Ldev/flexy/controlcenter/TileMenu$R;->spinner:Z
 
-    if-nez v6, :cond_3e
+    if-nez v6, :cond_37
 
     iget-boolean v5, v5, Ldev/flexy/controlcenter/TileMenu$R;->check:Z
 
-    if-nez v5, :cond_3e
+    if-nez v5, :cond_37
 
-    .line 406
+    .line 425
     move v2, v4
 
-    .line 403
-    :cond_3e
+    .line 422
+    :cond_37
     add-int/lit8 v4, v4, 0x1
 
-    goto :goto_21
+    goto :goto_1a
 
-    .line 409
-    :cond_41
-    if-gez v2, :cond_44
+    .line 428
+    :cond_3a
+    if-gez v2, :cond_3d
 
-    .line 410
-    goto :goto_4e
+    .line 429
+    goto :goto_47
 
-    .line 412
-    :cond_44
+    .line 431
+    :cond_3d
     iget-object v4, p0, Ldev/flexy/controlcenter/TileMenu;->list:Ljava/util/List;
 
     invoke-interface {v4, v2}, Ljava/util/List;->remove(I)Ljava/lang/Object;
 
-    .line 413
+    .line 432
     invoke-direct {p0, p1, v1}, Ldev/flexy/controlcenter/TileMenu;->measure(Ldev/flexy/controlcenter/CCView;I)V
 
-    .line 414
+    .line 433
     move v2, v3
 
-    goto :goto_d
+    goto :goto_6
 
-    .line 415
-    :cond_4e
-    :goto_4e
+    .line 434
+    :cond_47
+    :goto_47
     return-void
 .end method
 
 .method static forPart(Ljava/lang/String;)Ldev/flexy/controlcenter/ConnMenu;
     .registers 4
 
-    .line 215
+    .line 225
     :try_start_0
     const-string v0, "wifi"
 
@@ -680,7 +709,7 @@
 
     if-eqz v0, :cond_22
 
-    .line 216
+    .line 226
     new-instance v0, Ldev/flexy/controlcenter/TileMenu;
 
     invoke-static {}, Ldev/flexy/controlcenter/ConnMenus$$Lambda$1;->lambdaFactory$()Ldev/flexy/controlcenter/ConnMenu$Model;
@@ -689,7 +718,7 @@
 
     invoke-direct {v0, p0, v1}, Ldev/flexy/controlcenter/TileMenu;-><init>(Ljava/lang/String;Ldev/flexy/controlcenter/ConnMenu$Model;)V
 
-    .line 217
+    .line 227
     invoke-static {}, Ldev/flexy/controlcenter/ConnMenus$$Lambda$2;->lambdaFactory$()Ljava/lang/Runnable;
 
     move-result-object v1
@@ -706,10 +735,10 @@
 
     move-result-object p0
 
-    .line 216
+    .line 226
     return-object p0
 
-    .line 219
+    .line 229
     :cond_22
     const-string v0, "bluetooth"
 
@@ -719,7 +748,7 @@
 
     if-eqz v0, :cond_44
 
-    .line 220
+    .line 230
     new-instance v0, Ldev/flexy/controlcenter/TileMenu;
 
     invoke-static {}, Ldev/flexy/controlcenter/ConnMenus$$Lambda$4;->lambdaFactory$()Ldev/flexy/controlcenter/ConnMenu$Model;
@@ -728,7 +757,7 @@
 
     invoke-direct {v0, p0, v1}, Ldev/flexy/controlcenter/TileMenu;-><init>(Ljava/lang/String;Ldev/flexy/controlcenter/ConnMenu$Model;)V
 
-    .line 221
+    .line 231
     invoke-static {}, Ldev/flexy/controlcenter/ConnMenus$$Lambda$5;->lambdaFactory$()Ljava/lang/Runnable;
 
     move-result-object v1
@@ -745,10 +774,10 @@
 
     move-result-object p0
 
-    .line 220
+    .line 230
     return-object p0
 
-    .line 223
+    .line 233
     :cond_44
     const-string v0, "share"
 
@@ -758,7 +787,7 @@
 
     if-eqz v0, :cond_5e
 
-    .line 224
+    .line 234
     new-instance v0, Ldev/flexy/controlcenter/TileMenu;
 
     invoke-static {}, Ldev/flexy/controlcenter/ConnMenus$$Lambda$13;->lambdaFactory$()Ldev/flexy/controlcenter/ConnMenu$Model;
@@ -779,15 +808,15 @@
 
     return-object p0
 
-    .line 228
+    .line 238
     :cond_5e
     goto :goto_76
 
-    .line 226
+    .line 236
     :catchall_5f
     move-exception v0
 
-    .line 227
+    .line 237
     new-instance v1, Ljava/lang/StringBuilder;
 
     invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
@@ -808,7 +837,7 @@
 
     invoke-static {v1, v0}, Ldev/flexy/controlcenter/XLog;->e(Ljava/lang/String;Ljava/lang/Throwable;)V
 
-    .line 229
+    .line 239
     :goto_76
     invoke-static {p0}, Ldev/flexy/controlcenter/ConnMenus;->forPart(Ljava/lang/String;)Ldev/flexy/controlcenter/ConnMenu;
 
@@ -820,14 +849,14 @@
 .method private ghost(Landroid/graphics/Canvas;Ldev/flexy/controlcenter/CCView;F)V
     .registers 20
 
-    .line 709
+    .line 769
     move-object/from16 v0, p0
 
     invoke-virtual/range {p2 .. p2}, Ldev/flexy/controlcenter/CCView;->pt()F
 
     move-result v1
 
-    .line 710
+    .line 770
     iget-object v2, v0, Ldev/flexy/controlcenter/TileMenu;->rect:Landroid/graphics/RectF;
 
     invoke-virtual {v2}, Landroid/graphics/RectF;->width()F
@@ -848,7 +877,7 @@
 
     div-float/2addr v2, v3
 
-    .line 711
+    .line 771
     iget-object v3, v0, Ldev/flexy/controlcenter/TileMenu;->rect:Landroid/graphics/RectF;
 
     invoke-virtual {v3}, Landroid/graphics/RectF;->height()F
@@ -867,7 +896,7 @@
 
     div-float/2addr v3, v5
 
-    .line 712
+    .line 772
     iget-object v5, v0, Ldev/flexy/controlcenter/TileMenu;->rect:Landroid/graphics/RectF;
 
     iget v5, v5, Landroid/graphics/RectF;->left:F
@@ -884,7 +913,7 @@
 
     add-float/2addr v5, v7
 
-    .line 713
+    .line 773
     iget-object v7, v0, Ldev/flexy/controlcenter/TileMenu;->rect:Landroid/graphics/RectF;
 
     iget v7, v7, Landroid/graphics/RectF;->top:F
@@ -897,7 +926,7 @@
 
     add-float/2addr v6, v7
 
-    .line 714
+    .line 774
     iget v7, v0, Ldev/flexy/controlcenter/TileMenu;->kk:F
 
     invoke-static {v2, v3}, Ljava/lang/Math;->min(FF)F
@@ -906,7 +935,7 @@
 
     mul-float/2addr v2, v7
 
-    .line 715
+    .line 775
     iget-object v3, v0, Ldev/flexy/controlcenter/TileMenu;->id:Ljava/lang/String;
 
     invoke-static {v3}, Ldev/flexy/controlcenter/ConnectivityModule;->on(Ljava/lang/String;)Z
@@ -924,7 +953,7 @@
 
     move v14, v3
 
-    .line 716
+    .line 776
     :goto_52
     iget-object v3, v0, Ldev/flexy/controlcenter/TileMenu;->id:Ljava/lang/String;
 
@@ -942,7 +971,7 @@
     :goto_5e
     mul-float v15, p3, v4
 
-    .line 717
+    .line 777
     const/high16 v3, 0x42200000    # 40.0f
 
     mul-float/2addr v1, v3
@@ -979,7 +1008,7 @@
 
     invoke-virtual/range {v8 .. v13}, Ldev/flexy/controlcenter/CCView;->fillCircle(Landroid/graphics/Canvas;FFFI)V
 
-    .line 718
+    .line 778
     iget-object v10, v0, Ldev/flexy/controlcenter/TileMenu;->id:Ljava/lang/String;
 
     move-object/from16 v8, p1
@@ -994,37 +1023,37 @@
 
     invoke-static/range {v8 .. v15}, Ldev/flexy/controlcenter/ConnPageModule;->drawGlyph(Landroid/graphics/Canvas;Ldev/flexy/controlcenter/CCView;Ljava/lang/String;FFFFF)V
 
-    .line 719
+    .line 779
     return-void
 .end method
 
 .method static handBack(Ldev/flexy/controlcenter/ConnMenu;)Z
     .registers 2
 
-    .line 234
+    .line 244
     instance-of v0, p0, Ldev/flexy/controlcenter/TileMenu;
 
     if-eqz v0, :cond_e
 
-    .line 235
+    .line 245
     const v0, 0x3e8a3d71    # 0.27f
 
     sput v0, Ldev/flexy/controlcenter/TileMenu;->backStart:F
 
-    .line 236
+    .line 246
     check-cast p0, Ldev/flexy/controlcenter/TileMenu;
 
     iget-boolean p0, p0, Ldev/flexy/controlcenter/TileMenu;->handing:Z
 
     return p0
 
-    .line 238
+    .line 248
     :cond_e
     const/4 p0, 0x0
 
     sput p0, Ldev/flexy/controlcenter/TileMenu;->backStart:F
 
-    .line 239
+    .line 249
     const/4 p0, 0x1
 
     return p0
@@ -1033,7 +1062,7 @@
 .method private iconX()F
     .registers 3
 
-    .line 364
+    .line 374
     iget-boolean v0, p0, Ldev/flexy/controlcenter/TileMenu;->anyCheck:Z
 
     if-eqz v0, :cond_7
@@ -1056,7 +1085,7 @@
 .method static kicks(Ldev/flexy/controlcenter/ConnMenu;)Z
     .registers 1
 
-    .line 249
+    .line 259
     instance-of p0, p0, Ldev/flexy/controlcenter/TileMenu;
 
     xor-int/lit8 p0, p0, 0x1
@@ -1067,7 +1096,7 @@
 .method private static lerp(FFF)F
     .registers 3
 
-    .line 491
+    .line 516
     sub-float/2addr p1, p0
 
     mul-float/2addr p1, p2
@@ -1080,7 +1109,7 @@
 .method private static lerp(Landroid/graphics/RectF;Landroid/graphics/RectF;Landroid/graphics/RectF;F)V
     .registers 8
 
-    .line 495
+    .line 520
     iget v0, p1, Landroid/graphics/RectF;->left:F
 
     iget v1, p2, Landroid/graphics/RectF;->left:F
@@ -1115,121 +1144,113 @@
 
     invoke-virtual {p0, v0, v1, v2, p1}, Landroid/graphics/RectF;->set(FFFF)V
 
-    .line 496
+    .line 521
     return-void
 .end method
 
 .method private letGo()V
     .registers 3
 
-    .line 849
+    .line 909
     const/4 v0, 0x0
 
     iput-boolean v0, p0, Ldev/flexy/controlcenter/TileMenu;->finger:Z
 
-    .line 850
+    .line 910
     const/4 v0, 0x0
 
     iput-object v0, p0, Ldev/flexy/controlcenter/TileMenu;->hit:Ldev/flexy/controlcenter/TileMenu$R;
 
-    .line 851
+    .line 911
     iget-object v0, p0, Ldev/flexy/controlcenter/TileMenu;->pillA:Ldev/flexy/controlcenter/TileMenu$Sp;
 
     const/4 v1, 0x0
 
     iput v1, v0, Ldev/flexy/controlcenter/TileMenu$Sp;->target:F
 
-    .line 852
+    .line 912
     iget-object v0, p0, Ldev/flexy/controlcenter/TileMenu;->sTop:Ldev/flexy/controlcenter/TileMenu$Sp;
 
     iput v1, v0, Ldev/flexy/controlcenter/TileMenu$Sp;->target:F
 
-    .line 853
+    .line 913
     iget-object v0, p0, Ldev/flexy/controlcenter/TileMenu;->sBottom:Ldev/flexy/controlcenter/TileMenu$Sp;
 
     iput v1, v0, Ldev/flexy/controlcenter/TileMenu$Sp;->target:F
 
-    .line 854
+    .line 914
     iget-object v0, p0, Ldev/flexy/controlcenter/TileMenu;->sSide:Ldev/flexy/controlcenter/TileMenu$Sp;
 
     iput v1, v0, Ldev/flexy/controlcenter/TileMenu$Sp;->target:F
 
-    .line 855
+    .line 915
     return-void
 .end method
 
 .method private static loading(Z)Ldev/flexy/controlcenter/TileMenu$R;
     .registers 3
 
-    .line 344
+    .line 354
     new-instance v0, Ldev/flexy/controlcenter/TileMenu$R;
 
     invoke-direct {v0}, Ldev/flexy/controlcenter/TileMenu$R;-><init>()V
 
-    .line 345
+    .line 355
     const/4 v1, 0x3
 
     iput v1, v0, Ldev/flexy/controlcenter/TileMenu$R;->kind:I
 
-    .line 346
+    .line 356
     sget-object v1, Ldev/flexy/controlcenter/ConnText;->LOADING:Ljava/lang/String;
 
     iput-object v1, v0, Ldev/flexy/controlcenter/TileMenu$R;->title:Ljava/lang/String;
 
-    .line 347
+    .line 357
     const/4 v1, 0x1
 
     iput-boolean v1, v0, Ldev/flexy/controlcenter/TileMenu$R;->spinner:Z
 
-    .line 348
+    .line 358
     iput-boolean p0, v0, Ldev/flexy/controlcenter/TileMenu$R;->net:Z
 
-    .line 349
+    .line 359
     return-object v0
 .end method
 
 .method private measure(Ldev/flexy/controlcenter/CCView;I)V
-    .registers 14
+    .registers 13
 
-    .line 372
-    invoke-virtual {p1}, Ldev/flexy/controlcenter/CCView;->pt()F
+    .line 391
+    invoke-direct {p0, p1}, Ldev/flexy/controlcenter/TileMenu;->unit(Ldev/flexy/controlcenter/CCView;)F
 
     move-result p2
 
-    const v0, 0x3f88d4fe    # 1.069f
-
-    mul-float/2addr p2, v0
-
-    iget v0, p0, Ldev/flexy/controlcenter/TileMenu;->kk:F
-
-    mul-float/2addr p2, v0
-
-    .line 373
+    .line 392
     nop
 
-    .line 374
+    .line 393
     nop
 
-    .line 375
+    .line 394
     nop
 
-    .line 376
+    .line 395
     const v0, 0x43598000    # 217.5f
 
     const/high16 v1, 0x40f00000    # 7.5f
 
     const/4 v2, 0x0
 
-    :goto_14
+    :goto_d
     iget-object v3, p0, Ldev/flexy/controlcenter/TileMenu;->list:Ljava/util/List;
 
     invoke-interface {v3}, Ljava/util/List;->size()I
 
     move-result v3
 
-    if-ge v2, v3, :cond_9d
+    if-ge v2, v3, :cond_9c
 
-    .line 377
+    .line 396
     iget-object v3, p0, Ldev/flexy/controlcenter/TileMenu;->list:Ljava/util/List;
 
     invoke-interface {v3, v2}, Ljava/util/List;->get(I)Ljava/lang/Object;
@@ -1238,14 +1259,14 @@
 
     check-cast v3, Ldev/flexy/controlcenter/TileMenu$R;
 
-    .line 378
+    .line 397
     iget v4, v3, Ldev/flexy/controlcenter/TileMenu$R;->kind:I
 
     const/4 v5, 0x2
 
-    if-eq v4, v5, :cond_81
+    if-eq v4, v5, :cond_80
 
-    .line 379
+    .line 398
     const v4, 0x41633333    # 14.2f
 
     invoke-direct {p0, v4}, Ldev/flexy/controlcenter/TileMenu;->size(F)F
@@ -1262,31 +1283,33 @@
 
     iget-object v8, v3, Ldev/flexy/controlcenter/TileMenu$R;->title:Ljava/lang/String;
 
-    if-eqz v8, :cond_3e
+    if-eqz v8, :cond_37
 
     iget-object v8, v3, Ldev/flexy/controlcenter/TileMenu$R;->title:Ljava/lang/String;
 
-    goto :goto_40
+    goto :goto_39
 
-    :cond_3e
+    :cond_37
     const-string v8, ""
 
-    :goto_40
+    :goto_39
     invoke-virtual {v4, v8}, Landroid/text/TextPaint;->measureText(Ljava/lang/String;)F
 
     move-result v4
 
     div-float/2addr v4, p2
 
-    .line 380
+    .line 399
     iget-object v8, v3, Ldev/flexy/controlcenter/TileMenu$R;->sub:Ljava/lang/String;
 
-    const/high16 v9, 0x41480000    # 12.5f
+    if-eqz v8, :cond_59
 
-    if-eqz v8, :cond_5e
+    .line 400
+    invoke-direct {p0}, Ldev/flexy/controlcenter/TileMenu;->sub()F
 
-    .line 381
-    invoke-direct {p0, v9}, Ldev/flexy/controlcenter/TileMenu;->size(F)F
+    move-result v8
+
+    invoke-direct {p0, v8}, Ldev/flexy/controlcenter/TileMenu;->size(F)F
 
     move-result v8
 
@@ -1294,9 +1317,9 @@
 
     move-result-object v8
 
-    iget-object v10, v3, Ldev/flexy/controlcenter/TileMenu$R;->sub:Ljava/lang/String;
+    iget-object v9, v3, Ldev/flexy/controlcenter/TileMenu$R;->sub:Ljava/lang/String;
 
-    invoke-virtual {v8, v10}, Landroid/text/TextPaint;->measureText(Ljava/lang/String;)F
+    invoke-virtual {v8, v9}, Landroid/text/TextPaint;->measureText(Ljava/lang/String;)F
 
     move-result v8
 
@@ -1306,14 +1329,18 @@
 
     move-result v4
 
-    .line 383
-    :cond_5e
+    .line 402
+    :cond_59
     iget-object v8, v3, Ldev/flexy/controlcenter/TileMenu$R;->trail:Ljava/lang/String;
 
-    if-eqz v8, :cond_75
+    if-eqz v8, :cond_74
 
-    .line 384
-    invoke-direct {p0, v9}, Ldev/flexy/controlcenter/TileMenu;->size(F)F
+    .line 403
+    invoke-direct {p0}, Ldev/flexy/controlcenter/TileMenu;->sub()F
+
+    move-result v8
+
+    invoke-direct {p0, v8}, Ldev/flexy/controlcenter/TileMenu;->size(F)F
 
     move-result v8
 
@@ -1335,8 +1362,8 @@
 
     add-float/2addr v4, v6
 
-    .line 386
-    :cond_75
+    .line 405
+    :cond_74
     invoke-direct {p0, v3}, Ldev/flexy/controlcenter/TileMenu;->textX(Ldev/flexy/controlcenter/TileMenu$R;)F
 
     move-result v6
@@ -1351,49 +1378,49 @@
 
     move-result v0
 
-    .line 388
-    :cond_81
+    .line 407
+    :cond_80
     iput v1, v3, Ldev/flexy/controlcenter/TileMenu$R;->top:F
 
-    .line 389
+    .line 408
     iget v4, v3, Ldev/flexy/controlcenter/TileMenu$R;->kind:I
 
-    if-ne v4, v5, :cond_8a
+    if-ne v4, v5, :cond_89
 
     const/high16 v4, 0x41800000    # 16.0f
 
-    goto :goto_93
+    goto :goto_92
 
-    :cond_8a
+    :cond_89
     iget-object v4, v3, Ldev/flexy/controlcenter/TileMenu$R;->sub:Ljava/lang/String;
 
-    if-eqz v4, :cond_91
+    if-eqz v4, :cond_90
 
     const/high16 v4, 0x424c0000    # 51.0f
 
-    goto :goto_93
+    goto :goto_92
 
-    :cond_91
+    :cond_90
     const/high16 v4, 0x420e0000    # 35.5f
 
-    :goto_93
+    :goto_92
     iput v4, v3, Ldev/flexy/controlcenter/TileMenu$R;->h:F
 
-    .line 390
+    .line 409
     iget v3, v3, Ldev/flexy/controlcenter/TileMenu$R;->h:F
 
     add-float/2addr v1, v3
 
-    .line 391
+    .line 410
     nop
 
-    .line 376
+    .line 395
     add-int/lit8 v2, v2, 0x1
 
-    goto/16 :goto_14
+    goto/16 :goto_d
 
-    .line 393
-    :cond_9d
+    .line 412
+    :cond_9c
     const/high16 p1, 0x43960000    # 300.0f
 
     invoke-static {v0, p1}, Ljava/lang/Math;->min(FF)F
@@ -1402,21 +1429,21 @@
 
     iput p1, p0, Ldev/flexy/controlcenter/TileMenu;->wPt:F
 
-    .line 394
+    .line 413
     const/high16 p1, 0x40f80000    # 7.75f
 
     add-float/2addr v1, p1
 
     iput v1, p0, Ldev/flexy/controlcenter/TileMenu;->hPt:F
 
-    .line 395
+    .line 414
     return-void
 .end method
 
 .method private paint(Landroid/graphics/Canvas;Ldev/flexy/controlcenter/CCView;F)V
     .registers 8
 
-    .line 692
+    .line 752
     iget v0, p0, Ldev/flexy/controlcenter/TileMenu;->ghostA:F
 
     const v1, 0x3b03126f    # 0.002f
@@ -1425,32 +1452,28 @@
 
     if-lez v0, :cond_f
 
-    .line 693
+    .line 753
     iget v0, p0, Ldev/flexy/controlcenter/TileMenu;->ghostA:F
 
     mul-float/2addr v0, p3
 
     invoke-direct {p0, p1, p2, v0}, Ldev/flexy/controlcenter/TileMenu;->ghost(Landroid/graphics/Canvas;Ldev/flexy/controlcenter/CCView;F)V
 
-    .line 695
+    .line 755
     :cond_f
     iget v0, p0, Ldev/flexy/controlcenter/TileMenu;->menuA:F
 
     mul-float/2addr p3, v0
 
-    iget v0, p0, Ldev/flexy/controlcenter/TileMenu;->fadeIn:F
-
-    mul-float/2addr p3, v0
-
-    .line 696
+    .line 756
     const/4 v0, 0x0
 
     iput-boolean v0, p0, Ldev/flexy/controlcenter/TileMenu;->spinning:Z
 
-    .line 697
+    .line 757
     cmpl-float v0, p3, v1
 
-    if-lez v0, :cond_71
+    if-lez v0, :cond_6e
 
     iget-object v0, p0, Ldev/flexy/controlcenter/TileMenu;->base:Landroid/graphics/RectF;
 
@@ -1462,7 +1485,7 @@
 
     cmpl-float v0, v0, v1
 
-    if-lez v0, :cond_71
+    if-lez v0, :cond_6e
 
     iget-object v0, p0, Ldev/flexy/controlcenter/TileMenu;->base:Landroid/graphics/RectF;
 
@@ -1472,14 +1495,14 @@
 
     cmpl-float v0, v0, v1
 
-    if-lez v0, :cond_71
+    if-lez v0, :cond_6e
 
-    .line 698
+    .line 758
     invoke-virtual {p1}, Landroid/graphics/Canvas;->save()I
 
     move-result v0
 
-    .line 699
+    .line 759
     iget-object v1, p0, Ldev/flexy/controlcenter/TileMenu;->rect:Landroid/graphics/RectF;
 
     iget v1, v1, Landroid/graphics/RectF;->left:F
@@ -1490,7 +1513,7 @@
 
     invoke-virtual {p1, v1, v2}, Landroid/graphics/Canvas;->translate(FF)V
 
-    .line 700
+    .line 760
     iget-object v1, p0, Ldev/flexy/controlcenter/TileMenu;->rect:Landroid/graphics/RectF;
 
     invoke-virtual {v1}, Landroid/graphics/RectF;->width()F
@@ -1521,7 +1544,7 @@
 
     invoke-virtual {p1, v1, v2}, Landroid/graphics/Canvas;->scale(FF)V
 
-    .line 701
+    .line 761
     iget-object v1, p0, Ldev/flexy/controlcenter/TileMenu;->base:Landroid/graphics/RectF;
 
     iget v1, v1, Landroid/graphics/RectF;->left:F
@@ -1536,49 +1559,41 @@
 
     invoke-virtual {p1, v1, v2}, Landroid/graphics/Canvas;->translate(FF)V
 
-    .line 702
+    .line 762
     invoke-direct {p0, p1, p2, p3}, Ldev/flexy/controlcenter/TileMenu;->rows(Landroid/graphics/Canvas;Ldev/flexy/controlcenter/CCView;F)V
 
-    .line 703
+    .line 763
     invoke-virtual {p1, v0}, Landroid/graphics/Canvas;->restoreToCount(I)V
 
-    .line 705
-    :cond_71
+    .line 765
+    :cond_6e
     return-void
 .end method
 
 .method private place(Ldev/flexy/controlcenter/CCView;Landroid/graphics/RectF;)V
     .registers 9
 
-    .line 460
-    invoke-virtual {p1}, Ldev/flexy/controlcenter/CCView;->pt()F
+    .line 485
+    invoke-direct {p0, p1}, Ldev/flexy/controlcenter/TileMenu;->unit(Ldev/flexy/controlcenter/CCView;)F
 
     move-result v0
 
-    const v1, 0x3f88d4fe    # 1.069f
-
-    mul-float/2addr v0, v1
-
-    iget v1, p0, Ldev/flexy/controlcenter/TileMenu;->kk:F
-
-    mul-float/2addr v0, v1
-
-    .line 461
+    .line 486
     iget-object v1, p0, Ldev/flexy/controlcenter/TileMenu;->tmp:Landroid/graphics/RectF;
 
     invoke-virtual {p1, v1}, Ldev/flexy/controlcenter/CCView;->contentArea(Landroid/graphics/RectF;)Landroid/graphics/RectF;
 
     move-result-object v1
 
-    .line 462
+    .line 487
     invoke-direct {p0, p1, v1}, Ldev/flexy/controlcenter/TileMenu;->fit(Ldev/flexy/controlcenter/CCView;Landroid/graphics/RectF;)V
 
-    .line 463
+    .line 488
     iget p1, p0, Ldev/flexy/controlcenter/TileMenu;->wPt:F
 
     mul-float/2addr p1, v0
 
-    .line 464
+    .line 489
     iget v2, p0, Ldev/flexy/controlcenter/TileMenu;->hPt:F
 
     mul-float/2addr v2, v0
@@ -1591,7 +1606,7 @@
 
     move-result v2
 
-    .line 465
+    .line 490
     iget-object v3, p0, Ldev/flexy/controlcenter/TileMenu;->rest:Landroid/graphics/RectF;
 
     iget v3, v3, Landroid/graphics/RectF;->right:F
@@ -1602,37 +1617,37 @@
 
     add-float/2addr v3, v0
 
-    .line 466
+    .line 491
     iget-object v4, p0, Ldev/flexy/controlcenter/TileMenu;->rest:Landroid/graphics/RectF;
 
     iget v4, v4, Landroid/graphics/RectF;->top:F
 
     sub-float/2addr v4, v0
 
-    .line 467
+    .line 492
     sub-float/2addr v3, p1
 
-    .line 468
+    .line 493
     iget v0, v1, Landroid/graphics/RectF;->left:F
 
     cmpg-float v0, v3, v0
 
-    if-gez v0, :cond_38
+    if-gez v0, :cond_31
 
-    .line 469
+    .line 494
     iget v3, v1, Landroid/graphics/RectF;->left:F
 
-    .line 471
-    :cond_38
+    .line 496
+    :cond_31
     add-float v0, v3, p1
 
     iget v5, v1, Landroid/graphics/RectF;->right:F
 
     cmpl-float v0, v0, v5
 
-    if-lez v0, :cond_49
+    if-lez v0, :cond_42
 
-    .line 472
+    .line 497
     iget v0, v1, Landroid/graphics/RectF;->left:F
 
     iget v3, v1, Landroid/graphics/RectF;->right:F
@@ -1643,58 +1658,58 @@
 
     move-result v3
 
-    .line 474
-    :cond_49
+    .line 499
+    :cond_42
     add-float v0, v4, v2
 
     iget v5, v1, Landroid/graphics/RectF;->bottom:F
 
     cmpl-float v0, v0, v5
 
-    if-lez v0, :cond_55
+    if-lez v0, :cond_4e
 
-    .line 475
+    .line 500
     iget v0, v1, Landroid/graphics/RectF;->bottom:F
 
     sub-float v4, v0, v2
 
-    .line 477
-    :cond_55
+    .line 502
+    :cond_4e
     iget v0, v1, Landroid/graphics/RectF;->top:F
 
     cmpg-float v0, v4, v0
 
-    if-gez v0, :cond_5d
+    if-gez v0, :cond_56
 
-    .line 478
+    .line 503
     iget v4, v1, Landroid/graphics/RectF;->top:F
 
-    .line 480
-    :cond_5d
+    .line 505
+    :cond_56
     add-float/2addr p1, v3
 
     add-float/2addr v2, v4
 
     invoke-virtual {p2, v3, v4, p1, v2}, Landroid/graphics/RectF;->set(FFFF)V
 
-    .line 481
+    .line 506
     return-void
 .end method
 
 .method private rebuild()V
     .registers 12
 
-    .line 261
+    .line 271
     sget v0, Ldev/flexy/controlcenter/ConnState;->version:I
 
     iput v0, p0, Ldev/flexy/controlcenter/TileMenu;->built:I
 
-    .line 262
+    .line 272
     iget-object v0, p0, Ldev/flexy/controlcenter/TileMenu;->rows:Ljava/util/List;
 
     invoke-interface {v0}, Ljava/util/List;->clear()V
 
-    .line 264
+    .line 274
     :try_start_9
     iget-object v0, p0, Ldev/flexy/controlcenter/TileMenu;->model:Ldev/flexy/controlcenter/ConnMenu$Model;
 
@@ -1702,25 +1717,25 @@
     :try_end_e
     .catchall {:try_start_9 .. :try_end_e} :catchall_f
 
-    .line 267
+    .line 277
     goto :goto_15
 
-    .line 265
+    .line 275
     :catchall_f
     move-exception v0
 
-    .line 266
+    .line 276
     const-string v1, "tile menu rows"
 
     invoke-static {v1, v0}, Ldev/flexy/controlcenter/XLog;->e(Ljava/lang/String;Ljava/lang/Throwable;)V
 
-    .line 268
+    .line 278
     :goto_15
     iget-object v0, p0, Ldev/flexy/controlcenter/TileMenu;->list:Ljava/util/List;
 
     invoke-interface {v0}, Ljava/util/List;->clear()V
 
-    .line 269
+    .line 279
     const-string v0, "share"
 
     iget-object v1, p0, Ldev/flexy/controlcenter/TileMenu;->id:Ljava/lang/String;
@@ -1729,7 +1744,7 @@
 
     move-result v0
 
-    .line 270
+    .line 280
     const-string v1, "wifi"
 
     iget-object v2, p0, Ldev/flexy/controlcenter/TileMenu;->id:Ljava/lang/String;
@@ -1738,13 +1753,13 @@
 
     move-result v1
 
-    .line 271
+    .line 281
     nop
 
-    .line 272
+    .line 282
     nop
 
-    .line 273
+    .line 283
     const/4 v2, 0x0
 
     move v3, v2
@@ -1764,7 +1779,7 @@
 
     if-ge v3, v6, :cond_186
 
-    .line 274
+    .line 284
     iget-object v6, p0, Ldev/flexy/controlcenter/TileMenu;->rows:Ljava/util/List;
 
     invoke-interface {v6, v3}, Ljava/util/List;->get(I)Ljava/lang/Object;
@@ -1773,15 +1788,15 @@
 
     check-cast v6, Ldev/flexy/controlcenter/ConnMenu$Row;
 
-    .line 275
+    .line 285
     iget v8, v6, Ldev/flexy/controlcenter/ConnMenu$Row;->kind:I
 
     if-nez v8, :cond_47
 
-    .line 276
+    .line 286
     goto/16 :goto_182
 
-    .line 278
+    .line 288
     :cond_47
     iget v8, v6, Ldev/flexy/controlcenter/ConnMenu$Row;->kind:I
 
@@ -1789,13 +1804,13 @@
 
     if-ne v8, v9, :cond_71
 
-    .line 279
+    .line 289
     if-eqz v0, :cond_50
 
-    .line 280
+    .line 290
     goto/16 :goto_186
 
-    .line 282
+    .line 292
     :cond_50
     if-eqz v1, :cond_61
 
@@ -1805,7 +1820,7 @@
 
     if-lez v4, :cond_61
 
-    .line 283
+    .line 293
     iget-object v5, p0, Ldev/flexy/controlcenter/TileMenu;->list:Ljava/util/List;
 
     invoke-static {v7}, Ldev/flexy/controlcenter/TileMenu;->loading(Z)Ldev/flexy/controlcenter/TileMenu$R;
@@ -1814,55 +1829,55 @@
 
     invoke-interface {v5, v6}, Ljava/util/List;->add(Ljava/lang/Object;)Z
 
-    .line 285
+    .line 295
     :cond_61
     new-instance v5, Ldev/flexy/controlcenter/TileMenu$R;
 
     invoke-direct {v5}, Ldev/flexy/controlcenter/TileMenu$R;-><init>()V
 
-    .line 286
+    .line 296
     iput v9, v5, Ldev/flexy/controlcenter/TileMenu$R;->kind:I
 
-    .line 287
+    .line 297
     iget-object v6, p0, Ldev/flexy/controlcenter/TileMenu;->list:Ljava/util/List;
 
     invoke-interface {v6, v5}, Ljava/util/List;->add(Ljava/lang/Object;)Z
 
-    .line 288
+    .line 298
     nop
 
-    .line 289
+    .line 299
     move v5, v7
 
     goto/16 :goto_182
 
-    .line 291
+    .line 301
     :cond_71
     new-instance v8, Ldev/flexy/controlcenter/TileMenu$R;
 
     invoke-direct {v8}, Ldev/flexy/controlcenter/TileMenu$R;-><init>()V
 
-    .line 292
+    .line 302
     iget v9, v6, Ldev/flexy/controlcenter/ConnMenu$Row;->kind:I
 
     iput v9, v8, Ldev/flexy/controlcenter/TileMenu$R;->kind:I
 
-    .line 293
+    .line 303
     iget-object v9, v6, Ldev/flexy/controlcenter/ConnMenu$Row;->title:Ljava/lang/String;
 
     iput-object v9, v8, Ldev/flexy/controlcenter/TileMenu$R;->title:Ljava/lang/String;
 
-    .line 294
+    .line 304
     iget-object v9, v6, Ldev/flexy/controlcenter/ConnMenu$Row;->action:Ljava/lang/Runnable;
 
     iput-object v9, v8, Ldev/flexy/controlcenter/TileMenu$R;->action:Ljava/lang/Runnable;
 
-    .line 295
+    .line 305
     iget-boolean v9, v6, Ldev/flexy/controlcenter/ConnMenu$Row;->stays:Z
 
     iput-boolean v9, v8, Ldev/flexy/controlcenter/TileMenu$R;->stays:Z
 
-    .line 296
+    .line 306
     iget v9, v6, Ldev/flexy/controlcenter/ConnMenu$Row;->kind:I
 
     if-ne v9, v7, :cond_94
@@ -1885,7 +1900,7 @@
     :goto_95
     iput-boolean v9, v8, Ldev/flexy/controlcenter/TileMenu$R;->enabled:Z
 
-    .line 297
+    .line 307
     iget-boolean v9, v6, Ldev/flexy/controlcenter/ConnMenu$Row;->checkLeft:Z
 
     if-nez v9, :cond_9f
@@ -1909,12 +1924,12 @@
     :goto_a6
     iput-boolean v9, v8, Ldev/flexy/controlcenter/TileMenu$R;->check:Z
 
-    .line 298
+    .line 308
     iget-object v9, v6, Ldev/flexy/controlcenter/ConnMenu$Row;->trailText:Ljava/lang/String;
 
     iput-object v9, v8, Ldev/flexy/controlcenter/TileMenu$R;->trail:Ljava/lang/String;
 
-    .line 299
+    .line 309
     iget v9, v6, Ldev/flexy/controlcenter/ConnMenu$Row;->kind:I
 
     if-ne v9, v7, :cond_d4
@@ -1923,20 +1938,20 @@
 
     if-ltz v9, :cond_d4
 
-    .line 300
+    .line 310
     iput-boolean v7, v8, Ldev/flexy/controlcenter/TileMenu$R;->net:Z
 
-    .line 301
+    .line 311
     iget v9, v6, Ldev/flexy/controlcenter/ConnMenu$Row;->wifiLevel:I
 
     iput v9, v8, Ldev/flexy/controlcenter/TileMenu$R;->level:I
 
-    .line 302
+    .line 312
     iget-boolean v9, v6, Ldev/flexy/controlcenter/ConnMenu$Row;->lock:Z
 
     iput-boolean v9, v8, Ldev/flexy/controlcenter/TileMenu$R;->lock:Z
 
-    .line 303
+    .line 313
     iget-object v9, v6, Ldev/flexy/controlcenter/ConnMenu$Row;->subtitle:Ljava/lang/String;
 
     if-eqz v9, :cond_ce
@@ -1961,12 +1976,12 @@
     :goto_cf
     iput-boolean v9, v8, Ldev/flexy/controlcenter/TileMenu$R;->busy:Z
 
-    .line 304
+    .line 314
     add-int/lit8 v4, v4, 0x1
 
     goto :goto_e0
 
-    .line 305
+    .line 315
     :cond_d4
     iget v9, v6, Ldev/flexy/controlcenter/ConnMenu$Row;->kind:I
 
@@ -1976,12 +1991,12 @@
 
     if-eqz v9, :cond_e0
 
-    .line 306
+    .line 316
     iget-object v9, v6, Ldev/flexy/controlcenter/ConnMenu$Row;->subtitle:Ljava/lang/String;
 
     iput-object v9, v8, Ldev/flexy/controlcenter/TileMenu$R;->sub:Ljava/lang/String;
 
-    .line 308
+    .line 318
     :cond_e0
     :goto_e0
     iget v9, v6, Ldev/flexy/controlcenter/ConnMenu$Row;->kind:I
@@ -1990,7 +2005,7 @@
 
     if-ne v9, v10, :cond_106
 
-    .line 309
+    .line 319
     iget-object v9, v6, Ldev/flexy/controlcenter/ConnMenu$Row;->title:Ljava/lang/String;
 
     if-eqz v9, :cond_ff
@@ -2023,16 +2038,16 @@
     :cond_ff
     move v6, v2
 
-    .line 310
+    .line 320
     :goto_100
     if-eqz v6, :cond_106
 
-    .line 311
+    .line 321
     invoke-static {v1}, Ldev/flexy/controlcenter/TileMenu;->loading(Z)Ldev/flexy/controlcenter/TileMenu$R;
 
     move-result-object v8
 
-    .line 314
+    .line 324
     :cond_106
     if-eqz v0, :cond_14a
 
@@ -2040,7 +2055,7 @@
 
     if-eqz v6, :cond_14a
 
-    .line 315
+    .line 325
     iget-object v6, v8, Ldev/flexy/controlcenter/TileMenu$R;->title:Ljava/lang/String;
 
     sget-object v9, Ldev/flexy/controlcenter/ConnText;->QS_NOBODY:Ljava/lang/String;
@@ -2051,7 +2066,7 @@
 
     if-eqz v6, :cond_121
 
-    .line 316
+    .line 326
     const-string v6, "\u041f\u0440\u0438\u0435\u043c \u0432\u044b\u043a\u043b."
 
     const-string v9, "Receiving Off"
@@ -2064,7 +2079,7 @@
 
     goto :goto_14a
 
-    .line 317
+    .line 327
     :cond_121
     iget-object v6, v8, Ldev/flexy/controlcenter/TileMenu$R;->title:Ljava/lang/String;
 
@@ -2076,7 +2091,7 @@
 
     if-eqz v6, :cond_136
 
-    .line 318
+    .line 328
     const-string v6, "\u0422\u043e\u043b\u044c\u043a\u043e \u0434\u043b\u044f \u043a\u043e\u043d\u0442\u0430\u043a\u0442\u043e\u0432"
 
     const-string v9, "Contacts Only"
@@ -2089,7 +2104,7 @@
 
     goto :goto_14a
 
-    .line 319
+    .line 329
     :cond_136
     iget-object v6, v8, Ldev/flexy/controlcenter/TileMenu$R;->title:Ljava/lang/String;
 
@@ -2101,7 +2116,7 @@
 
     if-eqz v6, :cond_14a
 
-    .line 320
+    .line 330
     const-string v6, "\u0414\u043b\u044f \u0432\u0441\u0435\u0445 \u043d\u0430 10 \u043c\u0438\u043d\u0443\u0442"
 
     const-string v9, "Everyone for 10 Minutes"
@@ -2112,7 +2127,7 @@
 
     iput-object v6, v8, Ldev/flexy/controlcenter/TileMenu$R;->title:Ljava/lang/String;
 
-    .line 323
+    .line 333
     :cond_14a
     :goto_14a
     if-eqz v5, :cond_17d
@@ -2145,7 +2160,7 @@
 
     if-nez v6, :cond_17d
 
-    .line 324
+    .line 334
     new-instance v6, Ljava/lang/StringBuilder;
 
     invoke-direct {v6}, Ljava/lang/StringBuilder;-><init>()V
@@ -2166,24 +2181,24 @@
 
     iput-object v6, v8, Ldev/flexy/controlcenter/TileMenu$R;->title:Ljava/lang/String;
 
-    .line 326
+    .line 336
     :cond_17d
     iget-object v6, p0, Ldev/flexy/controlcenter/TileMenu;->list:Ljava/util/List;
 
     invoke-interface {v6, v8}, Ljava/util/List;->add(Ljava/lang/Object;)Z
 
-    .line 273
+    .line 283
     :goto_182
     add-int/lit8 v3, v3, 0x1
 
     goto/16 :goto_30
 
-    .line 328
+    .line 338
     :cond_186
     :goto_186
     iput-boolean v2, p0, Ldev/flexy/controlcenter/TileMenu;->anyCheck:Z
 
-    .line 329
+    .line 339
     iget-object v0, p0, Ldev/flexy/controlcenter/TileMenu;->list:Ljava/util/List;
 
     invoke-interface {v0}, Ljava/util/List;->iterator()Ljava/util/Iterator;
@@ -2203,7 +2218,7 @@
 
     check-cast v1, Ldev/flexy/controlcenter/TileMenu$R;
 
-    .line 330
+    .line 340
     iget-boolean v3, p0, Ldev/flexy/controlcenter/TileMenu;->anyCheck:Z
 
     iget-boolean v4, v1, Ldev/flexy/controlcenter/TileMenu$R;->check:Z
@@ -2230,19 +2245,19 @@
 
     iput-boolean v1, p0, Ldev/flexy/controlcenter/TileMenu;->anyCheck:Z
 
-    .line 331
+    .line 341
     goto :goto_18e
 
-    .line 332
+    .line 342
     :cond_1ac
     iget-object v0, p0, Ldev/flexy/controlcenter/TileMenu;->hit:Ldev/flexy/controlcenter/TileMenu$R;
 
     if-eqz v0, :cond_1d8
 
-    .line 333
+    .line 343
     nop
 
-    .line 334
+    .line 344
     iget-object v0, p0, Ldev/flexy/controlcenter/TileMenu;->list:Ljava/util/List;
 
     invoke-interface {v0}, Ljava/util/List;->iterator()Ljava/util/Iterator;
@@ -2264,7 +2279,7 @@
 
     check-cast v2, Ldev/flexy/controlcenter/TileMenu$R;
 
-    .line 335
+    .line 345
     iget-boolean v3, v2, Ldev/flexy/controlcenter/TileMenu$R;->enabled:Z
 
     if-eqz v3, :cond_1d5
@@ -2281,18 +2296,18 @@
 
     if-eqz v3, :cond_1d5
 
-    .line 336
+    .line 346
     move-object v1, v2
 
-    .line 338
+    .line 348
     :cond_1d5
     goto :goto_1b8
 
-    .line 339
+    .line 349
     :cond_1d6
     iput-object v1, p0, Ldev/flexy/controlcenter/TileMenu;->hit:Ldev/flexy/controlcenter/TileMenu$R;
 
-    .line 341
+    .line 351
     :cond_1d8
     return-void
 .end method
@@ -2300,59 +2315,51 @@
 .method private rows(Landroid/graphics/Canvas;Ldev/flexy/controlcenter/CCView;F)V
     .registers 34
 
-    .line 722
+    .line 782
     move-object/from16 v6, p0
 
     move-object/from16 v15, p2
 
     move/from16 v14, p3
 
-    invoke-virtual/range {p2 .. p2}, Ldev/flexy/controlcenter/CCView;->pt()F
+    invoke-direct {v6, v15}, Ldev/flexy/controlcenter/TileMenu;->unit(Ldev/flexy/controlcenter/CCView;)F
 
-    move-result v0
+    move-result v17
 
-    const v1, 0x3f88d4fe    # 1.069f
-
-    mul-float/2addr v0, v1
-
-    iget v1, v6, Ldev/flexy/controlcenter/TileMenu;->kk:F
-
-    mul-float v17, v0, v1
-
-    .line 723
+    .line 783
     iget-object v0, v6, Ldev/flexy/controlcenter/TileMenu;->base:Landroid/graphics/RectF;
 
     iget v13, v0, Landroid/graphics/RectF;->left:F
 
-    .line 724
+    .line 784
     iget-object v0, v6, Ldev/flexy/controlcenter/TileMenu;->base:Landroid/graphics/RectF;
 
     iget v12, v0, Landroid/graphics/RectF;->top:F
 
-    .line 725
+    .line 785
     iget-object v0, v6, Ldev/flexy/controlcenter/TileMenu;->pillA:Ldev/flexy/controlcenter/TileMenu$Sp;
 
     iget v0, v0, Ldev/flexy/controlcenter/TileMenu$Sp;->v:F
 
     mul-float/2addr v0, v14
 
-    .line 726
+    .line 786
     const v1, 0x3b03126f    # 0.002f
 
     cmpl-float v1, v0, v1
 
     const/high16 v18, 0x40000000    # 2.0f
 
-    if-lez v1, :cond_5c
+    if-lez v1, :cond_54
 
-    .line 727
+    .line 787
     iget-object v1, v6, Ldev/flexy/controlcenter/TileMenu;->pillH:Ldev/flexy/controlcenter/TileMenu$Sp;
 
     iget v1, v1, Ldev/flexy/controlcenter/TileMenu$Sp;->v:F
 
     mul-float v1, v1, v17
 
-    .line 728
+    .line 788
     iget-object v2, v6, Ldev/flexy/controlcenter/TileMenu;->pillY:Ldev/flexy/controlcenter/TileMenu$Sp;
 
     iget v2, v2, Ldev/flexy/controlcenter/TileMenu$Sp;->v:F
@@ -2361,7 +2368,7 @@
 
     add-float/2addr v2, v12
 
-    .line 729
+    .line 789
     iget-object v3, v6, Ldev/flexy/controlcenter/TileMenu;->pill:Landroid/graphics/RectF;
 
     const/high16 v4, 0x41100000    # 9.0f
@@ -2384,7 +2391,7 @@
 
     invoke-virtual {v3, v5, v1, v8, v2}, Landroid/graphics/RectF;->set(FFFF)V
 
-    .line 730
+    .line 790
     iget-object v2, v6, Ldev/flexy/controlcenter/TileMenu;->pill:Landroid/graphics/RectF;
 
     const v1, 0x24ffffff
@@ -2403,29 +2410,29 @@
 
     invoke-virtual/range {v0 .. v5}, Ldev/flexy/controlcenter/CCView;->fillRoundRect(Landroid/graphics/Canvas;Landroid/graphics/RectF;FIZ)V
 
-    .line 732
-    :cond_5c
+    .line 792
+    :cond_54
     const/4 v11, -0x1
 
     invoke-static {v11, v14}, Ldev/flexy/controlcenter/Style;->alpha(IF)I
 
     move-result v19
 
-    .line 733
+    .line 793
     const/4 v0, 0x0
 
     move v10, v0
 
-    :goto_63
+    :goto_5b
     iget-object v0, v6, Ldev/flexy/controlcenter/TileMenu;->list:Ljava/util/List;
 
     invoke-interface {v0}, Ljava/util/List;->size()I
 
     move-result v0
 
-    if-ge v10, v0, :cond_288
+    if-ge v10, v0, :cond_283
 
-    .line 734
+    .line 794
     iget-object v0, v6, Ldev/flexy/controlcenter/TileMenu;->list:Ljava/util/List;
 
     invoke-interface {v0, v10}, Ljava/util/List;->get(I)Ljava/lang/Object;
@@ -2436,34 +2443,34 @@
 
     check-cast v9, Ldev/flexy/controlcenter/TileMenu$R;
 
-    .line 735
+    .line 795
     iget v0, v9, Ldev/flexy/controlcenter/TileMenu$R;->top:F
 
     mul-float v0, v0, v17
 
     add-float v20, v12, v0
 
-    .line 736
+    .line 796
     iget-object v0, v6, Ldev/flexy/controlcenter/TileMenu;->base:Landroid/graphics/RectF;
 
     iget v0, v0, Landroid/graphics/RectF;->bottom:F
 
     cmpl-float v0, v20, v0
 
-    if-lez v0, :cond_84
+    if-lez v0, :cond_7c
 
-    .line 737
-    goto/16 :goto_288
+    .line 797
+    goto/16 :goto_283
 
-    .line 739
-    :cond_84
+    .line 799
+    :cond_7c
     iget v0, v9, Ldev/flexy/controlcenter/TileMenu$R;->kind:I
 
     const/4 v1, 0x2
 
-    if-ne v0, v1, :cond_c4
+    if-ne v0, v1, :cond_bc
 
-    .line 740
+    .line 800
     iget v0, v9, Ldev/flexy/controlcenter/TileMenu$R;->h:F
 
     mul-float v0, v0, v17
@@ -2472,7 +2479,7 @@
 
     add-float v20, v20, v0
 
-    .line 741
+    .line 801
     const/high16 v0, 0x3f000000    # 0.5f
 
     div-float v1, v17, v18
@@ -2481,7 +2488,7 @@
 
     move-result v0
 
-    .line 742
+    .line 802
     iget-object v1, v6, Ldev/flexy/controlcenter/TileMenu;->base:Landroid/graphics/RectF;
 
     iget v1, v1, Landroid/graphics/RectF;->left:F
@@ -2512,10 +2519,10 @@
 
     invoke-virtual/range {v21 .. v26}, Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V
 
-    .line 743
+    .line 803
     move/from16 v22, v10
 
-    move/from16 v25, v11
+    move/from16 v29, v11
 
     move/from16 v23, v12
 
@@ -2523,15 +2530,15 @@
 
     move v2, v14
 
-    goto/16 :goto_27b
+    goto/16 :goto_276
 
-    .line 745
-    :cond_c4
+    .line 805
+    :cond_bc
     iget v0, v9, Ldev/flexy/controlcenter/TileMenu$R;->kind:I
 
     const/4 v1, 0x3
 
-    if-ne v0, v1, :cond_d3
+    if-ne v0, v1, :cond_cb
 
     const v0, 0x73ffffff
 
@@ -2541,37 +2548,37 @@
 
     move/from16 v21, v0
 
-    goto :goto_d5
+    goto :goto_cd
 
-    :cond_d3
+    :cond_cb
     move/from16 v21, v19
 
-    .line 746
-    :goto_d5
+    .line 806
+    :goto_cd
     iget-object v0, v9, Ldev/flexy/controlcenter/TileMenu$R;->sub:Ljava/lang/String;
 
-    if-eqz v0, :cond_dc
+    if-eqz v0, :cond_d4
 
     const/high16 v0, 0x41920000    # 18.25f
 
-    goto :goto_de
+    goto :goto_d6
 
-    :cond_dc
+    :cond_d4
     const/high16 v0, 0x418e0000    # 17.75f
 
-    :goto_de
+    :goto_d6
     mul-float v0, v0, v17
 
     add-float v7, v20, v0
 
-    .line 747
+    .line 807
     iget-boolean v0, v9, Ldev/flexy/controlcenter/TileMenu$R;->busy:Z
 
     const/high16 v8, 0x41a80000    # 21.0f
 
-    if-eqz v0, :cond_fc
+    if-eqz v0, :cond_f4
 
-    .line 748
+    .line 808
     mul-float v0, v17, v8
 
     add-float v2, v13, v0
@@ -2590,15 +2597,15 @@
 
     invoke-direct/range {v0 .. v5}, Ldev/flexy/controlcenter/TileMenu;->spinner(Landroid/graphics/Canvas;FFFF)V
 
-    goto :goto_110
+    goto :goto_108
 
-    .line 749
-    :cond_fc
+    .line 809
+    :cond_f4
     iget-boolean v0, v9, Ldev/flexy/controlcenter/TileMenu$R;->check:Z
 
-    if-eqz v0, :cond_110
+    if-eqz v0, :cond_108
 
-    .line 750
+    .line 810
     mul-float v0, v17, v8
 
     add-float v2, v13, v0
@@ -2615,14 +2622,14 @@
 
     invoke-direct/range {v0 .. v5}, Ldev/flexy/controlcenter/TileMenu;->check(Landroid/graphics/Canvas;FFFI)V
 
-    .line 752
-    :cond_110
-    :goto_110
+    .line 812
+    :cond_108
+    :goto_108
     iget-boolean v0, v9, Ldev/flexy/controlcenter/TileMenu$R;->net:Z
 
-    if-eqz v0, :cond_178
+    if-eqz v0, :cond_170
 
-    .line 753
+    .line 813
     invoke-direct/range {p0 .. p0}, Ldev/flexy/controlcenter/TileMenu;->iconX()F
 
     move-result v0
@@ -2631,12 +2638,12 @@
 
     add-float v8, v13, v0
 
-    .line 754
+    .line 814
     iget-boolean v0, v9, Ldev/flexy/controlcenter/TileMenu$R;->spinner:Z
 
-    if-eqz v0, :cond_136
+    if-eqz v0, :cond_12e
 
-    .line 755
+    .line 815
     move-object/from16 v0, p0
 
     move-object/from16 v1, p1
@@ -2661,10 +2668,10 @@
 
     move/from16 v24, v13
 
-    goto :goto_175
+    goto :goto_16d
 
-    .line 757
-    :cond_136
+    .line 817
+    :cond_12e
     iget v4, v9, Ldev/flexy/controlcenter/TileMenu$R;->level:I
 
     move-object/from16 v0, p1
@@ -2679,12 +2686,12 @@
 
     invoke-static/range {v0 .. v5}, Ldev/flexy/controlcenter/ConnMenu;->drawWifiLevel(Landroid/graphics/Canvas;Ldev/flexy/controlcenter/CCView;FFIF)V
 
-    .line 758
+    .line 818
     iget-boolean v0, v9, Ldev/flexy/controlcenter/TileMenu$R;->lock:Z
 
-    if-eqz v0, :cond_16d
+    if-eqz v0, :cond_165
 
-    .line 759
+    .line 819
     const/high16 v0, 0x40e00000    # 7.0f
 
     mul-float v0, v0, v17
@@ -2729,10 +2736,10 @@
 
     invoke-virtual/range {v7 .. v13}, Ldev/flexy/controlcenter/CCView;->glyphPx(Landroid/graphics/Canvas;Ljava/lang/String;FFFI)V
 
-    goto :goto_175
+    goto :goto_16d
 
-    .line 758
-    :cond_16d
+    .line 818
+    :cond_165
     move-object v5, v9
 
     move/from16 v22, v10
@@ -2743,15 +2750,15 @@
 
     move/from16 v24, v13
 
-    .line 762
-    :goto_175
+    .line 822
+    :goto_16d
     move v13, v4
 
     move-object v12, v5
 
-    goto :goto_1a0
+    goto :goto_198
 
-    :cond_178
+    :cond_170
     move-object v5, v9
 
     move/from16 v22, v10
@@ -2764,19 +2771,19 @@
 
     iget-boolean v0, v5, Ldev/flexy/controlcenter/TileMenu$R;->spinner:Z
 
-    if-eqz v0, :cond_19e
+    if-eqz v0, :cond_196
 
-    .line 763
+    .line 823
     iget-boolean v0, v6, Ldev/flexy/controlcenter/TileMenu;->anyCheck:Z
 
-    if-eqz v0, :cond_189
+    if-eqz v0, :cond_181
 
-    goto :goto_18b
+    goto :goto_183
 
-    :cond_189
+    :cond_181
     const/high16 v8, 0x41cc0000    # 25.5f
 
-    :goto_18b
+    :goto_183
     mul-float v8, v8, v17
 
     add-float v2, v24, v8
@@ -2797,48 +2804,48 @@
 
     invoke-direct/range {v0 .. v5}, Ldev/flexy/controlcenter/TileMenu;->spinner(Landroid/graphics/Canvas;FFFF)V
 
-    goto :goto_1a0
+    goto :goto_198
 
-    .line 762
-    :cond_19e
+    .line 822
+    :cond_196
     move v13, v4
 
     move-object v12, v5
 
-    .line 765
-    :goto_1a0
+    .line 825
+    :goto_198
     iget-boolean v0, v12, Ldev/flexy/controlcenter/TileMenu$R;->spinner:Z
 
-    if-eqz v0, :cond_1b2
+    if-eqz v0, :cond_1aa
 
     iget-boolean v0, v12, Ldev/flexy/controlcenter/TileMenu$R;->net:Z
 
-    if-nez v0, :cond_1b2
+    if-nez v0, :cond_1aa
 
     iget-boolean v0, v6, Ldev/flexy/controlcenter/TileMenu;->anyCheck:Z
 
-    if-eqz v0, :cond_1af
+    if-eqz v0, :cond_1a7
 
     const/high16 v0, 0x42020000    # 32.5f
 
-    goto :goto_1b6
+    goto :goto_1ae
 
-    :cond_1af
+    :cond_1a7
     const/high16 v0, 0x42180000    # 38.0f
 
-    goto :goto_1b6
+    goto :goto_1ae
 
-    :cond_1b2
+    :cond_1aa
     invoke-direct {v6, v12}, Ldev/flexy/controlcenter/TileMenu;->textX(Ldev/flexy/controlcenter/TileMenu$R;)F
 
     move-result v0
 
-    :goto_1b6
+    :goto_1ae
     mul-float v0, v0, v17
 
     add-float v0, v24, v0
 
-    .line 766
+    .line 826
     iget-object v1, v6, Ldev/flexy/controlcenter/TileMenu;->base:Landroid/graphics/RectF;
 
     iget v1, v1, Landroid/graphics/RectF;->right:F
@@ -2849,19 +2856,21 @@
 
     sub-float/2addr v1, v2
 
-    .line 767
+    .line 827
     iget-object v2, v12, Ldev/flexy/controlcenter/TileMenu$R;->trail:Ljava/lang/String;
 
     const v3, -0x7a000001
 
     const/high16 v4, 0x41ba0000    # 23.25f
 
-    const/high16 v11, 0x41480000    # 12.5f
+    if-eqz v2, :cond_215
 
-    if-eqz v2, :cond_21a
+    .line 828
+    invoke-direct/range {p0 .. p0}, Ldev/flexy/controlcenter/TileMenu;->sub()F
 
-    .line 768
-    invoke-direct {v6, v11}, Ldev/flexy/controlcenter/TileMenu;->size(F)F
+    move-result v2
+
+    invoke-direct {v6, v2}, Ldev/flexy/controlcenter/TileMenu;->size(F)F
 
     move-result v2
 
@@ -2877,68 +2886,68 @@
 
     move-result v2
 
-    .line 769
+    .line 829
     iget-object v9, v12, Ldev/flexy/controlcenter/TileMenu$R;->trail:Ljava/lang/String;
 
     sub-float v10, v1, v2
 
     iget-object v7, v12, Ldev/flexy/controlcenter/TileMenu$R;->sub:Ljava/lang/String;
 
-    if-eqz v7, :cond_1e8
+    if-eqz v7, :cond_1e2
 
     move v7, v4
 
-    goto :goto_1ea
+    goto :goto_1e4
 
-    :cond_1e8
+    :cond_1e2
     const/high16 v7, 0x41b60000    # 22.75f
 
-    :goto_1ea
+    :goto_1e4
     mul-float v7, v7, v17
 
-    add-float v16, v20, v7
+    add-float v11, v20, v7
 
-    invoke-direct {v6, v11}, Ldev/flexy/controlcenter/TileMenu;->size(F)F
+    invoke-direct/range {p0 .. p0}, Ldev/flexy/controlcenter/TileMenu;->sub()F
+
+    move-result v7
+
+    invoke-direct {v6, v7}, Ldev/flexy/controlcenter/TileMenu;->size(F)F
+
+    move-result v16
+
+    .line 830
+    invoke-static {v3, v14}, Ldev/flexy/controlcenter/Style;->alpha(IF)I
 
     move-result v25
 
-    .line 770
-    invoke-static {v3, v14}, Ldev/flexy/controlcenter/Style;->alpha(IF)I
+    .line 829
+    const/16 v26, 0x190
 
-    move-result v26
-
-    .line 769
-    const/16 v27, 0x190
+    const/16 v27, 0x0
 
     const/16 v28, 0x0
-
-    const/16 v29, 0x0
 
     move-object/from16 v7, p2
 
     move-object/from16 v8, p1
 
-    move v5, v11
+    move-object v5, v12
 
-    move/from16 v11, v16
+    move/from16 v12, v16
 
-    move-object v3, v12
+    move/from16 v29, v13
 
-    move/from16 v12, v25
+    move/from16 v13, v26
 
-    move/from16 v25, v13
+    move/from16 v14, v25
 
-    move/from16 v13, v27
+    move/from16 v15, v27
 
-    move/from16 v14, v26
-
-    move/from16 v15, v28
-
-    move/from16 v16, v29
+    move/from16 v16, v28
 
     invoke-virtual/range {v7 .. v16}, Ldev/flexy/controlcenter/CCView;->drawText(Landroid/graphics/Canvas;Ljava/lang/CharSequence;FFFIIFZ)F
 
-    .line 771
+    .line 831
     const/high16 v7, 0x41000000    # 8.0f
 
     mul-float v7, v7, v17
@@ -2947,18 +2956,16 @@
 
     sub-float/2addr v1, v2
 
-    goto :goto_21e
+    goto :goto_218
 
-    .line 767
-    :cond_21a
-    move v5, v11
+    .line 827
+    :cond_215
+    move-object v5, v12
 
-    move-object v3, v12
+    move/from16 v29, v13
 
-    move/from16 v25, v13
-
-    .line 773
-    :goto_21e
+    .line 833
+    :goto_218
     const/high16 v2, 0x3f800000    # 1.0f
 
     sub-float/2addr v1, v0
@@ -2967,15 +2974,15 @@
 
     move-result v1
 
-    .line 774
-    iget-object v2, v3, Ldev/flexy/controlcenter/TileMenu$R;->sub:Ljava/lang/String;
+    .line 834
+    iget-object v2, v5, Ldev/flexy/controlcenter/TileMenu$R;->sub:Ljava/lang/String;
 
     const v7, 0x41633333    # 14.2f
 
-    if-eqz v2, :cond_25e
+    if-eqz v2, :cond_259
 
-    .line 775
-    iget-object v9, v3, Ldev/flexy/controlcenter/TileMenu$R;->title:Ljava/lang/String;
+    .line 835
+    iget-object v9, v5, Ldev/flexy/controlcenter/TileMenu$R;->title:Ljava/lang/String;
 
     mul-float v4, v4, v17
 
@@ -3001,8 +3008,8 @@
 
     invoke-virtual/range {v7 .. v16}, Ldev/flexy/controlcenter/CCView;->drawText(Landroid/graphics/Canvas;Ljava/lang/CharSequence;FFFIIFZ)F
 
-    .line 776
-    iget-object v9, v3, Ldev/flexy/controlcenter/TileMenu$R;->sub:Ljava/lang/String;
+    .line 836
+    iget-object v9, v5, Ldev/flexy/controlcenter/TileMenu$R;->sub:Ljava/lang/String;
 
     const/high16 v2, 0x42230000    # 40.75f
 
@@ -3010,13 +3017,15 @@
 
     add-float v11, v20, v2
 
-    invoke-direct {v6, v5}, Ldev/flexy/controlcenter/TileMenu;->size(F)F
+    invoke-direct/range {p0 .. p0}, Ldev/flexy/controlcenter/TileMenu;->sub()F
+
+    move-result v2
+
+    invoke-direct {v6, v2}, Ldev/flexy/controlcenter/TileMenu;->size(F)F
 
     move-result v12
 
     move/from16 v2, p3
-
-    const v3, -0x7a000001
 
     invoke-static {v3, v2}, Ldev/flexy/controlcenter/Style;->alpha(IF)I
 
@@ -3024,13 +3033,13 @@
 
     invoke-virtual/range {v7 .. v16}, Ldev/flexy/controlcenter/CCView;->drawText(Landroid/graphics/Canvas;Ljava/lang/CharSequence;FFFIIFZ)F
 
-    goto :goto_27b
+    goto :goto_276
 
-    .line 778
-    :cond_25e
+    .line 838
+    :cond_259
     move/from16 v2, p3
 
-    iget-object v9, v3, Ldev/flexy/controlcenter/TileMenu$R;->title:Ljava/lang/String;
+    iget-object v9, v5, Ldev/flexy/controlcenter/TileMenu$R;->title:Ljava/lang/String;
 
     const/high16 v3, 0x41b60000    # 22.75f
 
@@ -3058,8 +3067,8 @@
 
     invoke-virtual/range {v7 .. v16}, Ldev/flexy/controlcenter/CCView;->drawText(Landroid/graphics/Canvas;Ljava/lang/CharSequence;FFFIIFZ)F
 
-    .line 733
-    :goto_27b
+    .line 793
+    :goto_276
     add-int/lit8 v10, v22, 0x1
 
     move-object/from16 v15, p2
@@ -3070,25 +3079,29 @@
 
     move/from16 v13, v24
 
-    move/from16 v11, v25
+    move/from16 v11, v29
 
-    goto/16 :goto_63
+    goto/16 :goto_5b
 
-    .line 781
-    :cond_288
-    :goto_288
+    .line 841
+    :cond_283
+    :goto_283
     return-void
 .end method
 
 .method private size(F)F
     .registers 3
 
-    .line 368
+    .line 378
     const v0, 0x3f88d4fe    # 1.069f
 
     mul-float/2addr p1, v0
 
     iget v0, p0, Ldev/flexy/controlcenter/TileMenu;->kk:F
+
+    mul-float/2addr p1, v0
+
+    iget v0, p0, Ldev/flexy/controlcenter/TileMenu;->zm:F
 
     mul-float/2addr p1, v0
 
@@ -3098,12 +3111,12 @@
 .method private static smooth(F)F
     .registers 3
 
-    .line 486
+    .line 511
     invoke-static {p0}, Ldev/flexy/controlcenter/Style;->clamp01(F)F
 
     move-result p0
 
-    .line 487
+    .line 512
     mul-float v0, p0, p0
 
     const/high16 v1, 0x40000000    # 2.0f
@@ -3122,14 +3135,14 @@
 .method private spinner(Landroid/graphics/Canvas;FFFF)V
     .registers 18
 
-    .line 796
+    .line 856
     const/4 v0, 0x1
 
     move-object v1, p0
 
     iput-boolean v0, v1, Ldev/flexy/controlcenter/TileMenu;->spinning:Z
 
-    .line 797
+    .line 857
     invoke-static {}, Landroid/os/SystemClock;->uptimeMillis()J
 
     move-result-wide v0
@@ -3144,7 +3157,7 @@
 
     long-to-int v0, v0
 
-    .line 798
+    .line 858
     sget-object v1, Ldev/flexy/controlcenter/TileMenu;->STROKE:Landroid/graphics/Paint;
 
     const v2, 0x3fcccccd    # 1.6f
@@ -3153,7 +3166,7 @@
 
     invoke-virtual {v1, v2}, Landroid/graphics/Paint;->setStrokeWidth(F)V
 
-    .line 799
+    .line 859
     const/4 v1, 0x0
 
     :goto_1a
@@ -3161,14 +3174,14 @@
 
     if-ge v1, v2, :cond_6f
 
-    .line 800
+    .line 860
     sub-int v3, v0, v1
 
     add-int/2addr v3, v2
 
     rem-int/2addr v3, v2
 
-    .line 801
+    .line 861
     sget-object v2, Ldev/flexy/controlcenter/TileMenu;->STROKE:Landroid/graphics/Paint;
 
     int-to-float v3, v3
@@ -3191,7 +3204,7 @@
 
     invoke-virtual {v2, v3}, Landroid/graphics/Paint;->setColor(I)V
 
-    .line 802
+    .line 862
     const-wide v2, 0x3fe921fb54442d18L    # 0.7853981633974483
 
     int-to-double v4, v1
@@ -3202,21 +3215,21 @@
 
     sub-double/2addr v4, v2
 
-    .line 803
+    .line 863
     invoke-static {v4, v5}, Ljava/lang/Math;->cos(D)D
 
     move-result-wide v2
 
     double-to-float v2, v2
 
-    .line 804
+    .line 864
     invoke-static {v4, v5}, Ljava/lang/Math;->sin(D)D
 
     move-result-wide v3
 
     double-to-float v3, v3
 
-    .line 805
+    .line 865
     const/high16 v4, 0x40400000    # 3.0f
 
     mul-float v5, v2, v4
@@ -3251,12 +3264,12 @@
 
     invoke-virtual/range {v6 .. v11}, Landroid/graphics/Canvas;->drawLine(FFFFLandroid/graphics/Paint;)V
 
-    .line 799
+    .line 859
     add-int/lit8 v1, v1, 0x1
 
     goto :goto_1a
 
-    .line 807
+    .line 867
     :cond_6f
     return-void
 .end method
@@ -3264,21 +3277,21 @@
 .method private static spring(F)F
     .registers 9
 
-    .line 508
+    .line 533
     const/4 v0, 0x0
 
     cmpg-float v1, p0, v0
 
     if-gtz v1, :cond_6
 
-    .line 509
+    .line 534
     return v0
 
-    .line 511
+    .line 536
     :cond_6
     nop
 
-    .line 512
+    .line 537
     const-wide/high16 v0, 0x3fdc000000000000L    # 0.4375
 
     invoke-static {v0, v1}, Ljava/lang/Math;->sqrt(D)D
@@ -3289,12 +3302,12 @@
 
     mul-double/2addr v0, v2
 
-    .line 513
+    .line 538
     const-wide v2, 0x400ae76d00000000L    # 3.3630008697509766
 
     div-double/2addr v2, v0
 
-    .line 514
+    .line 539
     float-to-double v4, p0
 
     const-wide v6, -0x3fd670a3c0000000L    # -12.780000686645508
@@ -3333,41 +3346,72 @@
 .method private static stroke()Landroid/graphics/Paint;
     .registers 2
 
-    .line 199
+    .line 208
     new-instance v0, Landroid/graphics/Paint;
 
     const/4 v1, 0x1
 
     invoke-direct {v0, v1}, Landroid/graphics/Paint;-><init>(I)V
 
-    .line 200
+    .line 209
     sget-object v1, Landroid/graphics/Paint$Style;->STROKE:Landroid/graphics/Paint$Style;
 
     invoke-virtual {v0, v1}, Landroid/graphics/Paint;->setStyle(Landroid/graphics/Paint$Style;)V
 
-    .line 201
+    .line 210
     sget-object v1, Landroid/graphics/Paint$Cap;->ROUND:Landroid/graphics/Paint$Cap;
 
     invoke-virtual {v0, v1}, Landroid/graphics/Paint;->setStrokeCap(Landroid/graphics/Paint$Cap;)V
 
-    .line 202
+    .line 211
     sget-object v1, Landroid/graphics/Paint$Join;->ROUND:Landroid/graphics/Paint$Join;
 
     invoke-virtual {v0, v1}, Landroid/graphics/Paint;->setStrokeJoin(Landroid/graphics/Paint$Join;)V
 
-    .line 203
+    .line 212
     return-object v0
+.end method
+
+.method private sub()F
+    .registers 3
+
+    .line 387
+    iget v0, p0, Ldev/flexy/controlcenter/TileMenu;->zm:F
+
+    const/high16 v1, 0x3f800000    # 1.0f
+
+    cmpl-float v0, v0, v1
+
+    if-lez v0, :cond_12
+
+    const v0, 0x3f88d4fe    # 1.069f
+
+    iget v1, p0, Ldev/flexy/controlcenter/TileMenu;->zm:F
+
+    mul-float/2addr v1, v0
+
+    const/high16 v0, 0x41500000    # 13.0f
+
+    div-float/2addr v0, v1
+
+    goto :goto_14
+
+    :cond_12
+    const/high16 v0, 0x41480000    # 12.5f
+
+    :goto_14
+    return v0
 .end method
 
 .method private textX(Ldev/flexy/controlcenter/TileMenu$R;)F
     .registers 3
 
-    .line 357
+    .line 367
     iget-boolean p1, p1, Ldev/flexy/controlcenter/TileMenu$R;->net:Z
 
     if-eqz p1, :cond_10
 
-    .line 358
+    .line 368
     iget-boolean p1, p0, Ldev/flexy/controlcenter/TileMenu;->anyCheck:Z
 
     if-eqz p1, :cond_b
@@ -3386,7 +3430,7 @@
 
     return p1
 
-    .line 360
+    .line 370
     :cond_10
     iget-boolean p1, p0, Ldev/flexy/controlcenter/TileMenu;->anyCheck:Z
 
@@ -3406,23 +3450,15 @@
 .method private track(Ldev/flexy/controlcenter/CCView;FFZ)V
     .registers 11
 
-    .line 858
-    invoke-virtual {p1}, Ldev/flexy/controlcenter/CCView;->pt()F
+    .line 918
+    invoke-direct {p0, p1}, Ldev/flexy/controlcenter/TileMenu;->unit(Ldev/flexy/controlcenter/CCView;)F
 
     move-result v0
 
-    const v1, 0x3f88d4fe    # 1.069f
-
-    mul-float/2addr v0, v1
-
-    iget v1, p0, Ldev/flexy/controlcenter/TileMenu;->kk:F
-
-    mul-float/2addr v0, v1
-
-    .line 859
+    .line 919
     nop
 
-    .line 860
+    .line 920
     iget-object v1, p0, Ldev/flexy/controlcenter/TileMenu;->base:Landroid/graphics/RectF;
 
     iget v1, v1, Landroid/graphics/RectF;->left:F
@@ -3431,7 +3467,7 @@
 
     const/4 v2, 0x0
 
-    if-ltz v1, :cond_61
+    if-ltz v1, :cond_5a
 
     iget-object v1, p0, Ldev/flexy/controlcenter/TileMenu;->base:Landroid/graphics/RectF;
 
@@ -3439,7 +3475,7 @@
 
     cmpg-float p2, p2, v1
 
-    if-gtz p2, :cond_61
+    if-gtz p2, :cond_5a
 
     iget-object p2, p0, Ldev/flexy/controlcenter/TileMenu;->base:Landroid/graphics/RectF;
 
@@ -3447,7 +3483,7 @@
 
     cmpl-float p2, p3, p2
 
-    if-ltz p2, :cond_61
+    if-ltz p2, :cond_5a
 
     iget-object p2, p0, Ldev/flexy/controlcenter/TileMenu;->base:Landroid/graphics/RectF;
 
@@ -3455,9 +3491,9 @@
 
     cmpg-float p2, p3, p2
 
-    if-gtz p2, :cond_61
+    if-gtz p2, :cond_5a
 
-    .line 861
+    .line 921
     iget-object p2, p0, Ldev/flexy/controlcenter/TileMenu;->base:Landroid/graphics/RectF;
 
     iget p2, p2, Landroid/graphics/RectF;->top:F
@@ -3466,19 +3502,19 @@
 
     div-float/2addr p2, v0
 
-    .line 862
+    .line 922
     iget-object v1, p0, Ldev/flexy/controlcenter/TileMenu;->list:Ljava/util/List;
 
     invoke-interface {v1}, Ljava/util/List;->iterator()Ljava/util/Iterator;
 
     move-result-object v1
 
-    :goto_3a
+    :goto_33
     invoke-interface {v1}, Ljava/util/Iterator;->hasNext()Z
 
     move-result v3
 
-    if-eqz v3, :cond_61
+    if-eqz v3, :cond_5a
 
     invoke-interface {v1}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 
@@ -3486,18 +3522,18 @@
 
     check-cast v3, Ldev/flexy/controlcenter/TileMenu$R;
 
-    .line 863
+    .line 923
     iget v4, v3, Ldev/flexy/controlcenter/TileMenu$R;->kind:I
 
     const/4 v5, 0x2
 
-    if-eq v4, v5, :cond_60
+    if-eq v4, v5, :cond_59
 
     iget v4, v3, Ldev/flexy/controlcenter/TileMenu$R;->top:F
 
     cmpl-float v4, p2, v4
 
-    if-ltz v4, :cond_60
+    if-ltz v4, :cond_59
 
     iget v4, v3, Ldev/flexy/controlcenter/TileMenu$R;->top:F
 
@@ -3507,36 +3543,36 @@
 
     cmpg-float v4, p2, v4
 
-    if-gez v4, :cond_60
+    if-gez v4, :cond_59
 
-    .line 864
+    .line 924
     iget-boolean p2, v3, Ldev/flexy/controlcenter/TileMenu$R;->enabled:Z
 
-    if-eqz p2, :cond_5f
+    if-eqz p2, :cond_58
 
     move-object v2, v3
 
-    .line 865
-    :cond_5f
-    goto :goto_61
+    .line 925
+    :cond_58
+    goto :goto_5a
 
-    .line 867
-    :cond_60
-    goto :goto_3a
+    .line 927
+    :cond_59
+    goto :goto_33
 
-    .line 869
-    :cond_61
-    :goto_61
+    .line 929
+    :cond_5a
+    :goto_5a
     iget-object p2, p0, Ldev/flexy/controlcenter/TileMenu;->hit:Ldev/flexy/controlcenter/TileMenu$R;
 
     const/4 v1, 0x0
 
-    if-eq v2, p2, :cond_a6
+    if-eq v2, p2, :cond_9f
 
-    .line 870
-    if-eqz v2, :cond_a0
+    .line 930
+    if-eqz v2, :cond_99
 
-    .line 871
+    .line 931
     iget p2, v2, Ldev/flexy/controlcenter/TileMenu$R;->top:F
 
     iget v3, v2, Ldev/flexy/controlcenter/TileMenu$R;->h:F
@@ -3547,14 +3583,14 @@
 
     add-float/2addr p2, v3
 
-    .line 872
+    .line 932
     iget v3, v2, Ldev/flexy/controlcenter/TileMenu$R;->h:F
 
     const/high16 v4, 0x40b00000    # 5.5f
 
     sub-float/2addr v3, v4
 
-    .line 873
+    .line 933
     iget-object v4, p0, Ldev/flexy/controlcenter/TileMenu;->pillA:Ldev/flexy/controlcenter/TileMenu$Sp;
 
     iget v4, v4, Ldev/flexy/controlcenter/TileMenu$Sp;->v:F
@@ -3563,63 +3599,63 @@
 
     cmpg-float v4, v4, v5
 
-    if-gez v4, :cond_8b
+    if-gez v4, :cond_84
 
-    .line 874
+    .line 934
     iget-object v4, p0, Ldev/flexy/controlcenter/TileMenu;->pillY:Ldev/flexy/controlcenter/TileMenu$Sp;
 
     invoke-virtual {v4, p2}, Ldev/flexy/controlcenter/TileMenu$Sp;->snap(F)V
 
-    .line 875
+    .line 935
     iget-object p2, p0, Ldev/flexy/controlcenter/TileMenu;->pillH:Ldev/flexy/controlcenter/TileMenu$Sp;
 
     invoke-virtual {p2, v3}, Ldev/flexy/controlcenter/TileMenu$Sp;->snap(F)V
 
-    goto :goto_93
+    goto :goto_8c
 
-    .line 877
-    :cond_8b
+    .line 937
+    :cond_84
     iget-object v4, p0, Ldev/flexy/controlcenter/TileMenu;->pillY:Ldev/flexy/controlcenter/TileMenu$Sp;
 
     iput p2, v4, Ldev/flexy/controlcenter/TileMenu$Sp;->target:F
 
-    .line 878
+    .line 938
     iget-object p2, p0, Ldev/flexy/controlcenter/TileMenu;->pillH:Ldev/flexy/controlcenter/TileMenu$Sp;
 
     iput v3, p2, Ldev/flexy/controlcenter/TileMenu$Sp;->target:F
 
-    .line 880
-    :goto_93
+    .line 940
+    :goto_8c
     iget-object p2, p0, Ldev/flexy/controlcenter/TileMenu;->pillA:Ldev/flexy/controlcenter/TileMenu$Sp;
 
     const/high16 v3, 0x3f800000    # 1.0f
 
     iput v3, p2, Ldev/flexy/controlcenter/TileMenu$Sp;->target:F
 
-    .line 881
-    if-eqz p4, :cond_9f
+    .line 941
+    if-eqz p4, :cond_98
 
-    .line 882
+    .line 942
     const/4 p2, 0x4
 
     invoke-virtual {p1, p2}, Ldev/flexy/controlcenter/CCView;->haptic(I)V
 
-    .line 884
-    :cond_9f
-    goto :goto_a4
+    .line 944
+    :cond_98
+    goto :goto_9d
 
-    .line 885
-    :cond_a0
+    .line 945
+    :cond_99
     iget-object p1, p0, Ldev/flexy/controlcenter/TileMenu;->pillA:Ldev/flexy/controlcenter/TileMenu$Sp;
 
     iput v1, p1, Ldev/flexy/controlcenter/TileMenu$Sp;->target:F
 
-    .line 887
-    :goto_a4
+    .line 947
+    :goto_9d
     iput-object v2, p0, Ldev/flexy/controlcenter/TileMenu;->hit:Ldev/flexy/controlcenter/TileMenu$R;
 
-    .line 889
-    :cond_a6
+    .line 949
+    :cond_9f
     iget-object p1, p0, Ldev/flexy/controlcenter/TileMenu;->base:Landroid/graphics/RectF;
 
     iget p1, p1, Landroid/graphics/RectF;->top:F
@@ -3628,7 +3664,7 @@
 
     div-float/2addr p1, v0
 
-    .line 890
+    .line 950
     iget-object p2, p0, Ldev/flexy/controlcenter/TileMenu;->base:Landroid/graphics/RectF;
 
     iget p2, p2, Landroid/graphics/RectF;->bottom:F
@@ -3637,7 +3673,7 @@
 
     div-float/2addr p3, v0
 
-    .line 891
+    .line 951
     cmpl-float p2, p1, v1
 
     const/high16 p4, 0x3fc00000    # 1.5f
@@ -3646,9 +3682,9 @@
 
     const-wide/high16 v4, 0x3ff0000000000000L    # 1.0
 
-    if-lez p2, :cond_d9
+    if-lez p2, :cond_d2
 
-    .line 892
+    .line 952
     neg-float p1, p1
 
     float-to-double p1, p1
@@ -3663,7 +3699,7 @@
 
     double-to-float p1, v4
 
-    .line 893
+    .line 953
     iget-object p2, p0, Ldev/flexy/controlcenter/TileMenu;->sTop:Ldev/flexy/controlcenter/TileMenu$Sp;
 
     const/high16 p3, -0x3f500000    # -5.5f
@@ -3672,7 +3708,7 @@
 
     iput p3, p2, Ldev/flexy/controlcenter/TileMenu$Sp;->target:F
 
-    .line 894
+    .line 954
     iget-object p2, p0, Ldev/flexy/controlcenter/TileMenu;->sBottom:Ldev/flexy/controlcenter/TileMenu$Sp;
 
     const/high16 p3, -0x3fc00000    # -3.0f
@@ -3681,22 +3717,22 @@
 
     iput p3, p2, Ldev/flexy/controlcenter/TileMenu$Sp;->target:F
 
-    .line 895
+    .line 955
     iget-object p2, p0, Ldev/flexy/controlcenter/TileMenu;->sSide:Ldev/flexy/controlcenter/TileMenu$Sp;
 
     mul-float/2addr p1, p4
 
     iput p1, p2, Ldev/flexy/controlcenter/TileMenu$Sp;->target:F
 
-    .line 896
-    goto :goto_103
+    .line 956
+    goto :goto_fc
 
-    :cond_d9
+    :cond_d2
     cmpl-float p1, p3, v1
 
-    if-lez p1, :cond_f7
+    if-lez p1, :cond_f0
 
-    .line 897
+    .line 957
     neg-float p1, p3
 
     float-to-double p1, p1
@@ -3711,14 +3747,14 @@
 
     double-to-float p1, v4
 
-    .line 898
+    .line 958
     iget-object p2, p0, Ldev/flexy/controlcenter/TileMenu;->sTop:Ldev/flexy/controlcenter/TileMenu$Sp;
 
     mul-float/2addr p4, p1
 
     iput p4, p2, Ldev/flexy/controlcenter/TileMenu$Sp;->target:F
 
-    .line 899
+    .line 959
     iget-object p2, p0, Ldev/flexy/controlcenter/TileMenu;->sBottom:Ldev/flexy/controlcenter/TileMenu$Sp;
 
     const/high16 p3, 0x40800000    # 4.0f
@@ -3727,33 +3763,56 @@
 
     iput p1, p2, Ldev/flexy/controlcenter/TileMenu$Sp;->target:F
 
-    .line 900
+    .line 960
     iget-object p1, p0, Ldev/flexy/controlcenter/TileMenu;->sSide:Ldev/flexy/controlcenter/TileMenu$Sp;
 
     iput p4, p1, Ldev/flexy/controlcenter/TileMenu$Sp;->target:F
 
-    .line 901
-    goto :goto_103
+    .line 961
+    goto :goto_fc
 
-    .line 902
-    :cond_f7
+    .line 962
+    :cond_f0
     iget-object p1, p0, Ldev/flexy/controlcenter/TileMenu;->sTop:Ldev/flexy/controlcenter/TileMenu$Sp;
 
     iput v1, p1, Ldev/flexy/controlcenter/TileMenu$Sp;->target:F
 
-    .line 903
+    .line 963
     iget-object p1, p0, Ldev/flexy/controlcenter/TileMenu;->sBottom:Ldev/flexy/controlcenter/TileMenu$Sp;
 
     iput v1, p1, Ldev/flexy/controlcenter/TileMenu$Sp;->target:F
 
-    .line 904
+    .line 964
     iget-object p1, p0, Ldev/flexy/controlcenter/TileMenu;->sSide:Ldev/flexy/controlcenter/TileMenu$Sp;
 
     iput v1, p1, Ldev/flexy/controlcenter/TileMenu$Sp;->target:F
 
-    .line 906
-    :goto_103
+    .line 966
+    :goto_fc
     return-void
+.end method
+
+.method private unit(Ldev/flexy/controlcenter/CCView;)F
+    .registers 3
+
+    .line 383
+    invoke-virtual {p1}, Ldev/flexy/controlcenter/CCView;->pt()F
+
+    move-result p1
+
+    const v0, 0x3f88d4fe    # 1.069f
+
+    mul-float/2addr p1, v0
+
+    iget v0, p0, Ldev/flexy/controlcenter/TileMenu;->kk:F
+
+    mul-float/2addr p1, v0
+
+    iget v0, p0, Ldev/flexy/controlcenter/TileMenu;->zm:F
+
+    mul-float/2addr p1, v0
+
+    return p1
 .end method
 
 
@@ -3761,7 +3820,7 @@
 .method contains(FF)Z
     .registers 4
 
-    .line 634
+    .line 683
     iget-object v0, p0, Ldev/flexy/controlcenter/TileMenu;->rect:Landroid/graphics/RectF;
 
     invoke-virtual {v0, p1, p2}, Landroid/graphics/RectF;->contains(FF)Z
@@ -3774,20 +3833,23 @@
 .method draw(Landroid/graphics/Canvas;Ldev/flexy/controlcenter/CCView;F)V
     .registers 16
 
-    .line 641
+    .line 690
     iput-object p2, p0, Ldev/flexy/controlcenter/TileMenu;->view:Ldev/flexy/controlcenter/CCView;
 
-    .line 642
+    .line 691
+    iput p3, p0, Ldev/flexy/controlcenter/TileMenu;->lastAlpha:F
+
+    .line 692
     iget v0, p0, Ldev/flexy/controlcenter/TileMenu;->glassA:F
 
     mul-float/2addr p3, v0
 
-    .line 643
+    .line 693
     const v0, 0x3b03126f    # 0.002f
 
     cmpg-float v1, p3, v0
 
-    if-lez v1, :cond_10c
+    if-lez v1, :cond_142
 
     iget-object v1, p0, Ldev/flexy/controlcenter/TileMenu;->rect:Landroid/graphics/RectF;
 
@@ -3799,7 +3861,7 @@
 
     cmpg-float v1, v1, v2
 
-    if-ltz v1, :cond_10c
+    if-ltz v1, :cond_142
 
     iget-object v1, p0, Ldev/flexy/controlcenter/TileMenu;->rect:Landroid/graphics/RectF;
 
@@ -3809,62 +3871,131 @@
 
     cmpg-float v1, v1, v2
 
-    if-gez v1, :cond_24
+    if-gez v1, :cond_26
 
-    goto/16 :goto_10c
+    goto/16 :goto_142
 
-    .line 646
-    :cond_24
+    .line 696
+    :cond_26
     iget v1, p0, Ldev/flexy/controlcenter/TileMenu;->radius:F
-
-    iget-object v2, p0, Ldev/flexy/controlcenter/TileMenu;->rect:Landroid/graphics/RectF;
-
-    invoke-virtual {v2}, Landroid/graphics/RectF;->width()F
-
-    move-result v2
 
     iget-object v3, p0, Ldev/flexy/controlcenter/TileMenu;->rect:Landroid/graphics/RectF;
 
-    invoke-virtual {v3}, Landroid/graphics/RectF;->height()F
+    invoke-virtual {v3}, Landroid/graphics/RectF;->width()F
 
     move-result v3
 
-    invoke-static {v2, v3}, Ljava/lang/Math;->min(FF)F
+    iget-object v4, p0, Ldev/flexy/controlcenter/TileMenu;->rect:Landroid/graphics/RectF;
 
-    move-result v2
+    invoke-virtual {v4}, Landroid/graphics/RectF;->height()F
 
-    const/high16 v3, 0x40000000    # 2.0f
+    move-result v4
 
-    div-float/2addr v2, v3
+    invoke-static {v3, v4}, Ljava/lang/Math;->min(FF)F
 
-    invoke-static {v1, v2}, Ljava/lang/Math;->min(FF)F
+    move-result v3
+
+    const/high16 v4, 0x40000000    # 2.0f
+
+    div-float/2addr v3, v4
+
+    invoke-static {v1, v3}, Ljava/lang/Math;->min(FF)F
 
     move-result v9
 
-    .line 647
-    sget-object v1, Ldev/flexy/controlcenter/ConnExpanded;->TILE_LOOK:Ldev/flexy/controlcenter/Glass$Look;
-
-    if-eqz v1, :cond_44
-
-    sget-object v1, Ldev/flexy/controlcenter/ConnExpanded;->TILE_LOOK:Ldev/flexy/controlcenter/Glass$Look;
-
-    goto :goto_46
-
-    :cond_44
+    .line 699
     iget-object v1, p0, Ldev/flexy/controlcenter/TileMenu;->look:Ldev/flexy/controlcenter/Glass$Look;
 
-    :goto_46
+    if-eqz v1, :cond_46
+
+    iget-object v1, p0, Ldev/flexy/controlcenter/TileMenu;->look:Ldev/flexy/controlcenter/Glass$Look;
+
+    goto :goto_48
+
+    :cond_46
+    sget-object v1, Ldev/flexy/controlcenter/CCView;->LOOK_MENU:Ldev/flexy/controlcenter/Glass$Look;
+
+    .line 700
+    :goto_48
+    nop
+
+    .line 701
+    iget-object v3, p0, Ldev/flexy/controlcenter/TileMenu;->morph:Ldev/flexy/controlcenter/Glass$Spring;
+
+    iget v3, v3, Ldev/flexy/controlcenter/Glass$Spring;->value:F
+
+    mul-float/2addr v3, v4
+
+    invoke-static {v3}, Ldev/flexy/controlcenter/Style;->clamp01(F)F
+
+    move-result v3
+
+    sub-float v3, v2, v3
+
+    .line 702
+    iget-boolean v4, p0, Ldev/flexy/controlcenter/TileMenu;->closing:Z
+
+    if-eqz v4, :cond_6a
+
+    iget-boolean v4, p0, Ldev/flexy/controlcenter/TileMenu;->quick:Z
+
+    if-nez v4, :cond_6a
+
+    .line 703
+    iget v4, p0, Ldev/flexy/controlcenter/TileMenu;->menuA:F
+
+    const/high16 v5, 0x40400000    # 3.0f
+
+    mul-float/2addr v4, v5
+
+    invoke-static {v4}, Ldev/flexy/controlcenter/Style;->clamp01(F)F
+
+    move-result v4
+
+    sub-float/2addr v2, v4
+
+    invoke-static {v3, v2}, Ljava/lang/Math;->max(FF)F
+
+    move-result v3
+
+    .line 705
+    :cond_6a
+    sget-object v2, Ldev/flexy/controlcenter/ConnExpanded;->TILE_LOOK:Ldev/flexy/controlcenter/Glass$Look;
+
+    if-eqz v2, :cond_7f
+
+    const v2, 0x3a83126f    # 0.001f
+
+    cmpl-float v2, v3, v2
+
+    if-lez v2, :cond_7f
+
+    .line 706
+    iget-object v2, p0, Ldev/flexy/controlcenter/TileMenu;->mixed:Ldev/flexy/controlcenter/Glass$Look;
+
+    sget-object v4, Ldev/flexy/controlcenter/ConnExpanded;->TILE_LOOK:Ldev/flexy/controlcenter/Glass$Look;
+
+    invoke-virtual {v2, v1, v4, v3}, Ldev/flexy/controlcenter/Glass$Look;->lerp(Ldev/flexy/controlcenter/Glass$Look;Ldev/flexy/controlcenter/Glass$Look;F)Ldev/flexy/controlcenter/Glass$Look;
+
+    move-result-object v1
+
     move-object v3, v1
 
-    .line 648
+    goto :goto_80
+
+    .line 708
+    :cond_7f
+    move-object v3, v1
+
+    :goto_80
     const/4 v10, 0x1
 
     sput-boolean v10, Ldev/flexy/controlcenter/Capsule;->exact:Z
 
-    .line 650
+    .line 710
     const/4 v11, 0x0
 
-    :try_start_4b
+    :try_start_84
     iget-object v4, p0, Ldev/flexy/controlcenter/TileMenu;->rect:Landroid/graphics/RectF;
 
     const/4 v6, 0x1
@@ -3880,56 +4011,52 @@
     move v7, p3
 
     invoke-virtual/range {v1 .. v8}, Ldev/flexy/controlcenter/CCView;->glass(Landroid/graphics/Canvas;Ldev/flexy/controlcenter/Glass$Look;Landroid/graphics/RectF;FZFLdev/flexy/controlcenter/Glass$Press;)V
-    :try_end_56
-    .catchall {:try_start_4b .. :try_end_56} :catchall_108
+    :try_end_8f
+    .catchall {:try_start_84 .. :try_end_8f} :catchall_13e
 
-    .line 652
+    .line 712
     sput-boolean v11, Ldev/flexy/controlcenter/Capsule;->exact:Z
 
-    .line 653
+    .line 713
     nop
 
-    .line 654
+    .line 714
     iget v1, p0, Ldev/flexy/controlcenter/TileMenu;->menuA:F
-
-    iget v2, p0, Ldev/flexy/controlcenter/TileMenu;->fadeIn:F
-
-    mul-float/2addr v1, v2
 
     cmpg-float v1, v1, v0
 
-    if-gtz v1, :cond_6b
+    if-gtz v1, :cond_a1
 
     iget v1, p0, Ldev/flexy/controlcenter/TileMenu;->ghostA:F
 
     cmpg-float v0, v1, v0
 
-    if-gtz v0, :cond_6b
+    if-gtz v0, :cond_a1
 
-    .line 655
+    .line 715
     iput-boolean v11, p0, Ldev/flexy/controlcenter/TileMenu;->spinning:Z
 
-    .line 656
+    .line 716
     return-void
 
-    .line 658
-    :cond_6b
+    .line 718
+    :cond_a1
     invoke-virtual {p1}, Landroid/graphics/Canvas;->save()I
 
     move-result v0
 
-    .line 660
-    :try_start_6f
+    .line 720
+    :try_start_a5
     iget-object v1, p0, Ldev/flexy/controlcenter/TileMenu;->rect:Landroid/graphics/RectF;
 
     invoke-virtual {p1, v1}, Landroid/graphics/Canvas;->clipRect(Landroid/graphics/RectF;)Z
 
-    .line 661
+    .line 721
     iget-object v1, p0, Ldev/flexy/controlcenter/TileMenu;->rect:Landroid/graphics/RectF;
 
     invoke-static {p1, v1, v9, v10}, Ldev/flexy/controlcenter/NcIcons;->clip(Landroid/graphics/Canvas;Landroid/graphics/RectF;FZ)V
 
-    .line 662
+    .line 722
     iget v1, p0, Ldev/flexy/controlcenter/TileMenu;->blurPt:F
 
     invoke-virtual {p2}, Ldev/flexy/controlcenter/CCView;->pt()F
@@ -3938,25 +4065,25 @@
 
     mul-float/2addr v1, v2
 
-    .line 663
+    .line 723
     const/high16 v2, 0x3f000000    # 0.5f
 
     cmpl-float v2, v1, v2
 
-    if-lez v2, :cond_f4
+    if-lez v2, :cond_12a
 
     invoke-virtual {p1}, Landroid/graphics/Canvas;->isHardwareAccelerated()Z
 
     move-result v2
 
-    if-eqz v2, :cond_f4
+    if-eqz v2, :cond_12a
 
-    .line 664
+    .line 724
     iget-object v2, p0, Ldev/flexy/controlcenter/TileMenu;->node:Landroid/graphics/RenderNode;
 
-    if-nez v2, :cond_99
+    if-nez v2, :cond_cf
 
-    .line 665
+    .line 725
     new-instance v2, Landroid/graphics/RenderNode;
 
     const-string v3, "cc-tile-menu"
@@ -3965,8 +4092,8 @@
 
     iput-object v2, p0, Ldev/flexy/controlcenter/TileMenu;->node:Landroid/graphics/RenderNode;
 
-    .line 667
-    :cond_99
+    .line 727
+    :cond_cf
     iget-object v2, p0, Ldev/flexy/controlcenter/TileMenu;->rect:Landroid/graphics/RectF;
 
     iget v2, v2, Landroid/graphics/RectF;->left:F
@@ -3979,7 +4106,7 @@
 
     double-to-int v2, v2
 
-    .line 668
+    .line 728
     iget-object v3, p0, Ldev/flexy/controlcenter/TileMenu;->rect:Landroid/graphics/RectF;
 
     iget v3, v3, Landroid/graphics/RectF;->top:F
@@ -3992,7 +4119,7 @@
 
     double-to-int v3, v3
 
-    .line 669
+    .line 729
     iget-object v4, p0, Ldev/flexy/controlcenter/TileMenu;->rect:Landroid/graphics/RectF;
 
     iget v4, v4, Landroid/graphics/RectF;->right:F
@@ -4005,7 +4132,7 @@
 
     double-to-int v4, v4
 
-    .line 670
+    .line 730
     iget-object v5, p0, Ldev/flexy/controlcenter/TileMenu;->rect:Landroid/graphics/RectF;
 
     iget v5, v5, Landroid/graphics/RectF;->bottom:F
@@ -4018,21 +4145,21 @@
 
     double-to-int v5, v5
 
-    .line 671
+    .line 731
     iget-object v6, p0, Ldev/flexy/controlcenter/TileMenu;->node:Landroid/graphics/RenderNode;
 
     invoke-virtual {v6, v2, v3, v4, v5}, Landroid/graphics/RenderNode;->setPosition(IIII)Z
 
-    .line 672
+    .line 732
     iget-object v4, p0, Ldev/flexy/controlcenter/TileMenu;->node:Landroid/graphics/RenderNode;
 
     invoke-virtual {v4}, Landroid/graphics/RenderNode;->beginRecording()Landroid/graphics/RecordingCanvas;
 
     move-result-object v4
-    :try_end_cc
-    .catchall {:try_start_6f .. :try_end_cc} :catchall_f8
+    :try_end_102
+    .catchall {:try_start_a5 .. :try_end_102} :catchall_12e
 
-    .line 674
+    .line 734
     neg-int v2, v2
 
     int-to-float v2, v2
@@ -4041,24 +4168,24 @@
 
     int-to-float v3, v3
 
-    :try_start_d0
+    :try_start_106
     invoke-virtual {v4, v2, v3}, Landroid/graphics/RecordingCanvas;->translate(FF)V
 
-    .line 675
+    .line 735
     invoke-direct {p0, v4, p2, p3}, Ldev/flexy/controlcenter/TileMenu;->paint(Landroid/graphics/Canvas;Ldev/flexy/controlcenter/CCView;F)V
-    :try_end_d6
-    .catchall {:try_start_d0 .. :try_end_d6} :catchall_ed
+    :try_end_10c
+    .catchall {:try_start_106 .. :try_end_10c} :catchall_123
 
-    .line 677
-    :try_start_d6
+    .line 737
+    :try_start_10c
     iget-object p2, p0, Ldev/flexy/controlcenter/TileMenu;->node:Landroid/graphics/RenderNode;
 
     invoke-virtual {p2}, Landroid/graphics/RenderNode;->endRecording()V
 
-    .line 678
+    .line 738
     nop
 
-    .line 679
+    .line 739
     iget-object p2, p0, Ldev/flexy/controlcenter/TileMenu;->node:Landroid/graphics/RenderNode;
 
     sget-object p3, Landroid/graphics/Shader$TileMode;->DECAL:Landroid/graphics/Shader$TileMode;
@@ -4069,317 +4196,362 @@
 
     invoke-virtual {p2, p3}, Landroid/graphics/RenderNode;->setRenderEffect(Landroid/graphics/RenderEffect;)Z
 
-    .line 680
+    .line 740
     iget-object p2, p0, Ldev/flexy/controlcenter/TileMenu;->node:Landroid/graphics/RenderNode;
 
     invoke-virtual {p1, p2}, Landroid/graphics/Canvas;->drawRenderNode(Landroid/graphics/RenderNode;)V
 
-    .line 681
-    goto :goto_fe
+    .line 741
+    goto :goto_134
 
-    .line 677
-    :catchall_ed
+    .line 737
+    :catchall_123
     move-exception p2
 
     iget-object p3, p0, Ldev/flexy/controlcenter/TileMenu;->node:Landroid/graphics/RenderNode;
 
     invoke-virtual {p3}, Landroid/graphics/RenderNode;->endRecording()V
 
-    .line 678
+    .line 738
     throw p2
 
-    .line 682
-    :cond_f4
+    .line 742
+    :cond_12a
     invoke-direct {p0, p1, p2, p3}, Ldev/flexy/controlcenter/TileMenu;->paint(Landroid/graphics/Canvas;Ldev/flexy/controlcenter/CCView;F)V
-    :try_end_f7
-    .catchall {:try_start_d6 .. :try_end_f7} :catchall_f8
+    :try_end_12d
+    .catchall {:try_start_10c .. :try_end_12d} :catchall_12e
 
-    goto :goto_fe
+    goto :goto_134
 
-    .line 684
-    :catchall_f8
+    .line 744
+    :catchall_12e
     move-exception p2
 
-    .line 685
-    :try_start_f9
+    .line 745
+    :try_start_12f
     const-string p3, "tile menu draw"
 
     invoke-static {p3, p2}, Ldev/flexy/controlcenter/XLog;->e(Ljava/lang/String;Ljava/lang/Throwable;)V
-    :try_end_fe
-    .catchall {:try_start_f9 .. :try_end_fe} :catchall_103
+    :try_end_134
+    .catchall {:try_start_12f .. :try_end_134} :catchall_139
 
-    .line 687
-    :goto_fe
+    .line 747
+    :goto_134
     invoke-virtual {p1, v0}, Landroid/graphics/Canvas;->restoreToCount(I)V
 
-    .line 688
+    .line 748
     nop
 
-    .line 689
+    .line 749
     return-void
 
-    .line 687
-    :catchall_103
+    .line 747
+    :catchall_139
     move-exception p2
 
     invoke-virtual {p1, v0}, Landroid/graphics/Canvas;->restoreToCount(I)V
 
-    .line 688
+    .line 748
     throw p2
 
-    .line 652
-    :catchall_108
+    .line 712
+    :catchall_13e
     move-exception p1
 
     sput-boolean v11, Ldev/flexy/controlcenter/Capsule;->exact:Z
 
-    .line 653
+    .line 713
     throw p1
 
-    .line 644
-    :cond_10c
-    :goto_10c
+    .line 694
+    :cond_142
+    :goto_142
     return-void
 .end method
 
 .method layout(Ldev/flexy/controlcenter/CCView;)V
-    .registers 13
+    .registers 15
 
-    .line 421
+    .line 440
     iput-object p1, p0, Ldev/flexy/controlcenter/TileMenu;->view:Ldev/flexy/controlcenter/CCView;
 
-    .line 422
+    .line 441
     invoke-virtual {p1}, Ldev/flexy/controlcenter/CCView;->pt()F
 
     move-result v0
 
-    .line 423
+    .line 442
     iget-boolean v1, p0, Ldev/flexy/controlcenter/TileMenu;->laid:Z
 
-    const v2, 0x4317d99a    # 151.85f
+    const/4 v2, 0x1
 
-    const/high16 v3, 0x3f800000    # 1.0f
+    const/4 v3, 0x0
 
-    if-nez v1, :cond_40
+    const v4, 0x4317d99a    # 151.85f
 
-    .line 424
+    const/high16 v5, 0x3f800000    # 1.0f
+
+    if-nez v1, :cond_4b
+
+    .line 444
+    iget-object v1, p0, Ldev/flexy/controlcenter/TileMenu;->source:Ldev/flexy/controlcenter/Module;
+
+    if-eqz v1, :cond_17
+
+    move v1, v2
+
+    goto :goto_18
+
+    :cond_17
+    move v1, v3
+
+    :goto_18
+    iput-boolean v1, p0, Ldev/flexy/controlcenter/TileMenu;->page:Z
+
+    .line 445
     iget-object v1, p0, Ldev/flexy/controlcenter/TileMenu;->opener:Ljava/lang/Runnable;
 
-    if-eqz v1, :cond_1f
+    if-eqz v1, :cond_2a
 
-    .line 426
-    :try_start_13
+    .line 447
+    :try_start_1e
     iget-object v1, p0, Ldev/flexy/controlcenter/TileMenu;->opener:Ljava/lang/Runnable;
 
     invoke-interface {v1}, Ljava/lang/Runnable;->run()V
-    :try_end_18
-    .catchall {:try_start_13 .. :try_end_18} :catchall_19
+    :try_end_23
+    .catchall {:try_start_1e .. :try_end_23} :catchall_24
 
-    .line 429
-    goto :goto_1f
+    .line 450
+    goto :goto_2a
 
-    .line 427
-    :catchall_19
+    .line 448
+    :catchall_24
     move-exception v1
 
-    .line 428
-    const-string v4, "tile menu open"
+    .line 449
+    const-string v6, "tile menu open"
 
-    invoke-static {v4, v1}, Ldev/flexy/controlcenter/XLog;->e(Ljava/lang/String;Ljava/lang/Throwable;)V
+    invoke-static {v6, v1}, Ldev/flexy/controlcenter/XLog;->e(Ljava/lang/String;Ljava/lang/Throwable;)V
 
-    .line 431
-    :cond_1f
-    :goto_1f
+    .line 452
+    :cond_2a
+    :goto_2a
     iget-object v1, p0, Ldev/flexy/controlcenter/TileMenu;->from:Landroid/graphics/RectF;
 
     invoke-virtual {v1}, Landroid/graphics/RectF;->isEmpty()Z
 
     move-result v1
 
-    if-nez v1, :cond_3d
+    if-nez v1, :cond_48
 
-    .line 432
+    .line 453
     iget-object v1, p0, Ldev/flexy/controlcenter/TileMenu;->from:Landroid/graphics/RectF;
 
     invoke-virtual {v1}, Landroid/graphics/RectF;->width()F
 
     move-result v1
 
-    mul-float v4, v0, v2
+    mul-float v6, v0, v4
 
-    div-float/2addr v1, v4
+    div-float/2addr v1, v6
 
-    invoke-static {v3, v1}, Ljava/lang/Math;->min(FF)F
+    invoke-static {v5, v1}, Ljava/lang/Math;->min(FF)F
 
     move-result v1
 
-    const v4, 0x3f19999a    # 0.6f
+    const v6, 0x3f19999a    # 0.6f
 
-    invoke-static {v4, v1}, Ljava/lang/Math;->max(FF)F
+    invoke-static {v6, v1}, Ljava/lang/Math;->max(FF)F
 
     move-result v1
 
     iput v1, p0, Ldev/flexy/controlcenter/TileMenu;->kk:F
 
-    .line 434
-    :cond_3d
+    .line 455
+    :cond_48
     invoke-direct {p0}, Ldev/flexy/controlcenter/TileMenu;->rebuild()V
 
-    .line 436
-    :cond_40
-    mul-float/2addr v2, v0
+    .line 457
+    :cond_4b
+    mul-float/2addr v4, v0
 
     iget v1, p0, Ldev/flexy/controlcenter/TileMenu;->kk:F
 
-    mul-float/2addr v2, v1
+    mul-float/2addr v4, v1
 
-    .line 437
+    .line 458
     iget-object v1, p0, Ldev/flexy/controlcenter/TileMenu;->from:Landroid/graphics/RectF;
 
     invoke-virtual {v1}, Landroid/graphics/RectF;->isEmpty()Z
 
     move-result v1
 
-    if-eqz v1, :cond_4f
+    if-eqz v1, :cond_5a
 
     iget-object v1, p0, Ldev/flexy/controlcenter/TileMenu;->rect:Landroid/graphics/RectF;
 
-    goto :goto_51
+    goto :goto_5c
 
-    :cond_4f
+    :cond_5a
     iget-object v1, p0, Ldev/flexy/controlcenter/TileMenu;->from:Landroid/graphics/RectF;
 
-    :goto_51
+    :goto_5c
     invoke-virtual {v1}, Landroid/graphics/RectF;->centerX()F
 
     move-result v1
 
-    .line 438
+    .line 459
+    iget-object v6, p0, Ldev/flexy/controlcenter/TileMenu;->from:Landroid/graphics/RectF;
+
+    invoke-virtual {v6}, Landroid/graphics/RectF;->isEmpty()Z
+
+    move-result v6
+
+    if-eqz v6, :cond_6b
+
+    iget-object v6, p0, Ldev/flexy/controlcenter/TileMenu;->rect:Landroid/graphics/RectF;
+
+    goto :goto_6d
+
+    :cond_6b
+    iget-object v6, p0, Ldev/flexy/controlcenter/TileMenu;->from:Landroid/graphics/RectF;
+
+    :goto_6d
+    invoke-virtual {v6}, Landroid/graphics/RectF;->centerY()F
+
+    move-result v6
+
+    .line 460
+    iget-boolean v7, p0, Ldev/flexy/controlcenter/TileMenu;->page:Z
+
+    if-eqz v7, :cond_8c
+
+    iget-object v7, p0, Ldev/flexy/controlcenter/TileMenu;->from:Landroid/graphics/RectF;
+
+    invoke-virtual {v7}, Landroid/graphics/RectF;->isEmpty()Z
+
+    move-result v7
+
+    if-nez v7, :cond_8c
+
+    .line 461
+    iget-object v1, p0, Ldev/flexy/controlcenter/TileMenu;->rest:Landroid/graphics/RectF;
+
     iget-object v4, p0, Ldev/flexy/controlcenter/TileMenu;->from:Landroid/graphics/RectF;
 
-    invoke-virtual {v4}, Landroid/graphics/RectF;->isEmpty()Z
+    invoke-virtual {v1, v4}, Landroid/graphics/RectF;->set(Landroid/graphics/RectF;)V
 
-    move-result v4
+    .line 462
+    iget-object v1, p0, Ldev/flexy/controlcenter/TileMenu;->sqz:Landroid/graphics/RectF;
 
-    if-eqz v4, :cond_60
-
-    iget-object v4, p0, Ldev/flexy/controlcenter/TileMenu;->rect:Landroid/graphics/RectF;
-
-    goto :goto_62
-
-    :cond_60
     iget-object v4, p0, Ldev/flexy/controlcenter/TileMenu;->from:Landroid/graphics/RectF;
 
-    :goto_62
-    invoke-virtual {v4}, Landroid/graphics/RectF;->centerY()F
+    invoke-virtual {v1, v4}, Landroid/graphics/RectF;->set(Landroid/graphics/RectF;)V
 
-    move-result v4
+    goto :goto_ac
 
-    .line 439
-    iget-object v5, p0, Ldev/flexy/controlcenter/TileMenu;->rest:Landroid/graphics/RectF;
+    .line 464
+    :cond_8c
+    iget-object v7, p0, Ldev/flexy/controlcenter/TileMenu;->rest:Landroid/graphics/RectF;
 
-    const/high16 v6, 0x40000000    # 2.0f
+    const/high16 v8, 0x40000000    # 2.0f
 
-    div-float v7, v2, v6
+    div-float v9, v4, v8
 
-    sub-float v8, v1, v7
+    sub-float v10, v1, v9
 
-    sub-float v9, v4, v7
+    sub-float v11, v6, v9
 
-    add-float v10, v1, v7
+    add-float v12, v1, v9
 
-    add-float/2addr v7, v4
+    add-float/2addr v9, v6
 
-    invoke-virtual {v5, v8, v9, v10, v7}, Landroid/graphics/RectF;->set(FFFF)V
+    invoke-virtual {v7, v10, v11, v12, v9}, Landroid/graphics/RectF;->set(FFFF)V
 
-    .line 440
-    const v5, 0x3f59999a    # 0.85f
+    .line 465
+    const v7, 0x3f59999a    # 0.85f
 
-    mul-float/2addr v2, v5
+    mul-float/2addr v4, v7
 
-    div-float/2addr v2, v6
+    div-float/2addr v4, v8
 
-    .line 441
-    iget-object v5, p0, Ldev/flexy/controlcenter/TileMenu;->sqz:Landroid/graphics/RectF;
+    .line 466
+    iget-object v7, p0, Ldev/flexy/controlcenter/TileMenu;->sqz:Landroid/graphics/RectF;
 
-    sub-float v6, v1, v2
+    sub-float v8, v1, v4
 
-    sub-float v7, v4, v2
+    sub-float v9, v6, v4
 
-    add-float/2addr v1, v2
+    add-float/2addr v1, v4
 
-    add-float/2addr v4, v2
+    add-float/2addr v6, v4
 
-    invoke-virtual {v5, v6, v7, v1, v4}, Landroid/graphics/RectF;->set(FFFF)V
+    invoke-virtual {v7, v8, v9, v1, v6}, Landroid/graphics/RectF;->set(FFFF)V
 
-    .line 442
-    const/4 v1, 0x0
+    .line 468
+    :goto_ac
+    invoke-direct {p0, p1, v3}, Ldev/flexy/controlcenter/TileMenu;->measure(Ldev/flexy/controlcenter/CCView;I)V
 
-    invoke-direct {p0, p1, v1}, Ldev/flexy/controlcenter/TileMenu;->measure(Ldev/flexy/controlcenter/CCView;I)V
-
-    .line 443
+    .line 469
     iget-object v1, p0, Ldev/flexy/controlcenter/TileMenu;->goal:Landroid/graphics/RectF;
 
     invoke-direct {p0, p1, v1}, Ldev/flexy/controlcenter/TileMenu;->place(Ldev/flexy/controlcenter/CCView;Landroid/graphics/RectF;)V
 
-    .line 444
+    .line 470
     iget-boolean p1, p0, Ldev/flexy/controlcenter/TileMenu;->laid:Z
 
-    if-nez p1, :cond_a9
+    if-nez p1, :cond_cc
 
-    .line 445
+    .line 471
     iget-object p1, p0, Ldev/flexy/controlcenter/TileMenu;->base:Landroid/graphics/RectF;
 
     iget-object v1, p0, Ldev/flexy/controlcenter/TileMenu;->goal:Landroid/graphics/RectF;
 
     invoke-virtual {p1, v1}, Landroid/graphics/RectF;->set(Landroid/graphics/RectF;)V
 
-    .line 446
+    .line 472
     iget-object p1, p0, Ldev/flexy/controlcenter/TileMenu;->old:Landroid/graphics/RectF;
 
     iget-object v1, p0, Ldev/flexy/controlcenter/TileMenu;->goal:Landroid/graphics/RectF;
 
     invoke-virtual {p1, v1}, Landroid/graphics/RectF;->set(Landroid/graphics/RectF;)V
 
-    .line 447
+    .line 473
     iget-object p1, p0, Ldev/flexy/controlcenter/TileMenu;->resize:Ldev/flexy/controlcenter/TileMenu$Sp;
 
-    invoke-virtual {p1, v3}, Ldev/flexy/controlcenter/TileMenu$Sp;->snap(F)V
+    invoke-virtual {p1, v5}, Ldev/flexy/controlcenter/TileMenu$Sp;->snap(F)V
 
-    .line 448
-    iput v3, p0, Ldev/flexy/controlcenter/TileMenu;->fadeIn:F
+    goto :goto_dd
 
-    goto :goto_ba
-
-    .line 450
-    :cond_a9
+    .line 475
+    :cond_cc
     iget-object p1, p0, Ldev/flexy/controlcenter/TileMenu;->old:Landroid/graphics/RectF;
 
     iget-object v1, p0, Ldev/flexy/controlcenter/TileMenu;->base:Landroid/graphics/RectF;
 
     invoke-virtual {p1, v1}, Landroid/graphics/RectF;->set(Landroid/graphics/RectF;)V
 
-    .line 451
+    .line 476
     iget-object p1, p0, Ldev/flexy/controlcenter/TileMenu;->resize:Ldev/flexy/controlcenter/TileMenu$Sp;
 
     const/4 v1, 0x0
 
     invoke-virtual {p1, v1}, Ldev/flexy/controlcenter/TileMenu$Sp;->snap(F)V
 
-    .line 452
+    .line 477
     iget-object p1, p0, Ldev/flexy/controlcenter/TileMenu;->resize:Ldev/flexy/controlcenter/TileMenu$Sp;
 
-    iput v3, p1, Ldev/flexy/controlcenter/TileMenu$Sp;->target:F
+    iput v5, p1, Ldev/flexy/controlcenter/TileMenu$Sp;->target:F
 
-    .line 454
-    :goto_ba
+    .line 479
+    :goto_dd
     iget-object p1, p0, Ldev/flexy/controlcenter/TileMenu;->to:Landroid/graphics/RectF;
 
     iget-object v1, p0, Ldev/flexy/controlcenter/TileMenu;->goal:Landroid/graphics/RectF;
 
     invoke-virtual {p1, v1}, Landroid/graphics/RectF;->set(Landroid/graphics/RectF;)V
 
-    .line 455
+    .line 480
     const/high16 p1, 0x41d00000    # 26.0f
 
     mul-float/2addr v0, p1
@@ -4392,42 +4564,44 @@
 
     mul-float/2addr v0, p1
 
+    iget p1, p0, Ldev/flexy/controlcenter/TileMenu;->zm:F
+
+    mul-float/2addr v0, p1
+
     iput v0, p0, Ldev/flexy/controlcenter/TileMenu;->toRadius:F
 
-    .line 456
-    const/4 p1, 0x1
+    .line 481
+    iput-boolean v2, p0, Ldev/flexy/controlcenter/TileMenu;->laid:Z
 
-    iput-boolean p1, p0, Ldev/flexy/controlcenter/TileMenu;->laid:Z
-
-    .line 457
+    .line 482
     return-void
 .end method
 
 .method onClosed(Ldev/flexy/controlcenter/CCView;)V
     .registers 3
 
-    .line 910
+    .line 970
     invoke-direct {p0}, Ldev/flexy/controlcenter/TileMenu;->letGo()V
 
-    .line 911
+    .line 971
     const/4 v0, 0x0
 
     iput-boolean v0, p0, Ldev/flexy/controlcenter/TileMenu;->handing:Z
 
-    .line 912
+    .line 972
     invoke-super {p0, p1}, Ldev/flexy/controlcenter/ConnMenu;->onClosed(Ldev/flexy/controlcenter/CCView;)V
 
-    .line 913
+    .line 973
     return-void
 .end method
 
 .method onOpen(Ljava/lang/Runnable;)Ldev/flexy/controlcenter/ConnMenu;
     .registers 2
 
-    .line 254
+    .line 264
     iput-object p1, p0, Ldev/flexy/controlcenter/TileMenu;->opener:Ljava/lang/Runnable;
 
-    .line 255
+    .line 265
     invoke-super {p0, p1}, Ldev/flexy/controlcenter/ConnMenu;->onOpen(Ljava/lang/Runnable;)Ldev/flexy/controlcenter/ConnMenu;
 
     move-result-object p1
@@ -4438,18 +4612,18 @@
 .method onTouch(Ldev/flexy/controlcenter/CCView;Landroid/view/MotionEvent;FF)V
     .registers 7
 
-    .line 813
+    .line 873
     iput-object p1, p0, Ldev/flexy/controlcenter/TileMenu;->view:Ldev/flexy/controlcenter/CCView;
 
-    .line 814
+    .line 874
     iget-boolean v0, p0, Ldev/flexy/controlcenter/TileMenu;->closing:Z
 
     if-eqz v0, :cond_7
 
-    .line 815
+    .line 875
     return-void
 
-    .line 817
+    .line 877
     :cond_7
     invoke-virtual {p2}, Landroid/view/MotionEvent;->getActionMasked()I
 
@@ -4459,21 +4633,21 @@
 
     goto :goto_5c
 
-    .line 840
+    .line 900
     :pswitch_f
     invoke-direct {p0}, Ldev/flexy/controlcenter/TileMenu;->letGo()V
 
-    .line 841
+    .line 901
     goto :goto_5c
 
-    .line 824
+    .line 884
     :pswitch_13
     iget-object p2, p0, Ldev/flexy/controlcenter/TileMenu;->hit:Ldev/flexy/controlcenter/TileMenu$R;
 
-    .line 825
+    .line 885
     invoke-direct {p0}, Ldev/flexy/controlcenter/TileMenu;->letGo()V
 
-    .line 826
+    .line 886
     if-eqz p2, :cond_5c
 
     iget-boolean p3, p2, Ldev/flexy/controlcenter/TileMenu$R;->enabled:Z
@@ -4484,15 +4658,15 @@
 
     if-eqz p3, :cond_5c
 
-    .line 827
+    .line 887
     iget-boolean p3, p2, Ldev/flexy/controlcenter/TileMenu$R;->stays:Z
 
     if-nez p3, :cond_29
 
-    .line 828
+    .line 888
     invoke-virtual {p0, p1}, Ldev/flexy/controlcenter/TileMenu;->close(Ldev/flexy/controlcenter/CCView;)V
 
-    .line 831
+    .line 891
     :cond_29
     :try_start_29
     iget-object p3, p2, Ldev/flexy/controlcenter/TileMenu$R;->action:Ljava/lang/Runnable;
@@ -4501,14 +4675,14 @@
     :try_end_2e
     .catchall {:try_start_29 .. :try_end_2e} :catchall_2f
 
-    .line 834
+    .line 894
     goto :goto_48
 
-    .line 832
+    .line 892
     :catchall_2f
     move-exception p3
 
-    .line 833
+    .line 893
     new-instance p4, Ljava/lang/StringBuilder;
 
     invoke-direct {p4}, Ljava/lang/StringBuilder;-><init>()V
@@ -4531,19 +4705,19 @@
 
     invoke-static {p2, p3}, Ldev/flexy/controlcenter/XLog;->e(Ljava/lang/String;Ljava/lang/Throwable;)V
 
-    .line 835
+    .line 895
     :goto_48
     invoke-static {}, Ldev/flexy/controlcenter/ControlCenter;->refreshAll()V
 
     goto :goto_5c
 
-    .line 820
+    .line 880
     :pswitch_4c
     const/4 v0, 0x1
 
     iput-boolean v0, p0, Ldev/flexy/controlcenter/TileMenu;->finger:Z
 
-    .line 821
+    .line 881
     invoke-virtual {p2}, Landroid/view/MotionEvent;->getActionMasked()I
 
     move-result p2
@@ -4560,15 +4734,15 @@
     :goto_58
     invoke-direct {p0, p1, p3, p4, v0}, Ldev/flexy/controlcenter/TileMenu;->track(Ldev/flexy/controlcenter/CCView;FFZ)V
 
-    .line 822
+    .line 882
     nop
 
-    .line 845
+    .line 905
     :cond_5c
     :goto_5c
     invoke-virtual {p1}, Ldev/flexy/controlcenter/CCView;->invalidate()V
 
-    .line 846
+    .line 906
     return-void
 
     :pswitch_data_60
@@ -4583,7 +4757,7 @@
 .method progress()F
     .registers 2
 
-    .line 629
+    .line 678
     iget-object v0, p0, Ldev/flexy/controlcenter/TileMenu;->morph:Ldev/flexy/controlcenter/Glass$Spring;
 
     iget v0, v0, Ldev/flexy/controlcenter/Glass$Spring;->value:F
@@ -4592,316 +4766,327 @@
 .end method
 
 .method step(Ldev/flexy/controlcenter/CCView;F)Z
-    .registers 19
+    .registers 21
 
-    .line 519
+    .line 544
     move-object/from16 v0, p0
 
     move-object/from16 v1, p1
 
     iput-object v1, v0, Ldev/flexy/controlcenter/TileMenu;->view:Ldev/flexy/controlcenter/CCView;
 
-    .line 520
-    const v2, 0x3d4ccccd    # 0.05f
+    .line 546
+    iget v2, v0, Ldev/flexy/controlcenter/TileMenu;->openT:F
 
-    move/from16 v3, p2
+    const/4 v3, 0x0
 
-    invoke-static {v3, v2}, Ljava/lang/Math;->min(FF)F
+    cmpg-float v2, v2, v3
 
-    move-result v3
+    if-gtz v2, :cond_15
 
-    const/4 v4, 0x0
+    iget-boolean v2, v0, Ldev/flexy/controlcenter/TileMenu;->closing:Z
 
-    invoke-static {v4, v3}, Ljava/lang/Math;->max(FF)F
+    if-nez v2, :cond_15
 
-    move-result v3
+    const v2, 0x3c88ce70    # 0.0167f
 
-    .line 521
+    goto :goto_18
+
+    :cond_15
+    const v2, 0x3d08ce70    # 0.0334f
+
+    :goto_18
+    move/from16 v5, p2
+
+    invoke-static {v5, v2}, Ljava/lang/Math;->min(FF)F
+
+    move-result v2
+
+    invoke-static {v3, v2}, Ljava/lang/Math;->max(FF)F
+
+    move-result v2
+
+    .line 547
     nop
 
-    .line 522
+    .line 548
     iget-boolean v5, v0, Ldev/flexy/controlcenter/TileMenu;->laid:Z
 
-    if-eqz v5, :cond_2f
+    if-eqz v5, :cond_3b
 
     iget-boolean v5, v0, Ldev/flexy/controlcenter/TileMenu;->closing:Z
 
-    if-nez v5, :cond_2f
+    if-nez v5, :cond_3b
 
     iget v5, v0, Ldev/flexy/controlcenter/TileMenu;->built:I
 
     sget v6, Ldev/flexy/controlcenter/ConnState;->version:I
 
-    if-eq v5, v6, :cond_2f
+    if-eq v5, v6, :cond_3b
 
     iget-boolean v5, v0, Ldev/flexy/controlcenter/TileMenu;->finger:Z
 
-    if-nez v5, :cond_2f
+    if-nez v5, :cond_3b
 
-    .line 523
+    .line 550
     invoke-direct/range {p0 .. p0}, Ldev/flexy/controlcenter/TileMenu;->rebuild()V
 
-    .line 524
+    .line 551
     invoke-virtual/range {p0 .. p1}, Ldev/flexy/controlcenter/TileMenu;->layout(Ldev/flexy/controlcenter/CCView;)V
 
-    .line 525
-    iput v4, v0, Ldev/flexy/controlcenter/TileMenu;->fadeIn:F
+    .line 553
+    :cond_3b
+    iget-object v5, v0, Ldev/flexy/controlcenter/TileMenu;->resize:Ldev/flexy/controlcenter/TileMenu$Sp;
 
-    .line 527
-    :cond_2f
-    iget v5, v0, Ldev/flexy/controlcenter/TileMenu;->fadeIn:F
+    const v6, 0x3ea3d70a    # 0.32f
 
-    const/high16 v6, 0x3f800000    # 1.0f
+    const v7, 0x3f5c28f6    # 0.86f
 
-    cmpg-float v5, v5, v6
-
-    const v7, 0x3e3851ec    # 0.18f
-
-    if-gez v5, :cond_47
-
-    .line 528
-    iget v5, v0, Ldev/flexy/controlcenter/TileMenu;->fadeIn:F
-
-    div-float v10, v3, v7
-
-    add-float/2addr v5, v10
-
-    invoke-static {v6, v5}, Ljava/lang/Math;->min(FF)F
+    invoke-virtual {v5, v2, v6, v7}, Ldev/flexy/controlcenter/TileMenu$Sp;->step(FFF)Z
 
     move-result v5
 
-    iput v5, v0, Ldev/flexy/controlcenter/TileMenu;->fadeIn:F
+    const/4 v6, 0x0
 
-    .line 529
-    const/4 v5, 0x1
+    or-int/2addr v5, v6
 
-    goto :goto_48
+    .line 554
+    iget-object v7, v0, Ldev/flexy/controlcenter/TileMenu;->base:Landroid/graphics/RectF;
 
-    .line 527
-    :cond_47
-    const/4 v5, 0x0
+    iget-object v8, v0, Ldev/flexy/controlcenter/TileMenu;->old:Landroid/graphics/RectF;
 
-    .line 531
-    :goto_48
+    iget-object v9, v0, Ldev/flexy/controlcenter/TileMenu;->goal:Landroid/graphics/RectF;
+
     iget-object v10, v0, Ldev/flexy/controlcenter/TileMenu;->resize:Ldev/flexy/controlcenter/TileMenu$Sp;
 
-    const v11, 0x3ea3d70a    # 0.32f
+    iget v10, v10, Ldev/flexy/controlcenter/TileMenu$Sp;->v:F
 
-    const v12, 0x3f5c28f6    # 0.86f
+    invoke-static {v7, v8, v9, v10}, Ldev/flexy/controlcenter/TileMenu;->lerp(Landroid/graphics/RectF;Landroid/graphics/RectF;Landroid/graphics/RectF;F)V
 
-    invoke-virtual {v10, v3, v11, v12}, Ldev/flexy/controlcenter/TileMenu$Sp;->step(FFF)Z
+    .line 555
+    iget-object v7, v0, Ldev/flexy/controlcenter/TileMenu;->to:Landroid/graphics/RectF;
 
-    move-result v10
+    iget-object v8, v0, Ldev/flexy/controlcenter/TileMenu;->base:Landroid/graphics/RectF;
 
-    or-int/2addr v5, v10
+    invoke-virtual {v7, v8}, Landroid/graphics/RectF;->set(Landroid/graphics/RectF;)V
 
-    .line 532
-    iget-object v10, v0, Ldev/flexy/controlcenter/TileMenu;->base:Landroid/graphics/RectF;
+    .line 556
+    iget-object v7, v0, Ldev/flexy/controlcenter/TileMenu;->sTop:Ldev/flexy/controlcenter/TileMenu$Sp;
 
-    iget-object v11, v0, Ldev/flexy/controlcenter/TileMenu;->old:Landroid/graphics/RectF;
+    const/high16 v8, 0x3e800000    # 0.25f
 
-    iget-object v12, v0, Ldev/flexy/controlcenter/TileMenu;->goal:Landroid/graphics/RectF;
+    const v9, 0x3f4ccccd    # 0.8f
 
-    iget-object v13, v0, Ldev/flexy/controlcenter/TileMenu;->resize:Ldev/flexy/controlcenter/TileMenu$Sp;
+    invoke-virtual {v7, v2, v8, v9}, Ldev/flexy/controlcenter/TileMenu$Sp;->step(FFF)Z
 
-    iget v13, v13, Ldev/flexy/controlcenter/TileMenu$Sp;->v:F
+    move-result v7
 
-    invoke-static {v10, v11, v12, v13}, Ldev/flexy/controlcenter/TileMenu;->lerp(Landroid/graphics/RectF;Landroid/graphics/RectF;Landroid/graphics/RectF;F)V
+    or-int/2addr v5, v7
 
-    .line 533
-    iget-object v10, v0, Ldev/flexy/controlcenter/TileMenu;->to:Landroid/graphics/RectF;
+    .line 557
+    iget-object v7, v0, Ldev/flexy/controlcenter/TileMenu;->sBottom:Ldev/flexy/controlcenter/TileMenu$Sp;
+
+    invoke-virtual {v7, v2, v8, v9}, Ldev/flexy/controlcenter/TileMenu$Sp;->step(FFF)Z
+
+    move-result v7
+
+    or-int/2addr v5, v7
+
+    .line 558
+    iget-object v7, v0, Ldev/flexy/controlcenter/TileMenu;->sSide:Ldev/flexy/controlcenter/TileMenu$Sp;
+
+    invoke-virtual {v7, v2, v8, v9}, Ldev/flexy/controlcenter/TileMenu$Sp;->step(FFF)Z
+
+    move-result v7
+
+    or-int/2addr v5, v7
+
+    .line 559
+    iget-object v7, v0, Ldev/flexy/controlcenter/TileMenu;->pillY:Ldev/flexy/controlcenter/TileMenu$Sp;
+
+    const v8, 0x3e4ccccd    # 0.2f
+
+    const v9, 0x3f666666    # 0.9f
+
+    invoke-virtual {v7, v2, v8, v9}, Ldev/flexy/controlcenter/TileMenu$Sp;->step(FFF)Z
+
+    move-result v7
+
+    or-int/2addr v5, v7
+
+    .line 560
+    iget-object v7, v0, Ldev/flexy/controlcenter/TileMenu;->pillH:Ldev/flexy/controlcenter/TileMenu$Sp;
+
+    invoke-virtual {v7, v2, v8, v9}, Ldev/flexy/controlcenter/TileMenu$Sp;->step(FFF)Z
+
+    move-result v7
+
+    or-int/2addr v5, v7
+
+    .line 561
+    iget-object v7, v0, Ldev/flexy/controlcenter/TileMenu;->pillA:Ldev/flexy/controlcenter/TileMenu$Sp;
+
+    const v8, 0x3e19999a    # 0.15f
+
+    const/high16 v9, 0x3f800000    # 1.0f
+
+    invoke-virtual {v7, v2, v8, v9}, Ldev/flexy/controlcenter/TileMenu$Sp;->step(FFF)Z
+
+    move-result v7
+
+    or-int/2addr v5, v7
+
+    .line 562
+    invoke-direct/range {p0 .. p1}, Ldev/flexy/controlcenter/TileMenu;->unit(Ldev/flexy/controlcenter/CCView;)F
+
+    move-result v7
+
+    .line 563
+    iget-object v10, v0, Ldev/flexy/controlcenter/TileMenu;->cur:Landroid/graphics/RectF;
 
     iget-object v11, v0, Ldev/flexy/controlcenter/TileMenu;->base:Landroid/graphics/RectF;
 
-    invoke-virtual {v10, v11}, Landroid/graphics/RectF;->set(Landroid/graphics/RectF;)V
+    iget v11, v11, Landroid/graphics/RectF;->left:F
 
-    .line 534
-    iget-object v10, v0, Ldev/flexy/controlcenter/TileMenu;->sTop:Ldev/flexy/controlcenter/TileMenu$Sp;
+    iget-object v12, v0, Ldev/flexy/controlcenter/TileMenu;->sSide:Ldev/flexy/controlcenter/TileMenu$Sp;
 
-    const/high16 v11, 0x3e800000    # 0.25f
+    iget v12, v12, Ldev/flexy/controlcenter/TileMenu$Sp;->v:F
 
-    const v12, 0x3f4ccccd    # 0.8f
+    mul-float/2addr v12, v7
 
-    invoke-virtual {v10, v3, v11, v12}, Ldev/flexy/controlcenter/TileMenu$Sp;->step(FFF)Z
+    add-float/2addr v11, v12
 
-    move-result v10
+    iget-object v12, v0, Ldev/flexy/controlcenter/TileMenu;->base:Landroid/graphics/RectF;
 
-    or-int/2addr v5, v10
+    iget v12, v12, Landroid/graphics/RectF;->top:F
 
-    .line 535
-    iget-object v10, v0, Ldev/flexy/controlcenter/TileMenu;->sBottom:Ldev/flexy/controlcenter/TileMenu$Sp;
+    iget-object v13, v0, Ldev/flexy/controlcenter/TileMenu;->sTop:Ldev/flexy/controlcenter/TileMenu$Sp;
 
-    invoke-virtual {v10, v3, v11, v12}, Ldev/flexy/controlcenter/TileMenu$Sp;->step(FFF)Z
+    iget v13, v13, Ldev/flexy/controlcenter/TileMenu$Sp;->v:F
 
-    move-result v10
+    mul-float/2addr v13, v7
 
-    or-int/2addr v5, v10
-
-    .line 536
-    iget-object v10, v0, Ldev/flexy/controlcenter/TileMenu;->sSide:Ldev/flexy/controlcenter/TileMenu$Sp;
-
-    invoke-virtual {v10, v3, v11, v12}, Ldev/flexy/controlcenter/TileMenu$Sp;->step(FFF)Z
-
-    move-result v10
-
-    or-int/2addr v5, v10
-
-    .line 537
-    iget-object v10, v0, Ldev/flexy/controlcenter/TileMenu;->pillY:Ldev/flexy/controlcenter/TileMenu$Sp;
-
-    const v11, 0x3e4ccccd    # 0.2f
-
-    const v12, 0x3f666666    # 0.9f
-
-    invoke-virtual {v10, v3, v11, v12}, Ldev/flexy/controlcenter/TileMenu$Sp;->step(FFF)Z
-
-    move-result v10
-
-    or-int/2addr v5, v10
-
-    .line 538
-    iget-object v10, v0, Ldev/flexy/controlcenter/TileMenu;->pillH:Ldev/flexy/controlcenter/TileMenu$Sp;
-
-    invoke-virtual {v10, v3, v11, v12}, Ldev/flexy/controlcenter/TileMenu$Sp;->step(FFF)Z
-
-    move-result v10
-
-    or-int/2addr v5, v10
-
-    .line 539
-    iget-object v10, v0, Ldev/flexy/controlcenter/TileMenu;->pillA:Ldev/flexy/controlcenter/TileMenu$Sp;
-
-    const v11, 0x3e19999a    # 0.15f
-
-    invoke-virtual {v10, v3, v11, v6}, Ldev/flexy/controlcenter/TileMenu$Sp;->step(FFF)Z
-
-    move-result v10
-
-    or-int/2addr v5, v10
-
-    .line 540
-    invoke-virtual/range {p1 .. p1}, Ldev/flexy/controlcenter/CCView;->pt()F
-
-    move-result v10
-
-    const v12, 0x3f88d4fe    # 1.069f
-
-    mul-float/2addr v10, v12
-
-    iget v12, v0, Ldev/flexy/controlcenter/TileMenu;->kk:F
-
-    mul-float/2addr v10, v12
-
-    .line 541
-    iget-object v12, v0, Ldev/flexy/controlcenter/TileMenu;->cur:Landroid/graphics/RectF;
+    add-float/2addr v12, v13
 
     iget-object v13, v0, Ldev/flexy/controlcenter/TileMenu;->base:Landroid/graphics/RectF;
 
-    iget v13, v13, Landroid/graphics/RectF;->left:F
+    iget v13, v13, Landroid/graphics/RectF;->right:F
 
     iget-object v14, v0, Ldev/flexy/controlcenter/TileMenu;->sSide:Ldev/flexy/controlcenter/TileMenu$Sp;
 
     iget v14, v14, Ldev/flexy/controlcenter/TileMenu$Sp;->v:F
 
-    mul-float/2addr v14, v10
+    mul-float/2addr v14, v7
 
-    add-float/2addr v13, v14
+    sub-float/2addr v13, v14
 
     iget-object v14, v0, Ldev/flexy/controlcenter/TileMenu;->base:Landroid/graphics/RectF;
 
-    iget v14, v14, Landroid/graphics/RectF;->top:F
+    iget v14, v14, Landroid/graphics/RectF;->bottom:F
 
-    iget-object v15, v0, Ldev/flexy/controlcenter/TileMenu;->sTop:Ldev/flexy/controlcenter/TileMenu$Sp;
+    iget-object v15, v0, Ldev/flexy/controlcenter/TileMenu;->sBottom:Ldev/flexy/controlcenter/TileMenu$Sp;
 
     iget v15, v15, Ldev/flexy/controlcenter/TileMenu$Sp;->v:F
 
-    mul-float/2addr v15, v10
+    mul-float/2addr v15, v7
 
     add-float/2addr v14, v15
 
-    iget-object v15, v0, Ldev/flexy/controlcenter/TileMenu;->base:Landroid/graphics/RectF;
+    invoke-virtual {v10, v11, v12, v13, v14}, Landroid/graphics/RectF;->set(FFFF)V
 
-    iget v15, v15, Landroid/graphics/RectF;->right:F
-
-    iget-object v8, v0, Ldev/flexy/controlcenter/TileMenu;->sSide:Ldev/flexy/controlcenter/TileMenu$Sp;
-
-    iget v8, v8, Ldev/flexy/controlcenter/TileMenu$Sp;->v:F
-
-    mul-float/2addr v8, v10
-
-    sub-float/2addr v15, v8
-
-    iget-object v8, v0, Ldev/flexy/controlcenter/TileMenu;->base:Landroid/graphics/RectF;
-
-    iget v8, v8, Landroid/graphics/RectF;->bottom:F
-
-    iget-object v9, v0, Ldev/flexy/controlcenter/TileMenu;->sBottom:Ldev/flexy/controlcenter/TileMenu$Sp;
-
-    iget v9, v9, Ldev/flexy/controlcenter/TileMenu$Sp;->v:F
-
-    mul-float/2addr v9, v10
-
-    add-float/2addr v8, v9
-
-    invoke-virtual {v12, v13, v14, v15, v8}, Landroid/graphics/RectF;->set(FFFF)V
-
-    .line 542
-    const v8, 0x41eea3d7    # 29.83f
+    .line 564
+    const v7, 0x41eea3d7    # 29.83f
 
     invoke-virtual/range {p1 .. p1}, Ldev/flexy/controlcenter/CCView;->pt()F
 
-    move-result v1
+    move-result v10
 
-    mul-float/2addr v1, v8
+    mul-float/2addr v10, v7
 
-    iget v8, v0, Ldev/flexy/controlcenter/TileMenu;->kk:F
+    iget v7, v0, Ldev/flexy/controlcenter/TileMenu;->kk:F
 
-    mul-float/2addr v1, v8
+    mul-float/2addr v10, v7
 
-    .line 543
-    iget-boolean v8, v0, Ldev/flexy/controlcenter/TileMenu;->closing:Z
+    .line 565
+    iget-boolean v7, v0, Ldev/flexy/controlcenter/TileMenu;->page:Z
 
-    const v9, 0x3d889a02    # 0.0667f
+    if-eqz v7, :cond_de
 
-    const/high16 v10, 0x41600000    # 14.0f
+    iget v7, v0, Ldev/flexy/controlcenter/TileMenu;->fromRadius:F
 
-    if-nez v8, :cond_21f
+    invoke-static {v7, v10}, Ljava/lang/Math;->min(FF)F
 
-    .line 544
+    move-result v7
+
+    goto :goto_e0
+
+    :cond_de
+    iget v7, v0, Ldev/flexy/controlcenter/TileMenu;->fromRadius:F
+
+    .line 566
+    :goto_e0
+    iget-boolean v11, v0, Ldev/flexy/controlcenter/TileMenu;->closing:Z
+
+    const/high16 v12, 0x41600000    # 14.0f
+
+    const v13, 0x3d4ccccd    # 0.05f
+
+    if-nez v11, :cond_230
+
+    .line 567
     iget v1, v0, Ldev/flexy/controlcenter/TileMenu;->openT:F
 
-    add-float/2addr v1, v3
+    add-float/2addr v1, v2
 
     iput v1, v0, Ldev/flexy/controlcenter/TileMenu;->openT:F
 
-    .line 545
+    .line 569
+    iget-boolean v1, v0, Ldev/flexy/controlcenter/TileMenu;->page:Z
+
+    if-eqz v1, :cond_f6
+
     iget v1, v0, Ldev/flexy/controlcenter/TileMenu;->openT:F
 
-    .line 546
-    cmpg-float v3, v1, v2
+    add-float/2addr v1, v13
 
-    const/high16 v8, 0x40000000    # 2.0f
+    goto :goto_f8
 
-    if-gez v3, :cond_12e
+    :cond_f6
+    iget v1, v0, Ldev/flexy/controlcenter/TileMenu;->openT:F
 
-    .line 547
-    div-float/2addr v1, v2
+    .line 570
+    :goto_f8
+    cmpg-float v2, v1, v13
+
+    const/high16 v10, 0x40000000    # 2.0f
+
+    if-gez v2, :cond_137
+
+    .line 571
+    div-float/2addr v1, v13
 
     invoke-static {v1}, Ldev/flexy/controlcenter/TileMenu;->smooth(F)F
 
     move-result v1
 
-    .line 548
-    iget-object v2, v0, Ldev/flexy/controlcenter/TileMenu;->rect:Landroid/graphics/RectF;
+    .line 572
+    iget-object v4, v0, Ldev/flexy/controlcenter/TileMenu;->rect:Landroid/graphics/RectF;
 
-    iget-object v7, v0, Ldev/flexy/controlcenter/TileMenu;->from:Landroid/graphics/RectF;
+    iget-object v8, v0, Ldev/flexy/controlcenter/TileMenu;->from:Landroid/graphics/RectF;
 
-    iget-object v9, v0, Ldev/flexy/controlcenter/TileMenu;->sqz:Landroid/graphics/RectF;
+    iget-object v11, v0, Ldev/flexy/controlcenter/TileMenu;->sqz:Landroid/graphics/RectF;
 
-    invoke-static {v2, v7, v9, v1}, Ldev/flexy/controlcenter/TileMenu;->lerp(Landroid/graphics/RectF;Landroid/graphics/RectF;Landroid/graphics/RectF;F)V
+    invoke-static {v4, v8, v11, v1}, Ldev/flexy/controlcenter/TileMenu;->lerp(Landroid/graphics/RectF;Landroid/graphics/RectF;Landroid/graphics/RectF;F)V
 
-    .line 549
-    iget v2, v0, Ldev/flexy/controlcenter/TileMenu;->fromRadius:F
+    .line 573
+    iget-boolean v4, v0, Ldev/flexy/controlcenter/TileMenu;->page:Z
+
+    if-eqz v4, :cond_111
+
+    goto :goto_128
+
+    :cond_111
+    iget v4, v0, Ldev/flexy/controlcenter/TileMenu;->fromRadius:F
 
     iget-object v7, v0, Ldev/flexy/controlcenter/TileMenu;->rect:Landroid/graphics/RectF;
 
@@ -4909,162 +5094,672 @@
 
     move-result v7
 
-    iget-object v9, v0, Ldev/flexy/controlcenter/TileMenu;->rect:Landroid/graphics/RectF;
+    iget-object v8, v0, Ldev/flexy/controlcenter/TileMenu;->rect:Landroid/graphics/RectF;
 
-    invoke-virtual {v9}, Landroid/graphics/RectF;->height()F
+    invoke-virtual {v8}, Landroid/graphics/RectF;->height()F
 
-    move-result v9
+    move-result v8
 
-    invoke-static {v7, v9}, Ljava/lang/Math;->min(FF)F
+    invoke-static {v7, v8}, Ljava/lang/Math;->min(FF)F
 
     move-result v7
 
-    div-float/2addr v7, v8
+    div-float/2addr v7, v10
 
-    invoke-static {v2, v7, v1}, Ldev/flexy/controlcenter/TileMenu;->lerp(FFF)F
+    invoke-static {v4, v7, v1}, Ldev/flexy/controlcenter/TileMenu;->lerp(FFF)F
 
-    move-result v2
+    move-result v7
 
-    iput v2, v0, Ldev/flexy/controlcenter/TileMenu;->radius:F
+    :goto_128
+    iput v7, v0, Ldev/flexy/controlcenter/TileMenu;->radius:F
 
-    .line 550
-    iput v4, v0, Ldev/flexy/controlcenter/TileMenu;->menuA:F
+    .line 574
+    iput v3, v0, Ldev/flexy/controlcenter/TileMenu;->menuA:F
 
-    .line 551
-    iput v6, v0, Ldev/flexy/controlcenter/TileMenu;->ghostA:F
+    .line 575
+    iput v9, v0, Ldev/flexy/controlcenter/TileMenu;->ghostA:F
 
-    .line 552
-    mul-float/2addr v1, v10
+    .line 576
+    mul-float/2addr v1, v12
 
     iput v1, v0, Ldev/flexy/controlcenter/TileMenu;->blurPt:F
 
-    .line 553
+    .line 577
     iget-object v1, v0, Ldev/flexy/controlcenter/TileMenu;->morph:Ldev/flexy/controlcenter/Glass$Spring;
 
-    iput v4, v1, Ldev/flexy/controlcenter/Glass$Spring;->value:F
+    iput v3, v1, Ldev/flexy/controlcenter/Glass$Spring;->value:F
 
-    .line 554
-    goto/16 :goto_20c
+    .line 578
+    goto/16 :goto_21d
 
-    .line 555
-    :cond_12e
-    sub-float/2addr v1, v2
+    .line 579
+    :cond_137
+    sub-float/2addr v1, v13
 
-    .line 556
+    .line 580
     invoke-static {v1}, Ldev/flexy/controlcenter/TileMenu;->spring(F)F
 
-    move-result v2
+    move-result v11
 
-    .line 557
-    iget-object v12, v0, Ldev/flexy/controlcenter/TileMenu;->rest:Landroid/graphics/RectF;
+    .line 581
+    iget-object v15, v0, Ldev/flexy/controlcenter/TileMenu;->rest:Landroid/graphics/RectF;
 
-    invoke-virtual {v12}, Landroid/graphics/RectF;->height()F
+    invoke-virtual {v15}, Landroid/graphics/RectF;->height()F
 
-    move-result v12
+    move-result v15
 
-    const v13, 0x3e28f5c3    # 0.165f
+    const v16, 0x3de147ae    # 0.11f
 
-    mul-float/2addr v12, v13
+    mul-float v15, v15, v16
 
-    const v13, 0x3d8f5c29    # 0.07f
+    const v17, 0x3db851ec    # 0.09f
+
+    div-float v14, v1, v17
+
+    const/high16 v6, 0x3fc00000    # 1.5f
+
+    invoke-static {v14, v6}, Ldev/flexy/controlcenter/TileMenu;->bump(FF)F
+
+    move-result v6
+
+    mul-float/2addr v15, v6
+
+    .line 582
+    iget-object v6, v0, Ldev/flexy/controlcenter/TileMenu;->rest:Landroid/graphics/RectF;
+
+    invoke-virtual {v6}, Landroid/graphics/RectF;->height()F
+
+    move-result v6
+
+    mul-float v6, v6, v16
 
     div-float v13, v1, v13
 
-    const/high16 v14, 0x3fc00000    # 1.5f
+    const v14, 0x3f333333    # 0.7f
 
     invoke-static {v13, v14}, Ldev/flexy/controlcenter/TileMenu;->bump(FF)F
 
     move-result v13
 
-    mul-float/2addr v12, v13
+    mul-float/2addr v6, v13
 
-    .line 558
-    iget-object v13, v0, Ldev/flexy/controlcenter/TileMenu;->rest:Landroid/graphics/RectF;
-
-    invoke-virtual {v13}, Landroid/graphics/RectF;->height()F
-
-    move-result v13
-
-    mul-float/2addr v13, v7
-
-    const v7, 0x3d086595    # 0.0333f
-
-    div-float v7, v1, v7
-
-    const v14, 0x3f333333    # 0.7f
-
-    invoke-static {v7, v14}, Ldev/flexy/controlcenter/TileMenu;->bump(FF)F
-
-    move-result v7
-
-    mul-float/2addr v13, v7
-
-    .line 559
-    iget-object v7, v0, Ldev/flexy/controlcenter/TileMenu;->rect:Landroid/graphics/RectF;
+    .line 583
+    iget-object v13, v0, Ldev/flexy/controlcenter/TileMenu;->rect:Landroid/graphics/RectF;
 
     iget-object v14, v0, Ldev/flexy/controlcenter/TileMenu;->sqz:Landroid/graphics/RectF;
 
     iget v14, v14, Landroid/graphics/RectF;->left:F
 
-    iget-object v15, v0, Ldev/flexy/controlcenter/TileMenu;->cur:Landroid/graphics/RectF;
+    iget-object v3, v0, Ldev/flexy/controlcenter/TileMenu;->cur:Landroid/graphics/RectF;
 
-    iget v15, v15, Landroid/graphics/RectF;->left:F
+    iget v3, v3, Landroid/graphics/RectF;->left:F
 
-    invoke-static {v14, v15, v2}, Ldev/flexy/controlcenter/TileMenu;->lerp(FFF)F
+    invoke-static {v14, v3, v11}, Ldev/flexy/controlcenter/TileMenu;->lerp(FFF)F
 
-    move-result v14
+    move-result v3
 
-    iget-object v15, v0, Ldev/flexy/controlcenter/TileMenu;->sqz:Landroid/graphics/RectF;
+    iget-object v14, v0, Ldev/flexy/controlcenter/TileMenu;->sqz:Landroid/graphics/RectF;
 
-    iget v15, v15, Landroid/graphics/RectF;->top:F
+    iget v14, v14, Landroid/graphics/RectF;->top:F
+
+    iget-object v12, v0, Ldev/flexy/controlcenter/TileMenu;->cur:Landroid/graphics/RectF;
+
+    iget v12, v12, Landroid/graphics/RectF;->top:F
+
+    invoke-static {v14, v12, v11}, Ldev/flexy/controlcenter/TileMenu;->lerp(FFF)F
+
+    move-result v12
+
+    sub-float/2addr v12, v15
+
+    div-float/2addr v6, v10
+
+    add-float/2addr v12, v6
+
+    iget-object v14, v0, Ldev/flexy/controlcenter/TileMenu;->sqz:Landroid/graphics/RectF;
+
+    iget v14, v14, Landroid/graphics/RectF;->right:F
+
+    iget-object v9, v0, Ldev/flexy/controlcenter/TileMenu;->cur:Landroid/graphics/RectF;
+
+    iget v9, v9, Landroid/graphics/RectF;->right:F
+
+    .line 584
+    invoke-static {v14, v9, v11}, Ldev/flexy/controlcenter/TileMenu;->lerp(FFF)F
+
+    move-result v9
+
+    iget-object v14, v0, Ldev/flexy/controlcenter/TileMenu;->sqz:Landroid/graphics/RectF;
+
+    iget v14, v14, Landroid/graphics/RectF;->bottom:F
 
     iget-object v4, v0, Ldev/flexy/controlcenter/TileMenu;->cur:Landroid/graphics/RectF;
 
-    iget v4, v4, Landroid/graphics/RectF;->top:F
+    iget v4, v4, Landroid/graphics/RectF;->bottom:F
 
-    invoke-static {v15, v4, v2}, Ldev/flexy/controlcenter/TileMenu;->lerp(FFF)F
+    invoke-static {v14, v4, v11}, Ldev/flexy/controlcenter/TileMenu;->lerp(FFF)F
 
     move-result v4
 
-    sub-float/2addr v4, v12
+    sub-float/2addr v4, v15
 
-    div-float/2addr v13, v8
+    sub-float/2addr v4, v6
 
-    add-float/2addr v4, v13
+    .line 583
+    invoke-virtual {v13, v3, v12, v9, v4}, Landroid/graphics/RectF;->set(FFFF)V
 
-    iget-object v15, v0, Ldev/flexy/controlcenter/TileMenu;->sqz:Landroid/graphics/RectF;
+    .line 585
+    iget-boolean v3, v0, Ldev/flexy/controlcenter/TileMenu;->page:Z
 
-    iget v15, v15, Landroid/graphics/RectF;->right:F
+    if-eqz v3, :cond_1a4
 
-    iget-object v10, v0, Ldev/flexy/controlcenter/TileMenu;->cur:Landroid/graphics/RectF;
+    goto :goto_1b6
 
-    iget v10, v10, Landroid/graphics/RectF;->right:F
+    :cond_1a4
+    iget-object v3, v0, Ldev/flexy/controlcenter/TileMenu;->rect:Landroid/graphics/RectF;
 
-    .line 560
-    invoke-static {v15, v10, v2}, Ldev/flexy/controlcenter/TileMenu;->lerp(FFF)F
+    invoke-virtual {v3}, Landroid/graphics/RectF;->width()F
 
-    move-result v10
+    move-result v3
 
-    iget-object v15, v0, Ldev/flexy/controlcenter/TileMenu;->sqz:Landroid/graphics/RectF;
+    iget-object v4, v0, Ldev/flexy/controlcenter/TileMenu;->rect:Landroid/graphics/RectF;
 
-    iget v15, v15, Landroid/graphics/RectF;->bottom:F
+    invoke-virtual {v4}, Landroid/graphics/RectF;->height()F
 
-    iget-object v6, v0, Ldev/flexy/controlcenter/TileMenu;->cur:Landroid/graphics/RectF;
+    move-result v4
 
-    iget v6, v6, Landroid/graphics/RectF;->bottom:F
+    invoke-static {v3, v4}, Ljava/lang/Math;->min(FF)F
 
-    invoke-static {v15, v6, v2}, Ldev/flexy/controlcenter/TileMenu;->lerp(FFF)F
+    move-result v3
+
+    div-float v7, v3, v10
+
+    .line 586
+    :goto_1b6
+    iget v3, v0, Ldev/flexy/controlcenter/TileMenu;->toRadius:F
+
+    const v4, 0x3e083127    # 0.133f
+
+    sub-float v4, v1, v4
+
+    div-float/2addr v4, v8
+
+    invoke-static {v4}, Ldev/flexy/controlcenter/TileMenu;->smooth(F)F
+
+    move-result v4
+
+    invoke-static {v7, v3, v4}, Ldev/flexy/controlcenter/TileMenu;->lerp(FFF)F
+
+    move-result v3
+
+    iput v3, v0, Ldev/flexy/controlcenter/TileMenu;->radius:F
+
+    .line 587
+    const v3, 0x3c88ce70    # 0.0167f
+
+    sub-float v3, v1, v3
+
+    const v4, 0x3dcccccd    # 0.1f
+
+    div-float/2addr v3, v4
+
+    invoke-static {v3}, Ldev/flexy/controlcenter/TileMenu;->smooth(F)F
+
+    move-result v3
+
+    iput v3, v0, Ldev/flexy/controlcenter/TileMenu;->menuA:F
+
+    .line 588
+    const v3, 0x3d889a02    # 0.0667f
+
+    div-float v3, v1, v3
+
+    invoke-static {v3}, Ldev/flexy/controlcenter/TileMenu;->smooth(F)F
+
+    move-result v3
+
+    const/high16 v4, 0x3f800000    # 1.0f
+
+    sub-float v9, v4, v3
+
+    iput v9, v0, Ldev/flexy/controlcenter/TileMenu;->ghostA:F
+
+    .line 589
+    const v3, 0x3e6e978d    # 0.233f
+
+    div-float v3, v1, v3
+
+    invoke-static {v3}, Ldev/flexy/controlcenter/TileMenu;->smooth(F)F
+
+    move-result v3
+
+    sub-float v9, v4, v3
+
+    const/high16 v3, 0x41600000    # 14.0f
+
+    mul-float/2addr v9, v3
+
+    iput v9, v0, Ldev/flexy/controlcenter/TileMenu;->blurPt:F
+
+    .line 590
+    iget-object v3, v0, Ldev/flexy/controlcenter/TileMenu;->morph:Ldev/flexy/controlcenter/Glass$Spring;
+
+    const/4 v6, 0x0
+
+    invoke-static {v6, v11}, Ljava/lang/Math;->max(FF)F
+
+    move-result v7
+
+    invoke-static {v4, v7}, Ljava/lang/Math;->min(FF)F
 
     move-result v6
 
-    sub-float/2addr v6, v12
+    iput v6, v3, Ldev/flexy/controlcenter/Glass$Spring;->value:F
 
-    sub-float/2addr v6, v13
+    .line 591
+    const v3, 0x3f19999a    # 0.6f
 
-    .line 559
-    invoke-virtual {v7, v14, v4, v10, v6}, Landroid/graphics/RectF;->set(FFFF)V
+    cmpg-float v1, v1, v3
 
-    .line 561
+    if-gez v1, :cond_20c
+
+    .line 592
+    const/4 v5, 0x1
+
+    goto :goto_21d
+
+    .line 594
+    :cond_20c
+    iget-object v1, v0, Ldev/flexy/controlcenter/TileMenu;->rect:Landroid/graphics/RectF;
+
+    iget-object v3, v0, Ldev/flexy/controlcenter/TileMenu;->cur:Landroid/graphics/RectF;
+
+    invoke-virtual {v1, v3}, Landroid/graphics/RectF;->set(Landroid/graphics/RectF;)V
+
+    .line 595
+    iget v1, v0, Ldev/flexy/controlcenter/TileMenu;->toRadius:F
+
+    iput v1, v0, Ldev/flexy/controlcenter/TileMenu;->radius:F
+
+    .line 596
+    iget-object v1, v0, Ldev/flexy/controlcenter/TileMenu;->morph:Ldev/flexy/controlcenter/Glass$Spring;
+
+    const/high16 v3, 0x3f800000    # 1.0f
+
+    iput v3, v1, Ldev/flexy/controlcenter/Glass$Spring;->value:F
+
+    .line 599
+    :goto_21d
+    if-gez v2, :cond_221
+
+    const/4 v1, 0x1
+
+    goto :goto_222
+
+    :cond_221
+    const/4 v1, 0x0
+
+    :goto_222
+    or-int/2addr v1, v5
+
+    .line 600
+    const/high16 v2, 0x3f800000    # 1.0f
+
+    iput v2, v0, Ldev/flexy/controlcenter/TileMenu;->glassA:F
+
+    .line 601
+    const/4 v2, 0x0
+
+    iput-boolean v2, v0, Ldev/flexy/controlcenter/TileMenu;->handing:Z
+
+    .line 602
+    move v2, v1
+
+    const/4 v1, 0x0
+
+    const/4 v3, 0x1
+
+    const/4 v4, 0x0
+
+    goto/16 :goto_3e1
+
+    .line 603
+    :cond_230
+    iget v3, v0, Ldev/flexy/controlcenter/TileMenu;->closeT:F
+
+    const/4 v4, 0x0
+
+    cmpg-float v3, v3, v4
+
+    if-gez v3, :cond_250
+
+    .line 604
+    iput v4, v0, Ldev/flexy/controlcenter/TileMenu;->closeT:F
+
+    .line 605
+    iget-object v2, v0, Ldev/flexy/controlcenter/TileMenu;->closeFrom:Landroid/graphics/RectF;
+
+    iget-object v3, v0, Ldev/flexy/controlcenter/TileMenu;->rect:Landroid/graphics/RectF;
+
+    invoke-virtual {v2, v3}, Landroid/graphics/RectF;->set(Landroid/graphics/RectF;)V
+
+    .line 606
+    iget v2, v0, Ldev/flexy/controlcenter/TileMenu;->radius:F
+
+    iput v2, v0, Ldev/flexy/controlcenter/TileMenu;->closeFromR:F
+
+    .line 607
+    const/4 v2, 0x0
+
+    iput-boolean v2, v0, Ldev/flexy/controlcenter/TileMenu;->finger:Z
+
+    .line 608
+    const/4 v2, 0x0
+
+    iput-object v2, v0, Ldev/flexy/controlcenter/TileMenu;->hit:Ldev/flexy/controlcenter/TileMenu$R;
+
+    .line 609
+    iget-object v2, v0, Ldev/flexy/controlcenter/TileMenu;->pillA:Ldev/flexy/controlcenter/TileMenu$Sp;
+
+    const/4 v3, 0x0
+
+    iput v3, v2, Ldev/flexy/controlcenter/TileMenu$Sp;->target:F
+
+    goto :goto_255
+
+    .line 611
+    :cond_250
+    iget v3, v0, Ldev/flexy/controlcenter/TileMenu;->closeT:F
+
+    add-float/2addr v3, v2
+
+    iput v3, v0, Ldev/flexy/controlcenter/TileMenu;->closeT:F
+
+    .line 613
+    :goto_255
+    iget v2, v0, Ldev/flexy/controlcenter/TileMenu;->closeT:F
+
+    .line 614
+    nop
+
+    .line 616
+    iget-boolean v3, v0, Ldev/flexy/controlcenter/TileMenu;->quick:Z
+
+    if-nez v3, :cond_284
+
+    iget v3, v0, Ldev/flexy/controlcenter/TileMenu;->lastAlpha:F
+
+    const v4, 0x3f7851ec    # 0.97f
+
+    cmpg-float v3, v3, v4
+
+    if-ltz v3, :cond_271
+
+    iget-boolean v3, v0, Ldev/flexy/controlcenter/TileMenu;->page:Z
+
+    if-nez v3, :cond_284
+
+    invoke-virtual/range {p1 .. p1}, Ldev/flexy/controlcenter/CCView;->topPanel()Ldev/flexy/controlcenter/Panel;
+
+    move-result-object v1
+
+    instance-of v1, v1, Ldev/flexy/controlcenter/ConnExpanded;
+
+    if-nez v1, :cond_284
+
+    .line 617
+    :cond_271
+    const/4 v1, 0x1
+
+    iput-boolean v1, v0, Ldev/flexy/controlcenter/TileMenu;->quick:Z
+
+    .line 618
+    const/4 v1, 0x0
+
+    iput v1, v0, Ldev/flexy/controlcenter/TileMenu;->closeT:F
+
+    .line 619
+    nop
+
+    .line 620
+    iget-object v1, v0, Ldev/flexy/controlcenter/TileMenu;->closeFrom:Landroid/graphics/RectF;
+
+    iget-object v2, v0, Ldev/flexy/controlcenter/TileMenu;->rect:Landroid/graphics/RectF;
+
+    invoke-virtual {v1, v2}, Landroid/graphics/RectF;->set(Landroid/graphics/RectF;)V
+
+    .line 621
+    iget v1, v0, Ldev/flexy/controlcenter/TileMenu;->radius:F
+
+    iput v1, v0, Ldev/flexy/controlcenter/TileMenu;->closeFromR:F
+
+    const/4 v2, 0x0
+
+    .line 623
+    :cond_284
+    div-float v1, v2, v13
+
+    invoke-static {v1}, Ldev/flexy/controlcenter/TileMenu;->smooth(F)F
+
+    move-result v3
+
+    const/high16 v4, 0x3f800000    # 1.0f
+
+    sub-float v9, v4, v3
+
+    iput v9, v0, Ldev/flexy/controlcenter/TileMenu;->menuA:F
+
+    .line 624
+    iget-boolean v3, v0, Ldev/flexy/controlcenter/TileMenu;->quick:Z
+
+    if-eqz v3, :cond_296
+
+    const/4 v3, 0x0
+
+    goto :goto_2a3
+
+    :cond_296
+    const v3, 0x3cf5c28f    # 0.03f
+
+    sub-float v3, v2, v3
+
+    const v4, 0x3da3d70a    # 0.08f
+
+    div-float/2addr v3, v4
+
+    invoke-static {v3}, Ldev/flexy/controlcenter/TileMenu;->smooth(F)F
+
+    move-result v3
+
+    :goto_2a3
+    iput v3, v0, Ldev/flexy/controlcenter/TileMenu;->ghostA:F
+
+    .line 625
+    iget-boolean v3, v0, Ldev/flexy/controlcenter/TileMenu;->quick:Z
+
+    const v4, 0x3df5c28f    # 0.12f
+
+    const/high16 v5, 0x3f000000    # 0.5f
+
+    if-eqz v3, :cond_2e1
+
+    .line 626
+    div-float/2addr v2, v4
+
+    invoke-static {v2}, Ldev/flexy/controlcenter/Style;->clamp01(F)F
+
+    move-result v1
+
+    .line 627
+    iget-object v2, v0, Ldev/flexy/controlcenter/TileMenu;->rect:Landroid/graphics/RectF;
+
+    iget-object v3, v0, Ldev/flexy/controlcenter/TileMenu;->closeFrom:Landroid/graphics/RectF;
+
+    invoke-virtual {v2, v3}, Landroid/graphics/RectF;->set(Landroid/graphics/RectF;)V
+
+    .line 628
+    iget v2, v0, Ldev/flexy/controlcenter/TileMenu;->closeFromR:F
+
+    iput v2, v0, Ldev/flexy/controlcenter/TileMenu;->radius:F
+
+    .line 629
+    const/4 v2, 0x0
+
+    iput v2, v0, Ldev/flexy/controlcenter/TileMenu;->blurPt:F
+
+    .line 630
+    const/4 v2, 0x1
+
+    iput-boolean v2, v0, Ldev/flexy/controlcenter/TileMenu;->handing:Z
+
+    .line 631
+    invoke-static {v1}, Ldev/flexy/controlcenter/TileMenu;->smooth(F)F
+
+    move-result v2
+
+    const/high16 v3, 0x3f800000    # 1.0f
+
+    sub-float v9, v3, v2
+
+    iput v9, v0, Ldev/flexy/controlcenter/TileMenu;->glassA:F
+
+    .line 632
+    iget-object v2, v0, Ldev/flexy/controlcenter/TileMenu;->morph:Ldev/flexy/controlcenter/Glass$Spring;
+
+    cmpl-float v4, v1, v3
+
+    if-ltz v4, :cond_2d6
+
+    const/4 v1, 0x0
+
+    goto :goto_2da
+
+    :cond_2d6
+    sub-float v9, v3, v1
+
+    mul-float v1, v9, v5
+
+    :goto_2da
+    iput v1, v2, Ldev/flexy/controlcenter/Glass$Spring;->value:F
+
+    .line 633
+    const/4 v1, 0x0
+
+    const/4 v3, 0x1
+
+    const/4 v4, 0x0
+
+    goto/16 :goto_3dc
+
+    :cond_2e1
+    iget-boolean v3, v0, Ldev/flexy/controlcenter/TileMenu;->page:Z
+
+    const v6, 0x3e99999a    # 0.3f
+
+    if-eqz v3, :cond_325
+
+    cmpg-float v3, v2, v6
+
+    if-gez v3, :cond_325
+
+    .line 635
+    div-float v3, v2, v6
+
+    invoke-static {v3}, Ldev/flexy/controlcenter/TileMenu;->smooth(F)F
+
+    move-result v3
+
+    .line 636
+    iget-object v6, v0, Ldev/flexy/controlcenter/TileMenu;->rect:Landroid/graphics/RectF;
+
+    iget-object v9, v0, Ldev/flexy/controlcenter/TileMenu;->closeFrom:Landroid/graphics/RectF;
+
+    iget-object v10, v0, Ldev/flexy/controlcenter/TileMenu;->rest:Landroid/graphics/RectF;
+
+    invoke-static {v6, v9, v10, v3}, Ldev/flexy/controlcenter/TileMenu;->lerp(Landroid/graphics/RectF;Landroid/graphics/RectF;Landroid/graphics/RectF;F)V
+
+    .line 637
+    iget v6, v0, Ldev/flexy/controlcenter/TileMenu;->closeFromR:F
+
+    invoke-static {v6, v7, v3}, Ldev/flexy/controlcenter/TileMenu;->lerp(FFF)F
+
+    move-result v3
+
+    iput v3, v0, Ldev/flexy/controlcenter/TileMenu;->radius:F
+
+    .line 638
+    invoke-static {v1}, Ldev/flexy/controlcenter/TileMenu;->smooth(F)F
+
+    move-result v1
+
+    const/high16 v3, 0x41600000    # 14.0f
+
+    mul-float/2addr v1, v3
+
+    sub-float/2addr v2, v8
+
+    div-float/2addr v2, v4
+
+    invoke-static {v2}, Ldev/flexy/controlcenter/TileMenu;->smooth(F)F
+
+    move-result v2
+
+    const/high16 v3, 0x3f800000    # 1.0f
+
+    sub-float v9, v3, v2
+
+    mul-float/2addr v1, v9
+
+    iput v1, v0, Ldev/flexy/controlcenter/TileMenu;->blurPt:F
+
+    .line 639
+    iput v3, v0, Ldev/flexy/controlcenter/TileMenu;->glassA:F
+
+    .line 640
+    const/4 v1, 0x0
+
+    iput-boolean v1, v0, Ldev/flexy/controlcenter/TileMenu;->handing:Z
+
+    .line 641
+    iget-object v1, v0, Ldev/flexy/controlcenter/TileMenu;->morph:Ldev/flexy/controlcenter/Glass$Spring;
+
+    iput v5, v1, Ldev/flexy/controlcenter/Glass$Spring;->value:F
+
+    .line 642
+    const/4 v1, 0x0
+
+    const/4 v3, 0x1
+
+    const/4 v4, 0x0
+
+    goto/16 :goto_3dc
+
+    :cond_325
+    cmpg-float v3, v2, v8
+
+    const/high16 v9, 0x3ec00000    # 0.375f
+
+    if-gez v3, :cond_36a
+
+    .line 643
+    div-float/2addr v2, v8
+
+    invoke-static {v2}, Ldev/flexy/controlcenter/TileMenu;->smooth(F)F
+
+    move-result v2
+
+    .line 644
+    iget-object v3, v0, Ldev/flexy/controlcenter/TileMenu;->rect:Landroid/graphics/RectF;
+
+    iget-object v4, v0, Ldev/flexy/controlcenter/TileMenu;->closeFrom:Landroid/graphics/RectF;
+
+    iget-object v6, v0, Ldev/flexy/controlcenter/TileMenu;->sqz:Landroid/graphics/RectF;
+
+    invoke-static {v3, v4, v6, v2}, Ldev/flexy/controlcenter/TileMenu;->lerp(Landroid/graphics/RectF;Landroid/graphics/RectF;Landroid/graphics/RectF;F)V
+
+    .line 645
+    iget v3, v0, Ldev/flexy/controlcenter/TileMenu;->closeFromR:F
+
     iget-object v4, v0, Ldev/flexy/controlcenter/TileMenu;->rect:Landroid/graphics/RectF;
 
     invoke-virtual {v4}, Landroid/graphics/RectF;->width()F
@@ -5081,297 +5776,16 @@
 
     move-result v4
 
-    div-float/2addr v4, v8
+    mul-float/2addr v4, v9
 
-    .line 562
-    iget v6, v0, Ldev/flexy/controlcenter/TileMenu;->toRadius:F
-
-    const v7, 0x3e083127    # 0.133f
-
-    sub-float v7, v1, v7
-
-    div-float/2addr v7, v11
-
-    invoke-static {v7}, Ldev/flexy/controlcenter/TileMenu;->smooth(F)F
-
-    move-result v7
-
-    invoke-static {v4, v6, v7}, Ldev/flexy/controlcenter/TileMenu;->lerp(FFF)F
-
-    move-result v4
-
-    iput v4, v0, Ldev/flexy/controlcenter/TileMenu;->radius:F
-
-    .line 563
-    const v4, 0x3c88ce70    # 0.0167f
-
-    sub-float v4, v1, v4
-
-    const v6, 0x3dcccccd    # 0.1f
-
-    div-float/2addr v4, v6
-
-    invoke-static {v4}, Ldev/flexy/controlcenter/TileMenu;->smooth(F)F
-
-    move-result v4
-
-    iput v4, v0, Ldev/flexy/controlcenter/TileMenu;->menuA:F
-
-    .line 564
-    div-float v4, v1, v9
-
-    invoke-static {v4}, Ldev/flexy/controlcenter/TileMenu;->smooth(F)F
-
-    move-result v4
-
-    const/high16 v6, 0x3f800000    # 1.0f
-
-    sub-float v4, v6, v4
-
-    iput v4, v0, Ldev/flexy/controlcenter/TileMenu;->ghostA:F
-
-    .line 565
-    const v4, 0x3e6e978d    # 0.233f
-
-    div-float v4, v1, v4
-
-    invoke-static {v4}, Ldev/flexy/controlcenter/TileMenu;->smooth(F)F
-
-    move-result v4
-
-    sub-float v4, v6, v4
-
-    const/high16 v7, 0x41600000    # 14.0f
-
-    mul-float/2addr v4, v7
-
-    iput v4, v0, Ldev/flexy/controlcenter/TileMenu;->blurPt:F
-
-    .line 566
-    iget-object v4, v0, Ldev/flexy/controlcenter/TileMenu;->morph:Ldev/flexy/controlcenter/Glass$Spring;
-
-    const/4 v7, 0x0
-
-    invoke-static {v7, v2}, Ljava/lang/Math;->max(FF)F
+    invoke-static {v3, v4, v2}, Ldev/flexy/controlcenter/TileMenu;->lerp(FFF)F
 
     move-result v2
 
-    invoke-static {v6, v2}, Ljava/lang/Math;->min(FF)F
+    iput v2, v0, Ldev/flexy/controlcenter/TileMenu;->radius:F
 
-    move-result v2
-
-    iput v2, v4, Ldev/flexy/controlcenter/Glass$Spring;->value:F
-
-    .line 567
-    const v2, 0x3f19999a    # 0.6f
-
-    cmpg-float v1, v1, v2
-
-    if-gez v1, :cond_1fb
-
-    .line 568
-    const/4 v5, 0x1
-
-    goto :goto_20c
-
-    .line 570
-    :cond_1fb
-    iget-object v1, v0, Ldev/flexy/controlcenter/TileMenu;->rect:Landroid/graphics/RectF;
-
-    iget-object v2, v0, Ldev/flexy/controlcenter/TileMenu;->cur:Landroid/graphics/RectF;
-
-    invoke-virtual {v1, v2}, Landroid/graphics/RectF;->set(Landroid/graphics/RectF;)V
-
-    .line 571
-    iget v1, v0, Ldev/flexy/controlcenter/TileMenu;->toRadius:F
-
-    iput v1, v0, Ldev/flexy/controlcenter/TileMenu;->radius:F
-
-    .line 572
-    iget-object v1, v0, Ldev/flexy/controlcenter/TileMenu;->morph:Ldev/flexy/controlcenter/Glass$Spring;
-
-    const/high16 v2, 0x3f800000    # 1.0f
-
-    iput v2, v1, Ldev/flexy/controlcenter/Glass$Spring;->value:F
-
-    .line 575
-    :goto_20c
-    if-gez v3, :cond_210
-
-    const/4 v1, 0x1
-
-    goto :goto_211
-
-    :cond_210
-    const/4 v1, 0x0
-
-    :goto_211
-    or-int/2addr v1, v5
-
-    .line 576
-    const/high16 v2, 0x3f800000    # 1.0f
-
-    iput v2, v0, Ldev/flexy/controlcenter/TileMenu;->glassA:F
-
-    .line 577
-    const/4 v2, 0x0
-
-    iput-boolean v2, v0, Ldev/flexy/controlcenter/TileMenu;->handing:Z
-
-    .line 578
-    move v3, v1
-
-    const/4 v1, 0x1
-
-    const/4 v2, 0x0
-
-    const/4 v4, 0x0
-
-    goto/16 :goto_323
-
-    .line 579
-    :cond_21f
-    iget v4, v0, Ldev/flexy/controlcenter/TileMenu;->closeT:F
-
-    const/4 v5, 0x0
-
-    cmpg-float v4, v4, v5
-
-    if-gez v4, :cond_23f
-
-    .line 580
-    iput v5, v0, Ldev/flexy/controlcenter/TileMenu;->closeT:F
-
-    .line 581
-    iget-object v3, v0, Ldev/flexy/controlcenter/TileMenu;->closeFrom:Landroid/graphics/RectF;
-
-    iget-object v4, v0, Ldev/flexy/controlcenter/TileMenu;->rect:Landroid/graphics/RectF;
-
-    invoke-virtual {v3, v4}, Landroid/graphics/RectF;->set(Landroid/graphics/RectF;)V
-
-    .line 582
-    iget v3, v0, Ldev/flexy/controlcenter/TileMenu;->radius:F
-
-    iput v3, v0, Ldev/flexy/controlcenter/TileMenu;->closeFromR:F
-
-    .line 583
-    const/4 v3, 0x0
-
-    iput-boolean v3, v0, Ldev/flexy/controlcenter/TileMenu;->finger:Z
-
-    .line 584
-    const/4 v3, 0x0
-
-    iput-object v3, v0, Ldev/flexy/controlcenter/TileMenu;->hit:Ldev/flexy/controlcenter/TileMenu$R;
-
-    .line 585
-    iget-object v3, v0, Ldev/flexy/controlcenter/TileMenu;->pillA:Ldev/flexy/controlcenter/TileMenu$Sp;
-
-    const/4 v4, 0x0
-
-    iput v4, v3, Ldev/flexy/controlcenter/TileMenu$Sp;->target:F
-
-    goto :goto_244
-
-    .line 587
-    :cond_23f
-    iget v4, v0, Ldev/flexy/controlcenter/TileMenu;->closeT:F
-
-    add-float/2addr v4, v3
-
-    iput v4, v0, Ldev/flexy/controlcenter/TileMenu;->closeT:F
-
-    .line 589
-    :goto_244
-    iget v3, v0, Ldev/flexy/controlcenter/TileMenu;->closeT:F
-
-    .line 590
-    nop
-
-    .line 591
-    div-float v4, v3, v9
-
-    invoke-static {v4}, Ldev/flexy/controlcenter/TileMenu;->smooth(F)F
-
-    move-result v4
-
-    const/high16 v5, 0x3f800000    # 1.0f
-
-    sub-float v6, v5, v4
-
-    iput v6, v0, Ldev/flexy/controlcenter/TileMenu;->menuA:F
-
-    .line 592
-    sub-float v4, v3, v2
-
-    const v5, 0x3daa9931    # 0.0833f
-
-    div-float/2addr v4, v5
-
-    invoke-static {v4}, Ldev/flexy/controlcenter/TileMenu;->smooth(F)F
-
-    move-result v4
-
-    iput v4, v0, Ldev/flexy/controlcenter/TileMenu;->ghostA:F
-
-    .line 593
-    const v4, 0x3e3b645a    # 0.183f
-
-    cmpg-float v5, v3, v4
-
-    const/high16 v6, 0x3f000000    # 0.5f
-
-    const/high16 v8, 0x3ec00000    # 0.375f
-
-    if-gez v5, :cond_2ab
-
-    .line 594
-    div-float v1, v3, v4
-
+    .line 646
     invoke-static {v1}, Ldev/flexy/controlcenter/TileMenu;->smooth(F)F
-
-    move-result v1
-
-    .line 595
-    iget-object v4, v0, Ldev/flexy/controlcenter/TileMenu;->rect:Landroid/graphics/RectF;
-
-    iget-object v5, v0, Ldev/flexy/controlcenter/TileMenu;->closeFrom:Landroid/graphics/RectF;
-
-    iget-object v7, v0, Ldev/flexy/controlcenter/TileMenu;->sqz:Landroid/graphics/RectF;
-
-    invoke-static {v4, v5, v7, v1}, Ldev/flexy/controlcenter/TileMenu;->lerp(Landroid/graphics/RectF;Landroid/graphics/RectF;Landroid/graphics/RectF;F)V
-
-    .line 596
-    iget v4, v0, Ldev/flexy/controlcenter/TileMenu;->closeFromR:F
-
-    iget-object v5, v0, Ldev/flexy/controlcenter/TileMenu;->rect:Landroid/graphics/RectF;
-
-    invoke-virtual {v5}, Landroid/graphics/RectF;->width()F
-
-    move-result v5
-
-    iget-object v7, v0, Ldev/flexy/controlcenter/TileMenu;->rect:Landroid/graphics/RectF;
-
-    invoke-virtual {v7}, Landroid/graphics/RectF;->height()F
-
-    move-result v7
-
-    invoke-static {v5, v7}, Ljava/lang/Math;->min(FF)F
-
-    move-result v5
-
-    mul-float/2addr v5, v8
-
-    invoke-static {v4, v5, v1}, Ldev/flexy/controlcenter/TileMenu;->lerp(FFF)F
-
-    move-result v1
-
-    iput v1, v0, Ldev/flexy/controlcenter/TileMenu;->radius:F
-
-    .line 597
-    div-float/2addr v3, v2
-
-    invoke-static {v3}, Ldev/flexy/controlcenter/TileMenu;->smooth(F)F
 
     move-result v1
 
@@ -5381,215 +5795,218 @@
 
     iput v1, v0, Ldev/flexy/controlcenter/TileMenu;->blurPt:F
 
-    .line 598
+    .line 647
     const/high16 v1, 0x3f800000    # 1.0f
 
     iput v1, v0, Ldev/flexy/controlcenter/TileMenu;->glassA:F
 
-    .line 599
+    .line 648
     const/4 v1, 0x0
 
     iput-boolean v1, v0, Ldev/flexy/controlcenter/TileMenu;->handing:Z
 
-    .line 600
+    .line 649
     iget-object v1, v0, Ldev/flexy/controlcenter/TileMenu;->morph:Ldev/flexy/controlcenter/Glass$Spring;
 
-    iput v6, v1, Ldev/flexy/controlcenter/Glass$Spring;->value:F
+    iput v5, v1, Ldev/flexy/controlcenter/Glass$Spring;->value:F
 
-    .line 601
-    const/4 v1, 0x1
+    .line 650
+    const/4 v1, 0x0
 
-    const/4 v2, 0x0
+    const/4 v3, 0x1
 
     const/4 v4, 0x0
 
-    goto :goto_31e
+    goto :goto_3dc
 
-    :cond_2ab
-    const v2, 0x3eb9db23    # 0.363f
+    :cond_36a
+    cmpg-float v1, v2, v6
 
-    cmpg-float v2, v3, v2
+    if-gez v1, :cond_3a5
 
-    if-gez v2, :cond_2ec
+    .line 651
+    sub-float/2addr v2, v8
 
-    .line 602
-    sub-float/2addr v3, v4
+    div-float v1, v2, v8
 
-    div-float v2, v3, v7
+    invoke-static {v1}, Ldev/flexy/controlcenter/TileMenu;->smooth(F)F
 
-    invoke-static {v2}, Ldev/flexy/controlcenter/TileMenu;->smooth(F)F
+    move-result v1
 
-    move-result v2
+    .line 652
+    iget-object v3, v0, Ldev/flexy/controlcenter/TileMenu;->rect:Landroid/graphics/RectF;
 
-    .line 603
-    iget-object v4, v0, Ldev/flexy/controlcenter/TileMenu;->rect:Landroid/graphics/RectF;
-
-    iget-object v5, v0, Ldev/flexy/controlcenter/TileMenu;->sqz:Landroid/graphics/RectF;
+    iget-object v6, v0, Ldev/flexy/controlcenter/TileMenu;->sqz:Landroid/graphics/RectF;
 
     iget-object v7, v0, Ldev/flexy/controlcenter/TileMenu;->rest:Landroid/graphics/RectF;
 
-    invoke-static {v4, v5, v7, v2}, Ldev/flexy/controlcenter/TileMenu;->lerp(Landroid/graphics/RectF;Landroid/graphics/RectF;Landroid/graphics/RectF;F)V
+    invoke-static {v3, v6, v7, v1}, Ldev/flexy/controlcenter/TileMenu;->lerp(Landroid/graphics/RectF;Landroid/graphics/RectF;Landroid/graphics/RectF;F)V
 
-    .line 604
-    iget-object v4, v0, Ldev/flexy/controlcenter/TileMenu;->sqz:Landroid/graphics/RectF;
+    .line 653
+    iget-object v3, v0, Ldev/flexy/controlcenter/TileMenu;->sqz:Landroid/graphics/RectF;
 
-    invoke-virtual {v4}, Landroid/graphics/RectF;->width()F
+    invoke-virtual {v3}, Landroid/graphics/RectF;->width()F
 
-    move-result v4
+    move-result v3
 
-    mul-float/2addr v4, v8
+    mul-float/2addr v3, v9
 
-    invoke-static {v4, v1, v2}, Ldev/flexy/controlcenter/TileMenu;->lerp(FFF)F
+    invoke-static {v3, v10, v1}, Ldev/flexy/controlcenter/TileMenu;->lerp(FFF)F
 
     move-result v1
 
     iput v1, v0, Ldev/flexy/controlcenter/TileMenu;->radius:F
 
-    .line 605
-    const v1, 0x3df5c28f    # 0.12f
+    .line 654
+    div-float/2addr v2, v4
 
-    div-float/2addr v3, v1
-
-    invoke-static {v3}, Ldev/flexy/controlcenter/TileMenu;->smooth(F)F
+    invoke-static {v2}, Ldev/flexy/controlcenter/TileMenu;->smooth(F)F
 
     move-result v1
 
     const/high16 v2, 0x3f800000    # 1.0f
 
-    sub-float v1, v2, v1
+    sub-float v9, v2, v1
 
-    const/high16 v3, 0x41600000    # 14.0f
+    const/high16 v1, 0x41600000    # 14.0f
 
-    mul-float/2addr v1, v3
+    mul-float/2addr v9, v1
 
-    iput v1, v0, Ldev/flexy/controlcenter/TileMenu;->blurPt:F
+    iput v9, v0, Ldev/flexy/controlcenter/TileMenu;->blurPt:F
 
-    .line 606
+    .line 655
     iput v2, v0, Ldev/flexy/controlcenter/TileMenu;->glassA:F
 
-    .line 607
-    const/4 v2, 0x0
-
-    iput-boolean v2, v0, Ldev/flexy/controlcenter/TileMenu;->handing:Z
-
-    .line 608
-    iget-object v1, v0, Ldev/flexy/controlcenter/TileMenu;->morph:Ldev/flexy/controlcenter/Glass$Spring;
-
-    iput v6, v1, Ldev/flexy/controlcenter/Glass$Spring;->value:F
-
-    .line 609
-    const/4 v1, 0x1
-
-    const/4 v4, 0x0
-
-    goto :goto_31e
-
-    .line 610
-    :cond_2ec
-    const/4 v2, 0x0
-
-    sub-float/2addr v3, v4
-
-    sub-float/2addr v3, v7
-
-    const v4, 0x3da3d70a    # 0.08f
-
-    div-float/2addr v3, v4
-
-    invoke-static {v3}, Ldev/flexy/controlcenter/Style;->clamp01(F)F
-
-    move-result v3
-
-    .line 611
-    iget-object v4, v0, Ldev/flexy/controlcenter/TileMenu;->rect:Landroid/graphics/RectF;
-
-    iget-object v5, v0, Ldev/flexy/controlcenter/TileMenu;->rest:Landroid/graphics/RectF;
-
-    invoke-virtual {v4, v5}, Landroid/graphics/RectF;->set(Landroid/graphics/RectF;)V
-
-    .line 612
-    iput v1, v0, Ldev/flexy/controlcenter/TileMenu;->radius:F
-
-    .line 613
+    .line 656
     const/4 v1, 0x0
-
-    iput v1, v0, Ldev/flexy/controlcenter/TileMenu;->blurPt:F
-
-    .line 614
-    const/4 v1, 0x1
 
     iput-boolean v1, v0, Ldev/flexy/controlcenter/TileMenu;->handing:Z
 
-    .line 615
+    .line 657
+    iget-object v2, v0, Ldev/flexy/controlcenter/TileMenu;->morph:Ldev/flexy/controlcenter/Glass$Spring;
+
+    iput v5, v2, Ldev/flexy/controlcenter/Glass$Spring;->value:F
+
+    .line 658
+    const/4 v3, 0x1
+
+    const/4 v4, 0x0
+
+    goto :goto_3dc
+
+    .line 659
+    :cond_3a5
+    const/4 v1, 0x0
+
+    sub-float/2addr v2, v8
+
+    sub-float/2addr v2, v8
+
+    const v3, 0x3d75c28f    # 0.06f
+
+    div-float/2addr v2, v3
+
+    invoke-static {v2}, Ldev/flexy/controlcenter/Style;->clamp01(F)F
+
+    move-result v2
+
+    .line 660
+    iget-object v3, v0, Ldev/flexy/controlcenter/TileMenu;->rect:Landroid/graphics/RectF;
+
+    iget-object v4, v0, Ldev/flexy/controlcenter/TileMenu;->rest:Landroid/graphics/RectF;
+
+    invoke-virtual {v3, v4}, Landroid/graphics/RectF;->set(Landroid/graphics/RectF;)V
+
+    .line 661
+    iget-boolean v3, v0, Ldev/flexy/controlcenter/TileMenu;->page:Z
+
+    if-eqz v3, :cond_3bc
+
+    move v10, v7
+
+    :cond_3bc
+    iput v10, v0, Ldev/flexy/controlcenter/TileMenu;->radius:F
+
+    .line 662
+    const/4 v3, 0x0
+
+    iput v3, v0, Ldev/flexy/controlcenter/TileMenu;->blurPt:F
+
+    .line 663
+    const/4 v3, 0x1
+
+    iput-boolean v3, v0, Ldev/flexy/controlcenter/TileMenu;->handing:Z
+
+    .line 664
     const/high16 v4, 0x3f800000    # 1.0f
 
-    sub-float v6, v4, v3
+    sub-float v9, v4, v2
 
-    iput v6, v0, Ldev/flexy/controlcenter/TileMenu;->glassA:F
+    iput v9, v0, Ldev/flexy/controlcenter/TileMenu;->glassA:F
 
-    .line 616
+    .line 665
     iget-object v5, v0, Ldev/flexy/controlcenter/TileMenu;->morph:Ldev/flexy/controlcenter/Glass$Spring;
 
-    const/high16 v7, 0x40400000    # 3.0f
+    const/high16 v6, 0x40400000    # 3.0f
 
-    div-float/2addr v6, v7
+    div-float/2addr v9, v6
 
-    iput v6, v5, Ldev/flexy/controlcenter/Glass$Spring;->value:F
+    iput v9, v5, Ldev/flexy/controlcenter/Glass$Spring;->value:F
 
-    .line 617
-    cmpl-float v3, v3, v4
+    .line 666
+    cmpl-float v2, v2, v4
 
-    if-ltz v3, :cond_31d
+    if-ltz v2, :cond_3db
 
-    .line 618
-    iget-object v3, v0, Ldev/flexy/controlcenter/TileMenu;->morph:Ldev/flexy/controlcenter/Glass$Spring;
+    .line 667
+    iget-object v2, v0, Ldev/flexy/controlcenter/TileMenu;->morph:Ldev/flexy/controlcenter/Glass$Spring;
 
     const/4 v4, 0x0
 
-    iput v4, v3, Ldev/flexy/controlcenter/Glass$Spring;->value:F
+    iput v4, v2, Ldev/flexy/controlcenter/Glass$Spring;->value:F
 
-    goto :goto_31e
+    goto :goto_3dc
 
-    .line 617
-    :cond_31d
+    .line 666
+    :cond_3db
     const/4 v4, 0x0
 
-    .line 621
-    :goto_31e
-    iget-object v3, v0, Ldev/flexy/controlcenter/TileMenu;->morph:Ldev/flexy/controlcenter/Glass$Spring;
+    .line 670
+    :goto_3dc
+    iget-object v2, v0, Ldev/flexy/controlcenter/TileMenu;->morph:Ldev/flexy/controlcenter/Glass$Spring;
 
-    iput v4, v3, Ldev/flexy/controlcenter/Glass$Spring;->velocity:F
+    iput v4, v2, Ldev/flexy/controlcenter/Glass$Spring;->velocity:F
 
-    move v3, v1
+    move v2, v3
 
-    .line 623
-    :goto_323
+    .line 672
+    :goto_3e1
     iget-object v5, v0, Ldev/flexy/controlcenter/TileMenu;->morph:Ldev/flexy/controlcenter/Glass$Spring;
 
     iput v4, v5, Ldev/flexy/controlcenter/Glass$Spring;->velocity:F
 
-    .line 624
-    if-nez v3, :cond_334
+    .line 673
+    if-nez v2, :cond_3f2
 
-    iget-boolean v3, v0, Ldev/flexy/controlcenter/TileMenu;->spinning:Z
+    iget-boolean v2, v0, Ldev/flexy/controlcenter/TileMenu;->spinning:Z
 
-    if-nez v3, :cond_334
+    if-nez v2, :cond_3f2
 
     iget-boolean v0, v0, Ldev/flexy/controlcenter/TileMenu;->closing:Z
 
-    if-eqz v0, :cond_332
+    if-eqz v0, :cond_3f0
 
-    goto :goto_334
+    goto :goto_3f2
 
-    :cond_332
-    move v8, v2
+    :cond_3f0
+    move v6, v1
 
-    goto :goto_335
+    goto :goto_3f3
 
-    :cond_334
-    :goto_334
-    move v8, v1
+    :cond_3f2
+    :goto_3f2
+    move v6, v3
 
-    :goto_335
-    return v8
+    :goto_3f3
+    return v6
 .end method

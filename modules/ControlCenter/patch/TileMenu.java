@@ -79,17 +79,22 @@ final class TileMenu extends ConnMenu {
     static final float SPRING_W = 17.04f;
     static final float SPRING_Z = 0.75f;
     static final float SPRING_V = 9.417f;
-    static final float HOP = 0.165f;
-    static final float HOP_T = 0.07f;
-    static final float FLAT = 0.18f;
-    static final float FLAT_T = 0.0333f;
+    static final float HOP = 0.11f;
+    static final float HOP_T = 0.09f;
+    static final float FLAT = 0.11f;
+    static final float FLAT_T = 0.05f;
     static final float CORNER_FROM = 0.133f;
     static final float CORNER_TIME = 0.15f;
     static final float BLUR = 14.0f;
     // closing (s)
-    static final float C_SHRINK = 0.183f;
-    static final float C_GROW = 0.18f;
-    static final float C_HAND = 0.08f;
+    static final float C_SHRINK = 0.15f;
+    static final float C_GROW = 0.15f;
+    static final float C_HAND = 0.06f;
+    static final float C_FADE = 0.05f;
+    static final float C_QUICK = 0.12f;
+    // the Bluetooth menu keeps the size of the old one (rows of 60.6 pt, 17 pt text, 253 pt wide)
+    static final float BT_ZOOM = 1.111f;
+    static final float BT_SUB = 13.0f;
 
     private static float backStart;
 
@@ -104,6 +109,11 @@ final class TileMenu extends ConnMenu {
     private float wPt;
     private float hPt;
     private float kk = 1.0f;
+    private final float zm;
+    private boolean page;
+    private boolean quick;
+    private float lastAlpha = 1.0f;
+    private final Glass.Look mixed = new Glass.Look();
 
     private final RectF rest = new RectF();
     private final RectF sqz = new RectF();
@@ -121,7 +131,6 @@ final class TileMenu extends ConnMenu {
     private float menuA;
     private float ghostA = 1.0f;
     private float blurPt;
-    private float fadeIn = 1.0f;
 
     private final Sp resize = new Sp(1.0f);
     private final Sp pillY = new Sp(0.0f);
@@ -207,6 +216,7 @@ final class TileMenu extends ConnMenu {
         super(model);
         this.id = id;
         this.model = model;
+        this.zm = "bluetooth".equals(id) ? BT_ZOOM : 1.0f;
     }
 
     /** ConnExpanded.openMenu: the tiles with a compact menu get this one, the rest their old menus. */
@@ -365,11 +375,20 @@ final class TileMenu extends ConnMenu {
     }
 
     private float size(float f) {
-        return f * K * kk;
+        return f * K * kk * zm;
+    }
+
+    /** px per menu unit (iPad pt) */
+    private float unit(CCView v) {
+        return v.pt() * K * kk * zm;
+    }
+
+    private float sub() {
+        return zm > 1.0f ? BT_SUB / (K * zm) : SUB;
     }
 
     private void measure(CCView v, int keep) {
-        float s = v.pt() * K * kk;
+        float s = unit(v);
         float w = MIN_W;
         float y = PAD_TOP;
         int shown = 0;
@@ -378,10 +397,10 @@ final class TileMenu extends ConnMenu {
             if (r.kind != SEPARATOR) {
                 float tw = v.text(size(TEXT), 400, -1).measureText(r.title != null ? r.title : "") / s;
                 if (r.sub != null) {
-                    tw = Math.max(tw, v.text(size(SUB), 400, -1).measureText(r.sub) / s);
+                    tw = Math.max(tw, v.text(size(sub()), 400, -1).measureText(r.sub) / s);
                 }
                 if (r.trail != null) {
-                    tw += v.text(size(SUB), 400, -1).measureText(r.trail) / s + 8.0f;
+                    tw += v.text(size(sub()), 400, -1).measureText(r.trail) / s + 8.0f;
                 }
                 w = Math.max(w, textX(r) + tw + RIGHT_PAD);
             }
@@ -396,7 +415,7 @@ final class TileMenu extends ConnMenu {
 
     /** Too many networks for the screen: the last ones go (the settings row stays). */
     private void fit(CCView v, RectF area) {
-        float s = v.pt() * K * kk;
+        float s = unit(v);
         int guard = 0;
         while (hPt * s > area.height() && guard++ < 80) {
             int drop = -1;
@@ -421,6 +440,8 @@ final class TileMenu extends ConnMenu {
         view = v;
         float pt = v.pt();
         if (!laid) {
+            // opened from the connectivity list (FeatureConnectivity): the tile stays drawn under the menu
+            page = source != null;
             if (opener != null) {
                 try {
                     opener.run();
@@ -436,28 +457,32 @@ final class TileMenu extends ConnMenu {
         float side = TILE * pt * kk;
         float cx = from.isEmpty() ? rect.centerX() : from.centerX();
         float cy = from.isEmpty() ? rect.centerY() : from.centerY();
-        rest.set(cx - side / 2.0f, cy - side / 2.0f, cx + side / 2.0f, cy + side / 2.0f);
-        float q = side * SQUEEZE / 2.0f;
-        sqz.set(cx - q, cy - q, cx + q, cy + q);
+        if (page && !from.isEmpty()) {
+            rest.set(from);
+            sqz.set(from);
+        } else {
+            rest.set(cx - side / 2.0f, cy - side / 2.0f, cx + side / 2.0f, cy + side / 2.0f);
+            float q = side * SQUEEZE / 2.0f;
+            sqz.set(cx - q, cy - q, cx + q, cy + q);
+        }
         measure(v, 0);
         place(v, goal);
         if (!laid) {
             base.set(goal);
             old.set(goal);
             resize.snap(1.0f);
-            fadeIn = 1.0f;
         } else {
             old.set(base);
             resize.snap(0.0f);
             resize.target = 1.0f;
         }
         to.set(goal);
-        toRadius = RADIUS * pt * K * kk;
+        toRadius = RADIUS * pt * K * kk * zm;
         laid = true;
     }
 
     private void place(CCView v, RectF out) {
-        float s = v.pt() * K * kk;
+        float s = unit(v);
         RectF area = v.contentArea(tmp);
         fit(v, area);
         float w = wPt * s;
@@ -517,16 +542,13 @@ final class TileMenu extends ConnMenu {
     @Override
     boolean step(CCView v, float dt) {
         view = v;
-        float d = Math.max(0.0f, Math.min(dt, 0.05f));
+        // a slow first frame (the menu is built in it) must not eat the squeeze; a dropped frame slows, not jumps
+        float d = Math.max(0.0f, Math.min(dt, openT <= 0.0f && !closing ? 0.0167f : 0.0334f));
         boolean more = false;
         if (laid && !closing && built != ConnState.version && !finger) {
+            // new data: the rows change in place and the menu resizes, without the content blinking
             rebuild();
             layout(v);
-            fadeIn = 0.0f;
-        }
-        if (fadeIn < 1.0f) {
-            fadeIn = Math.min(1.0f, fadeIn + d / 0.18f);
-            more = true;
         }
         more |= resize.step(d, 0.32f, 0.86f);
         lerp(base, old, goal, resize.v);
@@ -537,16 +559,18 @@ final class TileMenu extends ConnMenu {
         more |= pillY.step(d, 0.2f, 0.9f);
         more |= pillH.step(d, 0.2f, 0.9f);
         more |= pillA.step(d, 0.15f, 1.0f);
-        float s = v.pt() * K * kk;
+        float s = unit(v);
         cur.set(base.left + sSide.v * s, base.top + sTop.v * s, base.right - sSide.v * s, base.bottom + sBottom.v * s);
         float restR = TILE_R * v.pt() * kk;
+        float startR = page ? Math.min(fromRadius, restR) : fromRadius;
         if (!closing) {
             openT += d;
-            float t = openT;
+            // from the list the tile stays under the menu: no squeeze, the blob springs out of the tile itself
+            float t = page ? openT + SQ : openT;
             if (t < SQ) {
                 float e = smooth(t / SQ);
                 lerp(rect, from, sqz, e);
-                radius = lerp(fromRadius, Math.min(rect.width(), rect.height()) / 2.0f, e);
+                radius = page ? startR : lerp(fromRadius, Math.min(rect.width(), rect.height()) / 2.0f, e);
                 menuA = 0.0f;
                 ghostA = 1.0f;
                 blurPt = BLUR * e;
@@ -558,7 +582,7 @@ final class TileMenu extends ConnMenu {
                 float flat = FLAT * rest.height() * bump(u / FLAT_T, 0.7f);
                 rect.set(lerp(sqz.left, cur.left, p), lerp(sqz.top, cur.top, p) - hop + flat / 2.0f,
                         lerp(sqz.right, cur.right, p), lerp(sqz.bottom, cur.bottom, p) - hop - flat / 2.0f);
-                float round = Math.min(rect.width(), rect.height()) / 2.0f;
+                float round = page ? startR : Math.min(rect.width(), rect.height()) / 2.0f;
                 radius = lerp(round, toRadius, smooth((u - CORNER_FROM) / CORNER_TIME));
                 menuA = smooth((u - 0.0167f) / 0.1f);
                 ghostA = 1.0f - smooth(u / 0.0667f);
@@ -588,9 +612,34 @@ final class TileMenu extends ConnMenu {
             }
             float c = closeT;
             more = true;
-            menuA = 1.0f - smooth(c / 0.0667f);
-            ghostA = smooth((c - 0.05f) / 0.0833f);
-            if (c < C_SHRINK) {
+            // the page under the menu (or the whole Control Center) is going too: no way back to the tile, just go
+            if (!quick && (lastAlpha < 0.97f || (!page && !(v.topPanel() instanceof ConnExpanded)))) {
+                quick = true;
+                closeT = 0.0f;
+                c = 0.0f;
+                closeFrom.set(rect);
+                closeFromR = radius;
+            }
+            menuA = 1.0f - smooth(c / C_FADE);
+            ghostA = quick ? 0.0f : smooth((c - 0.03f) / 0.08f);
+            if (quick) {
+                float f = Style.clamp01(c / C_QUICK);
+                rect.set(closeFrom);
+                radius = closeFromR;
+                blurPt = 0.0f;
+                handing = true;
+                glassA = 1.0f - smooth(f);
+                morph.value = f >= 1.0f ? 0.0f : 0.5f * (1.0f - f);
+            } else if (page && c < C_SHRINK + C_GROW) {
+                // back to the tile, which is still there under the menu
+                float e = smooth(c / (C_SHRINK + C_GROW));
+                lerp(rect, closeFrom, rest, e);
+                radius = lerp(closeFromR, startR, e);
+                blurPt = BLUR * smooth(c / 0.05f) * (1.0f - smooth((c - C_SHRINK) / 0.12f));
+                glassA = 1.0f;
+                handing = false;
+                morph.value = 0.5f;
+            } else if (c < C_SHRINK) {
                 float e = smooth(c / C_SHRINK);
                 lerp(rect, closeFrom, sqz, e);
                 radius = lerp(closeFromR, Math.min(rect.width(), rect.height()) * 0.375f, e);
@@ -609,7 +658,7 @@ final class TileMenu extends ConnMenu {
             } else {
                 float f = Style.clamp01((c - C_SHRINK - C_GROW) / C_HAND);
                 rect.set(rest);
-                radius = restR;
+                radius = page ? startR : restR;
                 blurPt = 0.0f;
                 handing = true;
                 glassA = 1.0f - f;
@@ -639,19 +688,30 @@ final class TileMenu extends ConnMenu {
     @Override
     void draw(Canvas c, CCView v, float alpha) {
         view = v;
+        lastAlpha = alpha;
         float a = alpha * glassA;
         if (a <= 0.002f || rect.width() < 1.0f || rect.height() < 1.0f) {
             return;
         }
         float rad = Math.min(radius, Math.min(rect.width(), rect.height()) / 2.0f);
-        Glass.Look look = ConnExpanded.TILE_LOOK != null ? ConnExpanded.TILE_LOOK : this.look;
+        // the menu's own glass, as the old menus: the backdrop blurred, the tiles under it covered; the tile's
+        // glass only while the blob is still the tile
+        Glass.Look menuLook = this.look != null ? this.look : CCView.LOOK_MENU;
+        Glass.Look look = menuLook;
+        float tileShare = 1.0f - Style.clamp01(morph.value * 2.0f);
+        if (closing && !quick) {
+            tileShare = Math.max(tileShare, 1.0f - Style.clamp01(menuA * 3.0f));
+        }
+        if (ConnExpanded.TILE_LOOK != null && tileShare > 0.001f) {
+            look = mixed.lerp(menuLook, ConnExpanded.TILE_LOOK, tileShare);
+        }
         Capsule.exact = true;
         try {
             v.glass(c, look, rect, rad, true, a, null);
         } finally {
             Capsule.exact = false;
         }
-        if (menuA * fadeIn <= 0.002f && ghostA <= 0.002f) {
+        if (menuA <= 0.002f && ghostA <= 0.002f) {
             spinning = false;
             return;
         }
@@ -692,7 +752,7 @@ final class TileMenu extends ConnMenu {
         if (ghostA > 0.002f) {
             ghost(c, v, a * ghostA);
         }
-        float ma = a * menuA * fadeIn;
+        float ma = a * menuA;
         spinning = false;
         if (ma > 0.002f && base.width() > 1.0f && base.height() > 1.0f) {
             int save = c.save();
@@ -719,7 +779,7 @@ final class TileMenu extends ConnMenu {
     }
 
     private void rows(Canvas c, CCView v, float a) {
-        float s = v.pt() * K * kk;
+        float s = unit(v);
         float x0 = base.left;
         float y0 = base.top;
         float pa = pillA.v * a;
@@ -765,15 +825,15 @@ final class TileMenu extends ConnMenu {
             float tx = x0 + (r.spinner && !r.net ? (anyCheck ? X_CHECK : X_PLAIN + 19.0f) : textX(r)) * s;
             float right = base.right - RIGHT * s;
             if (r.trail != null) {
-                float tw = v.text(size(SUB), 400, -1).measureText(r.trail);
-                v.drawText(c, r.trail, right - tw, top + (r.sub != null ? TITLE2 : BASE) * s, size(SUB), 400,
+                float tw = v.text(size(sub()), 400, -1).measureText(r.trail);
+                v.drawText(c, r.trail, right - tw, top + (r.sub != null ? TITLE2 : BASE) * s, size(sub()), 400,
                         Style.alpha(SUB_COLOR, a), 0.0f, false);
                 right -= tw + 8.0f * s;
             }
             float maxW = Math.max(1.0f, right - tx);
             if (r.sub != null) {
                 v.drawText(c, r.title, tx, top + TITLE2 * s, size(TEXT), 400, color, maxW, true);
-                v.drawText(c, r.sub, tx, top + SUB2 * s, size(SUB), 400, Style.alpha(SUB_COLOR, a), maxW, true);
+                v.drawText(c, r.sub, tx, top + SUB2 * s, size(sub()), 400, Style.alpha(SUB_COLOR, a), maxW, true);
             } else {
                 v.drawText(c, r.title, tx, top + BASE * s, size(TEXT), 400, color, maxW, true);
             }
@@ -855,7 +915,7 @@ final class TileMenu extends ConnMenu {
     }
 
     private void track(CCView v, float x, float y, boolean moving) {
-        float s = v.pt() * K * kk;
+        float s = unit(v);
         R now = null;
         if (x >= base.left && x <= base.right && y >= base.top && y <= base.bottom) {
             float ly = (y - base.top) / s;

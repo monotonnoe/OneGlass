@@ -30,7 +30,8 @@ import android.view.ViewConfiguration;
  * <li>cancel: an 80 pt disc of white 13.6 % with a rim lit at the top and the bottom and a 22.5 pt white cross
  * (3 pt lines), 152.5 pt above the bottom; no label;</li>
  * <li>the Control Center's power button: held, it brightens by white 10 % over 1.1 s (faster at the end), then grows
- * by 55 % into a black 58 % disc, its glyph with it, and the screen follows.</li>
+ * by 55 %, still glass, its glyph with it, and the screen follows.</li>
+ * <li>3.46: the knob is drawn with the Control Center's glass (dimmed like the screen), a clearer lens when held.</li>
  * </ul>
  * Restart: hold the slider (0.5 s) for the One UI power menu, as before.
  */
@@ -66,7 +67,6 @@ final class LaunchPowerOff extends Panel {
     static final long HOLD_MS = 500L;
     static final long POWER_HOLD_MS = 1100L;
     static final float BUTTON_GROW = 0.55f;
-    static final float BUTTON_DARK = 0.58f;
     static final float GLOW = 0.1f;
 
     // rim light by angle, clockwise from the right (screen), measured on the knob at rest and dragged
@@ -87,6 +87,10 @@ final class LaunchPowerOff extends Panel {
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint line = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final TextPaint label = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+    // the knob is the Control Center's glass, as dark as the screen under it; a clearer lens while it is held
+    private final Glass.Look knobLook = knobLook(false);
+    private final Glass.Look lensLook = knobLook(true);
+    private final Glass.Look knobMixed = new Glass.Look();
     private final Matrix bandMatrix = new Matrix();
     private final LinearGradient band = new LinearGradient(0.0f, 0.0f, 1.0f, 0.0f,
             new int[]{0x00FFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0x00FFFFFF}, new float[]{0.0f, 0.35f, 0.65f, 1.0f}, Shader.TileMode.CLAMP);
@@ -179,6 +183,14 @@ final class LaunchPowerOff extends Panel {
         public void run() {
             LaunchActions.power(false, null);
         }
+    }
+
+    private static Glass.Look knobLook(boolean lens) {
+        Glass.Look l = CCView.LOOK_CHROME != null ? CCView.LOOK_CHROME.copy() : new Glass.Look();
+        l.gain = lens ? 0.16f : 0.09f;
+        l.adapt = 0.0f;
+        l.surface = lens ? 0x0AFFFFFF : 0x10FFFFFF;
+        return l;
     }
 
     LaunchPowerOff(CCView v) {
@@ -368,17 +380,11 @@ final class LaunchPowerOff extends Panel {
         float t = openT;
         // 1 -> 1.55 with a small overshoot (94 px then 90 px on the iPad), in 0.2 s
         float g = grow(t);
-        float dk = smooth(t / 0.1f);
         float r = button.height() / 2.0f * (1.0f + BUTTON_GROW * g);
         float x = button.centerX();
         float y = button.centerY();
         tmp.set(x - r, y - r, x + r, y + r);
-        if (dk < 0.999f) {
-            v.glass(c, CCView.LOOK_CHROME, tmp, r, false, a * (1.0f - dk), null);
-        }
-        fill.setShader(null);
-        fill.setColor(Style.alpha(0xFF000000, BUTTON_DARK * dk * a));
-        c.drawCircle(x, y, r, fill);
+        v.glass(c, CCView.LOOK_CHROME, tmp, r, false, a, null);
         v.glyphFitPt(c, "power", x, y, 19.0f * (1.0f + 0.7f * g), Style.alpha(-1, a));
     }
 
@@ -462,6 +468,8 @@ final class LaunchPowerOff extends Panel {
         float x = knobX(k);
         float y = track.centerY();
         float r = KNOB_D / 2.0f * u * (1.0f + KNOB_GROW * press.v);
+        tmp.set(x - r, y - r, x + r, y + r);
+        v.glass(c, pr > 0.001f ? knobMixed.lerp(knobLook, lensLook, pr) : knobLook, tmp, r, false, a, null);
         // the lens: the label pressed into its rim
         if (pr > 0.01f) {
             int save = c.save();
@@ -475,14 +483,14 @@ final class LaunchPowerOff extends Panel {
         // the dark glass: across at rest, top and bottom when held
         if (pr < 0.999f) {
             fill.setShader(new LinearGradient(x - r, y, x + r, y,
-                    new int[]{Style.alpha(0xFF000000, 0.45f * a), Style.alpha(0xFF000000, 0.14f * a), 0x00000000},
+                    new int[]{Style.alpha(0xFF000000, 0.3f * a), Style.alpha(0xFF000000, 0.08f * a), 0x00000000},
                     new float[]{0.0f, 0.5f, 1.0f}, Shader.TileMode.CLAMP));
             fill.setAlpha(Math.round(255.0f * (1.0f - pr)));
             c.drawCircle(x, y, r, fill);
         }
         if (pr > 0.001f) {
             fill.setShader(new LinearGradient(x, y - r, x, y + r,
-                    new int[]{Style.alpha(0xFF000000, 0.5f * a), Style.alpha(0xFF000000, 0.15f * a), Style.alpha(0xFF000000, 0.45f * a)},
+                    new int[]{Style.alpha(0xFF000000, 0.35f * a), Style.alpha(0xFF000000, 0.05f * a), Style.alpha(0xFF000000, 0.3f * a)},
                     new float[]{0.0f, 0.5f, 1.0f}, Shader.TileMode.CLAMP));
             fill.setAlpha(Math.round(255.0f * pr));
             c.drawCircle(x, y, r, fill);

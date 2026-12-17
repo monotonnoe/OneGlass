@@ -30,26 +30,26 @@
 .method constructor <init>(F)V
     .registers 3
 
-    .line 138
+    .line 142
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    .line 135
+    .line 139
     const v0, 0x3e99999a    # 0.3f
 
     iput v0, p0, Ldev/flexy/controlcenter/LaunchPowerOff$Sp;->response:F
 
-    .line 136
+    .line 140
     const/high16 v0, 0x3f800000    # 1.0f
 
     iput v0, p0, Ldev/flexy/controlcenter/LaunchPowerOff$Sp;->damping:F
 
-    .line 139
+    .line 143
     iput p1, p0, Ldev/flexy/controlcenter/LaunchPowerOff$Sp;->v:F
 
-    .line 140
+    .line 144
     iput p1, p0, Ldev/flexy/controlcenter/LaunchPowerOff$Sp;->target:F
 
-    .line 141
+    .line 145
     return-void
 .end method
 
@@ -58,25 +58,25 @@
 .method snap(F)V
     .registers 2
 
-    .line 144
+    .line 148
     iput p1, p0, Ldev/flexy/controlcenter/LaunchPowerOff$Sp;->v:F
 
-    .line 145
+    .line 149
     iput p1, p0, Ldev/flexy/controlcenter/LaunchPowerOff$Sp;->target:F
 
-    .line 146
+    .line 150
     const/4 p1, 0x0
 
     iput p1, p0, Ldev/flexy/controlcenter/LaunchPowerOff$Sp;->vel:F
 
-    .line 147
+    .line 151
     return-void
 .end method
 
 .method step(F)Z
     .registers 13
 
-    .line 156
+    .line 160
     iget v0, p0, Ldev/flexy/controlcenter/LaunchPowerOff$Sp;->v:F
 
     iget v1, p0, Ldev/flexy/controlcenter/LaunchPowerOff$Sp;->target:F
@@ -95,10 +95,10 @@
 
     if-nez v0, :cond_11
 
-    .line 157
+    .line 161
     return v2
 
-    .line 159
+    .line 163
     :cond_11
     iget v0, p0, Ldev/flexy/controlcenter/LaunchPowerOff$Sp;->response:F
 
@@ -110,10 +110,10 @@
 
     double-to-float v0, v5
 
-    .line 160
+    .line 164
     mul-float v3, v0, v0
 
-    .line 161
+    .line 165
     const/high16 v4, 0x40000000    # 2.0f
 
     iget v5, p0, Ldev/flexy/controlcenter/LaunchPowerOff$Sp;->damping:F
@@ -122,7 +122,7 @@
 
     mul-float/2addr v5, v0
 
-    .line 162
+    .line 166
     const/high16 v0, 0x43f00000    # 480.0f
 
     mul-float/2addr v0, p1
@@ -141,18 +141,18 @@
 
     move-result v0
 
-    .line 163
+    .line 167
     int-to-float v6, v0
 
     div-float/2addr p1, v6
 
-    .line 164
+    .line 168
     move v6, v2
 
     :goto_34
     if-ge v6, v0, :cond_52
 
-    .line 165
+    .line 169
     iget v7, p0, Ldev/flexy/controlcenter/LaunchPowerOff$Sp;->vel:F
 
     neg-float v8, v3
@@ -177,7 +177,7 @@
 
     iput v7, p0, Ldev/flexy/controlcenter/LaunchPowerOff$Sp;->vel:F
 
-    .line 166
+    .line 170
     iget v7, p0, Ldev/flexy/controlcenter/LaunchPowerOff$Sp;->v:F
 
     iget v8, p0, Ldev/flexy/controlcenter/LaunchPowerOff$Sp;->vel:F
@@ -188,12 +188,12 @@
 
     iput v7, p0, Ldev/flexy/controlcenter/LaunchPowerOff$Sp;->v:F
 
-    .line 164
+    .line 168
     add-int/lit8 v6, v6, 0x1
 
     goto :goto_34
 
-    .line 168
+    .line 172
     :cond_52
     iget p1, p0, Ldev/flexy/controlcenter/LaunchPowerOff$Sp;->v:F
 
@@ -223,18 +223,18 @@
 
     if-gez p1, :cond_76
 
-    .line 169
+    .line 173
     iget p1, p0, Ldev/flexy/controlcenter/LaunchPowerOff$Sp;->target:F
 
     iput p1, p0, Ldev/flexy/controlcenter/LaunchPowerOff$Sp;->v:F
 
-    .line 170
+    .line 174
     iput v1, p0, Ldev/flexy/controlcenter/LaunchPowerOff$Sp;->vel:F
 
-    .line 171
+    .line 175
     return v2
 
-    .line 173
+    .line 177
     :cond_76
     return v4
 .end method
@@ -242,15 +242,15 @@
 .method to(FFF)V
     .registers 4
 
-    .line 150
+    .line 154
     iput p1, p0, Ldev/flexy/controlcenter/LaunchPowerOff$Sp;->target:F
 
-    .line 151
+    .line 155
     iput p2, p0, Ldev/flexy/controlcenter/LaunchPowerOff$Sp;->response:F
 
-    .line 152
+    .line 156
     iput p3, p0, Ldev/flexy/controlcenter/LaunchPowerOff$Sp;->damping:F
 
-    .line 153
+    .line 157
     return-void
 .end method
