@@ -1,0 +1,66 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.monotonnoe.storeicons'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'com.monotonnoe.storeicons'
+        minSdk 33
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+
+    // Signed with the OneGlass key (signing/), like the other modules of this repository.
+    def keystore = rootProject.file('signing/oneglass.p12')
+    def passwordFile = rootProject.file('signing/password.txt')
+    def password = passwordFile.exists() ? passwordFile.text.trim() : null
+    def signed = keystore.exists() && password
+    signingConfigs {
+        oneglass {
+            if (signed) {
+                storeFile keystore
+                storeType 'pkcs12'
+                storePassword password
+                keyAlias 'oneglass'
+                keyPassword password
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signed ? signingConfigs.oneglass : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    // The pack template and its key are read as they are (the template is an APK).
+    androidResources {
+        noCompress 'zip', 'pk8', 'der'
+    }
+
+    packaging {
+        resources {
+            excludes += ['META-INF/*.version', 'META-INF/LICENSE*', 'META-INF/NOTICE*']
+        }
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
+
+dependencies {
+    // Signs the icon pack on the phone (APK Signature Scheme v2/v3).
+    implementation 'com.android.tools.build:apksig:8.10.1'
+}

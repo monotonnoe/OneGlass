@@ -11,7 +11,7 @@ import java.util.Properties;
  */
 final class Config {
     /** The module version, as reported by the launcher (keep in step with build-apk.sh). */
-    static final String VERSION = "9.26";
+    static final String VERSION = "9.37";
     /** Lock screen bottom buttons: symbols chosen for the left and right ones (0 = One UI's). */
     static int lockLeftSymbol;
     static int lockRightSymbol;
@@ -101,6 +101,8 @@ final class Config {
      * the rim and the veil, which stay as they are. 0, none.
      */
     static float glassMilk = 0f;
+    /** 9.37: the weight of the search pill's own font (Settings.PILL_FONT_WEIGHT). */
+    static int pillFontWeight = 590;
     /**
      * The dock platter's own milkiness: white of this share over it at night, 0.45 of it by
      * day (iOS's dock: 5.1 % at night, 2.3 % by day). 0.06: 15 of 255 on black.

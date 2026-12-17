@@ -9,4 +9,4 @@ captures/
 *.keystore
 local/*.apk
 local/*.idsig
-modules/ControlCenter/out/
+modules/*/out/

@@ -15,6 +15,10 @@
 
 
 # instance fields
+.field static CONN:Ldev/flexy/controlcenter/Glass$Look;
+
+.field static CONN_PILL:Ldev/flexy/controlcenter/Glass$Look;
+
 .field adapt:F
 
 .field ambient:F
@@ -565,6 +569,110 @@
     iput-boolean v1, v0, Ldev/flexy/controlcenter/Glass$Look;->edgeRefract:Z
 
     .line 1208
+    return-object v0
+.end method
+
+# 3.29: the connectivity page's glass rim, fitted to the iOS 26 Connectivity screenshot (tiles and pills at once)
+.method static conn()Ldev/flexy/controlcenter/Glass$Look;
+    .registers 3
+
+    invoke-static {}, Ldev/flexy/controlcenter/Glass$Look;->module()Ldev/flexy/controlcenter/Glass$Look;
+
+    move-result-object v0
+
+    const v1, 0x40a1eb85    # 5.06f
+
+    iput v1, v0, Ldev/flexy/controlcenter/Glass$Look;->rimFalloff:F
+
+    const v1, 0x3ec9374c    # 0.393f
+
+    iput v1, v0, Ldev/flexy/controlcenter/Glass$Look;->rimAlpha:F
+
+    const v1, 0x3e83126f    # 0.256f
+
+    iput v1, v0, Ldev/flexy/controlcenter/Glass$Look;->glowAlpha:F
+
+    const v1, 0x3f866666    # 1.05f
+
+    iput v1, v0, Ldev/flexy/controlcenter/Glass$Look;->glowFalloff:F
+
+    return-object v0
+.end method
+
+# 3.31: the Connectivity page's pills, fitted to the user's iOS 26 Airplane/VPN crops: area and peak of the rim, 0-90 deg, top and bottom apart
+.method static connPill()Ldev/flexy/controlcenter/Glass$Look;
+    .registers 3
+
+    invoke-static {}, Ldev/flexy/controlcenter/Glass$Look;->module()Ldev/flexy/controlcenter/Glass$Look;
+
+    move-result-object v0
+
+    const v1, 0x3dc9ba5e    # 0.0985f
+
+    iput v1, v0, Ldev/flexy/controlcenter/Glass$Look;->ambient:F
+
+    const v1, 0x40ad9097    # 5.4239f
+
+    iput v1, v0, Ldev/flexy/controlcenter/Glass$Look;->rimFalloff:F
+
+    const v1, 0x3ea7381d    # 0.3266f
+
+    iput v1, v0, Ldev/flexy/controlcenter/Glass$Look;->rimAlpha:F
+
+    const v1, 0x3e200d1b    # 0.1563f
+
+    iput v1, v0, Ldev/flexy/controlcenter/Glass$Look;->glowAlpha:F
+
+    const v1, 0x3fbab368    # 1.4586f
+
+    iput v1, v0, Ldev/flexy/controlcenter/Glass$Look;->glowFalloff:F
+
+    const v1, 0x3f0db22d    # 0.5535f
+
+    iput v1, v0, Ldev/flexy/controlcenter/Glass$Look;->glowAway:F
+
+    const v1, 0x3e872b02    # 0.264f
+
+    iput v1, v0, Ldev/flexy/controlcenter/Glass$Look;->rimWidth:F
+
+    const v1, 0x3d4ccccd    # 0.05f
+
+    iput v1, v0, Ldev/flexy/controlcenter/Glass$Look;->rimBlur:F
+
+    return-object v0
+.end method
+
+.method static connPillShared()Ldev/flexy/controlcenter/Glass$Look;
+    .registers 1
+
+    sget-object v0, Ldev/flexy/controlcenter/Glass$Look;->CONN_PILL:Ldev/flexy/controlcenter/Glass$Look;
+
+    if-nez v0, :done
+
+    invoke-static {}, Ldev/flexy/controlcenter/Glass$Look;->connPill()Ldev/flexy/controlcenter/Glass$Look;
+
+    move-result-object v0
+
+    sput-object v0, Ldev/flexy/controlcenter/Glass$Look;->CONN_PILL:Ldev/flexy/controlcenter/Glass$Look;
+
+    :done
+    return-object v0
+.end method
+
+.method static connShared()Ldev/flexy/controlcenter/Glass$Look;
+    .registers 1
+
+    sget-object v0, Ldev/flexy/controlcenter/Glass$Look;->CONN:Ldev/flexy/controlcenter/Glass$Look;
+
+    if-nez v0, :done
+
+    invoke-static {}, Ldev/flexy/controlcenter/Glass$Look;->conn()Ldev/flexy/controlcenter/Glass$Look;
+
+    move-result-object v0
+
+    sput-object v0, Ldev/flexy/controlcenter/Glass$Look;->CONN:Ldev/flexy/controlcenter/Glass$Look;
+
+    :done
     return-object v0
 .end method
 

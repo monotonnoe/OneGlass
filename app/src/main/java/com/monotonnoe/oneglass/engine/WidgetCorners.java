@@ -2,7 +2,6 @@ package com.monotonnoe.oneglass.engine;
 
 import android.graphics.Outline;
 import android.graphics.Path;
-import android.graphics.RectF;
 import android.os.Build;
 import android.view.View;
 import android.view.ViewGroup;
@@ -14,16 +13,35 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 /**
- * iPhone widget corners for One UI's widgets: iOS rounds a small widget by about 0.137 of its
- * side, larger ones by the same amount, and with continuous corners, whose curve eases into
- * the straight sides instead of meeting them as a circle does (Figma's corner smoothing 60%,
- * after figma-squircle, MIT). The widget itself is clipped to that shape, and its glass takes
- * the same shape.
+ * iPhone widget corners for One UI's widgets. 9.33: measured on the user's iPhone reference
+ * (small widget 449 px wide on the 1080 px screen): each corner is a superellipse
+ * |x|^3 + |y|^3 = R^3 that leaves the straight side 0.238 of the small widget's side from the
+ * corner (0.34 px RMS from the screenshot's edge). Larger widgets keep the small one's
+ * corner. The widget itself is clipped to that shape, and its glass takes the same shape.
  */
 final class WidgetCorners {
-    /** iOS widget corner radius over the side of a small (2×2) widget. */
-    static final float RATIO = 0.137f;
-    private static final float SMOOTHING = 0.6f;
+    /** How far the corner reaches along each side, over the side of a small (2×2) widget. */
+    static final float RATIO = 0.238f;
+    /** The corner's superellipse exponent. */
+    static final float N = 3.0f;
+    /**
+     * The circular radius with the same inset at the diagonal, over R: (1 - 2^(-1/3)) /
+     * (1 - 2^(-1/2)). For outlines that can only be circular, and the glass's base radius.
+     */
+    static final float CIRCLE = 0.7037f;
+    private static final int STEPS = 32;
+    private static final float[] COS = new float[STEPS + 1];
+    private static final float[] SIN = new float[STEPS + 1];
+
+    static {
+        for (int i = 0; i <= STEPS; i++) {
+            double t = Math.PI / 2 * i / STEPS;
+            COS[i] = (float) Math.pow(Math.cos(t), 2.0 / N);
+            SIN[i] = (float) Math.pow(Math.sin(t), 2.0 / N);
+        }
+        COS[STEPS] = 0f;
+        SIN[0] = 0f;
+    }
     private static final Map<View, Provider> PROVIDERS = new WeakHashMap<>();
     private static final Map<Class<?>, Field[]> SPAN_FIELDS = new HashMap<>();
 
@@ -39,7 +57,7 @@ final class WidgetCorners {
         return Math.min(RATIO * small, Math.min(w, h) / 2f);
     }
 
-    /** The continuous rounded rect (0, 0, w, h) with corner radius r. */
+    /** The rect (0, 0, w, h) with superellipse corners reaching r along each side. */
     static Path path(float w, float h, float r) {
         Path p = new Path();
         r = Math.min(r, Math.min(w, h) / 2f);
@@ -47,48 +65,24 @@ final class WidgetCorners {
             p.addRect(0, 0, w, h, Path.Direction.CW);
             return p;
         }
-        // How far along each side the corner reaches, at most half the side.
-        float s = Math.min(SMOOTHING, Math.min(w, h) / (2f * r) - 1f);
-        s = Math.max(0f, s);
-        float ext = (1 + s) * r;
-        float arcDeg = 90f * (1 - s);
-        float arcChord = (float) (Math.sin(Math.toRadians(arcDeg / 2)) * r * Math.sqrt(2));
-        float alpha = (90f - arcDeg) / 2f;
-        float p3p4 = (float) (r * Math.tan(Math.toRadians(alpha / 2)));
-        float beta = 45f * s;
-        float c = (float) (p3p4 * Math.cos(Math.toRadians(beta)));
-        float d = (float) (c * Math.tan(Math.toRadians(beta)));
-        float b = (ext - arcChord - c - d) / 3f;
-        float a = 2f * b;
-        RectF oval = new RectF();
-        // Top edge, then each corner clockwise: curve in, circular arc, curve out.
-        p.moveTo(ext, 0);
-        p.lineTo(w - ext, 0);
-        p.rCubicTo(a, 0, a + b, 0, a + b + c, d);
-        oval.set(w - 2 * r, 0, w, 2 * r);
-        p.arcTo(oval, -90f + alpha, arcDeg);
-        p.lineTo(w - d, ext - a - b - c);
-        p.cubicTo(w, ext - a - b, w, ext - a, w, ext);
-        p.lineTo(w, h - ext);
-        p.rCubicTo(0, a, 0, a + b, -d, a + b + c);
-        oval.set(w - 2 * r, h - 2 * r, w, h);
-        p.arcTo(oval, alpha, arcDeg);
-        p.lineTo(w - ext + a + b + c, h - d);
-        p.cubicTo(w - ext + a + b, h, w - ext + a, h, w - ext, h);
-        p.lineTo(ext, h);
-        p.rCubicTo(-a, 0, -a - b, 0, -a - b - c, -d);
-        oval.set(0, h - 2 * r, 2 * r, h);
-        p.arcTo(oval, 90f + alpha, arcDeg);
-        p.lineTo(d, h - ext + a + b + c);
-        p.cubicTo(0, h - ext + a + b, 0, h - ext + a, 0, h - ext);
-        p.lineTo(0, ext);
-        p.rCubicTo(0, -a, 0, -a - b, d, -a - b - c);
-        oval.set(0, 0, 2 * r, 2 * r);
-        p.arcTo(oval, 180f + alpha, arcDeg);
-        p.lineTo(ext - a - b - c, d);
-        p.cubicTo(ext - a - b, 0, ext - a, 0, ext, 0);
+        // Clockwise from the top-left corner's end on the top side; each corner is drawn
+        // from the side it comes from to the next: (cx + ux*r*c + vx*r*s, ...).
+        p.moveTo(r, 0);
+        corner(p, w - r, r, 0, -1, 1, 0, r);
+        corner(p, w - r, h - r, 1, 0, 0, 1, r);
+        corner(p, r, h - r, 0, 1, -1, 0, r);
+        corner(p, r, r, -1, 0, 0, -1, r);
         p.close();
         return p;
+    }
+
+    /** A corner about (cx, cy) from the direction u to the direction v. */
+    private static void corner(Path p, float cx, float cy, int ux, int uy, int vx, int vy, float r) {
+        for (int i = 0; i <= STEPS; i++) {
+            float a = r * COS[i];
+            float b = r * SIN[i];
+            p.lineTo(cx + ux * a + vx * b, cy + uy * a + vy * b);
+        }
     }
 
     private static Path lastPath;
@@ -186,7 +180,7 @@ final class WidgetCorners {
                 // Clipping to a path outline works from Android 13.
                 o.setPath(cachedPath(w, h, r));
             } else {
-                o.setRoundRect(0, 0, Math.round(w), Math.round(h), r);
+                o.setRoundRect(0, 0, Math.round(w), Math.round(h), r * CIRCLE);
             }
         }
     }

@@ -92,6 +92,9 @@
 
     invoke-virtual/range {v0 .. v8}, Ldev/flexy/controlcenter/DSVolumePanel;->button(Ljava/lang/String;Ldev/flexy/controlcenter/Fn$Str;Ldev/flexy/controlcenter/Fn$Str;Ldev/flexy/controlcenter/Fn$Bool;IILdev/flexy/controlcenter/DSSliderPanel$Action;Z)Ldev/flexy/controlcenter/DSSliderPanel$Button;
 
+    # 3.41: Galaxy Buds noise control (iOS: Noise Control under the slider while AirPods play), first in the row
+    invoke-static {p0}, Ldev/flexy/controlcenter/BudsNoise;->addButton(Ldev/flexy/controlcenter/DSSliderPanel;)V
+
     .line 31
     return-void
 .end method

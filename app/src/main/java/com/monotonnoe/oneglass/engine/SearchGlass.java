@@ -62,6 +62,7 @@ final class SearchGlass extends Drawable implements Drawable.Callback {
     static Drawable wrap(View view, Drawable background) {
         if (background == null || background instanceof SearchGlass) return background;
         if (!isSearchBar(view)) return background;
+        PillLook.install(view);
         // The bar's previous wrapper, if any, is done with: out of the synced set at once.
         Drawable old = view.getBackground();
         if (old instanceof SearchGlass) ALL.remove(old);
@@ -213,28 +214,26 @@ final class SearchGlass extends Drawable implements Drawable.Callback {
         this.glass.adaptive = true;
         this.glass.wideShare = 0.0f;
         this.glass.lensK = 1.73f;
-        if (startsWith && IconBlur.iosUncoloured()) {
-            // The pill whatever the glass opacity. 9.21: the face as the user's reference pill,
-            // the backdrop 5.6 % darker with no veil (it was a veil lighter than the backdrop
-            // at night, fill 13 of 255 on black). More milk is the milkiness setting's.
-            float min2 = 0.25f;
-            this.glass.faceGain = 0.944f;
-            this.glass.faceOffset = 0f;
-            this.glass.wideShare = min2;
-            this.glass.saturation = 1.04f * Config.glassSaturation;
-            this.glass.lensHeight = Math.min(HOME_PILL_RIM, (0.215f * Config.lensHeight) / 0.09f);
-            this.glass.lensAmount = (0.405f * Config.lensAmount) / 0.46f;
-            this.glass.lensK = 1.8f;
-            this.glass.iosLook = true;
-            this.glass.iosPill = true;
-            this.glass.adaptive = false;
-            f3 = LiquidGlass.iosBlur(0.043f, Math.min(rectF.width(), rectF.height()), 1.0f);
+        this.glass.milk = Float.NaN;
+        this.glass.cornerN = 0.0f;
+        this.glass.cornerK = 1.0f;
+        this.glass.rimAbs = -1f;
+        this.glass.hairAbs = -1f;
+        this.glass.lookPx = 1.0f;
+        boolean dock = startsWith && IconBlur.iosUncoloured();
+        if (dock) {
+            // 9.36: the dock platter's glass (its settings, CellGlass.dockLook) in the pill's
+            // own outline, iOS's continuous capsule (the shader's capsule mode). The look
+            // fitted to iOS's pill in 9.28/9.35 stays in LiquidGlass.iosPillLook.
+            f3 = CellGlass.dockLook(this.glass, view, rectF);
+            this.glass.cornerN = LiquidGlass.IOS_PILL_CORNER_N;
+            this.glass.cornerK = 1.0f;
             i = 0;
         } else {
             i = max;
         }
-        this.glass.tint = i > 0 ? (i << 24) | GRAY : 0;
-        if (startsWith && !this.glass.iosPill && Build.VERSION.SDK_INT >= 33) {
+        if (!dock) this.glass.tint = i > 0 ? (i << 24) | GRAY : 0;
+        if (startsWith && !dock && Build.VERSION.SDK_INT >= 33) {
             if (this.pillPath == null || this.pillPathCorner != f || !this.pillPathRect.equals(rectF)) {
                 this.pillPath = ContinuousCorners.path(new Path(), rectF, f);
                 this.pillPathRect.set(rectF);

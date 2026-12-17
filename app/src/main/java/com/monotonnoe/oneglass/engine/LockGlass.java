@@ -1068,6 +1068,7 @@ final class LockGlass {
         View v = (View) p.thisObject;
         Canvas canvas = (Canvas) p.args[0];
         int[] s = settings;
+        if (s[ON] == 0) Colon.restore(v);
         if (s[ON] == 0 || picture == null || v.getWidth() <= 0 || v.getHeight() <= 0) return;
         Digit d = DIGITS.get(v);
         if (d == null) {
@@ -1087,6 +1088,11 @@ final class LockGlass {
             return;
         }
         hardwareDraws++;
+        try {
+            Colon.place(v, d, s);
+        } catch (Throwable t) {
+            Colon.failed(t);
+        }
         try {
             if (d.draw(v, canvas, p)) {
                 p.setResult(null);
@@ -1205,6 +1211,13 @@ final class LockGlass {
         private int heldW;
         private int heldH;
         private String heldText;
+        /**
+         * 9.31: the glyph's ink from its top to its bottom, in the view's px (NaN: not known),
+         * and the text it was measured for: where the colon is set against the digits.
+         */
+        float inkTop = Float.NaN;
+        float inkBottom = Float.NaN;
+        String inkText = "";
         private int builtColor;
         private int builtGeneration = -1;
         /** The view's size at the last draw, and when it last changed (uptime). */
@@ -1402,6 +1415,34 @@ final class LockGlass {
             return true;
         }
 
+        /** The rows the glyph's ink spans in its mask, as the view's px (9.31). */
+        private void ink(View v, Bitmap m) {
+            inkTop = Float.NaN;
+            inkBottom = Float.NaN;
+            inkText = heldText;
+            int w = m.getWidth();
+            int h = m.getHeight();
+            int inner = h - 2 * pad;
+            if (w <= 0 || inner <= 0 || v.getHeight() <= 0) return;
+            int[] row = new int[w];
+            int top = -1;
+            int bottom = -1;
+            for (int y = 0; y < h; y++) {
+                m.getPixels(row, 0, w, 0, y, w, 1);
+                for (int x = 0; x < w; x++) {
+                    if ((row[x] >>> 24) >= 128) {
+                        if (top < 0) top = y;
+                        bottom = y;
+                        break;
+                    }
+                }
+            }
+            if (top < 0) return;
+            float k = v.getHeight() / (float) inner;
+            inkTop = (top - pad) * k;
+            inkBottom = (bottom + 1 - pad) * k;
+        }
+
         /** The digit's masks (it is drawn as usual into a bitmap) and its glass effect. */
         private void build(View v, MethodHookParam p, int[] s, int color) throws Exception {
             // Noted first: a digit that draws nothing is not built again until something
@@ -1430,6 +1471,7 @@ final class LockGlass {
                 mask = drawn.extractAlpha();
                 drawn.recycle();
                 faint = Fit.faint(mask);
+                ink(v, mask);
                 // A digit drawn empty (no glyph yet) gets no glass.
                 stroke = strokeWidth(mask);
                 empty = stroke < 0f;
@@ -1686,6 +1728,13 @@ final class LockGlass {
                     return true;
                 }
                 if (mask == null) return true;
+                // 9.31: before every frame, the colon at the digits' middle (the digits beside
+                // it may have been built after it).
+                try {
+                    Colon.place(v, this, settings);
+                } catch (Throwable t) {
+                    Colon.failed(t);
+                }
                 // Enlarged or shrunk on screen without a draw of its own (a parent scaled):
                 // drawn again, at the resolution it needs now.
                 resolution(v, sized);
@@ -1757,6 +1806,124 @@ final class LockGlass {
                         - a[base + Math.max(0, i - r) * step];
             }
             for (int i = 0; i < len; i++) a[base + i * step] = out[i];
+        }
+    }
+
+    /**
+     * 9.31: the clock's colon set as iOS sets it. On iOS 26's lock screen the colon's two dots
+     * stand in the middle of the digits' height (an iPhone screenshot: the dots at 27 % and 74 %
+     * of it, their middle at 50.5 %); One UI draws the colon as a digit view of its own whose
+     * dots sit higher (their middle at about 31 %, the top dot level with the digits' tops). The
+     * colon's view is moved down by its translation until the middle of its ink is the middle of
+     * the digits' ink beside it, both read from the masks the glass is made of, on screen (One UI
+     * scales the clock). The glass follows (its place is read from the view's matrix).
+     */
+    static final class Colon {
+        /** The translation set on each colon, to give back when the glass is turned off. */
+        private static final Map<View, Float> MOVED = new WeakHashMap<>();
+        private static final float[] PT = new float[2];
+        private static final Matrix M = new Matrix();
+        private static boolean failedOnce;
+        private static String logged = "";
+
+        private Colon() {
+        }
+
+        static void failed(Throwable t) {
+            if (failedOnce) return;
+            failedOnce = true;
+            XLog.e("lock clock colon", t);
+        }
+
+        /** Before a digit view draws: if it is a colon, moved to the digits' middle. */
+        static void place(View v, Digit d, int[] s) {
+            if (!(v instanceof TextView)) return;
+            String text = String.valueOf(((TextView) v).getText()).trim();
+            if (!separator(text)) return;
+            if (s == null || s[ON] == 0) {
+                restore(v);
+                return;
+            }
+            if (Float.isNaN(d.inkTop) || !text.equals(d.inkText.trim())) return;
+            float colonMid = windowY(v, (d.inkTop + d.inkBottom) / 2f);
+            if (Float.isNaN(colonMid)) return;
+            float sum = 0f;
+            int n = 0;
+            for (Map.Entry<View, Digit> e : DIGITS.entrySet()) {
+                View o = e.getKey();
+                Digit od = e.getValue();
+                if (o == null || o == v || od == null || !o.isAttachedToWindow() || !beside(o, v)) continue;
+                if (Float.isNaN(od.inkTop) || od.inkText == null) continue;
+                String ot = od.inkText.trim();
+                if (ot.length() != 1 || !Character.isDigit(ot.charAt(0))) continue;
+                if (!(o instanceof TextView) || !ot.equals(String.valueOf(((TextView) o).getText()).trim())) continue;
+                float mid = windowY(o, (od.inkTop + od.inkBottom) / 2f);
+                if (Float.isNaN(mid)) continue;
+                sum += mid;
+                n++;
+            }
+            if (n == 0) return;
+            float dy = sum / n - colonMid;
+            if (Math.abs(dy) < 0.5f) return;
+            // From the screen's px to the parent's, where the translation is: One UI scales
+            // the clock's container.
+            float parentScale = 1f;
+            if (v.getParent() instanceof View) {
+                M.reset();
+                ((View) v.getParent()).transformMatrixToGlobal(M);
+                float[] vals = new float[9];
+                M.getValues(vals);
+                parentScale = vals[Matrix.MSCALE_Y];
+            }
+            if (Math.abs(parentScale) < 0.01f) return;
+            Float was = MOVED.get(v);
+            float now = v.getTranslationY();
+            if (was != null && Math.abs(now - was) > 0.5f) {
+                // Moved by One UI since (an animation): leave it this frame.
+                MOVED.remove(v);
+                return;
+            }
+            float to = now + dy / parentScale;
+            v.setTranslationY(to);
+            MOVED.put(v, to);
+            String line = "lock clock colon moved " + Math.round(to) + " px down to the digits' middle ("
+                    + n + " digits)";
+            if (!line.equals(logged) && MOVED.size() <= 4) {
+                logged = line;
+                XLog.i(line);
+            }
+        }
+
+        /** The colon, or whatever One UI separates the hours from the minutes with. */
+        private static boolean separator(String text) {
+            return text.length() == 1 && !Character.isLetterOrDigit(text.charAt(0))
+                    && !Character.isWhitespace(text.charAt(0));
+        }
+
+        static void restore(View v) {
+            Float was = MOVED.remove(v);
+            if (was != null && Math.abs(v.getTranslationY() - was) < 0.5f) v.setTranslationY(0f);
+        }
+
+        /** A point of the view (its px, at its middle across) on screen: its y. */
+        private static float windowY(View v, float y) {
+            M.reset();
+            v.transformMatrixToGlobal(M);
+            PT[0] = v.getWidth() / 2f;
+            PT[1] = y;
+            M.mapPoints(PT);
+            return PT[1];
+        }
+
+        /** The same clock: the same parent, or the same grandparent (a digit pair's row). */
+        private static boolean beside(View o, View v) {
+            Object po = o.getParent();
+            Object pv = v.getParent();
+            if (po == null || pv == null) return false;
+            if (po == pv) return true;
+            Object gpo = po instanceof View ? ((View) po).getParent() : null;
+            Object gpv = pv instanceof View ? ((View) pv).getParent() : null;
+            return gpo != null && gpo == gpv;
         }
     }
 }

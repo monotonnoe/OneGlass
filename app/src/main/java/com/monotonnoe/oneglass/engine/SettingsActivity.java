@@ -91,6 +91,9 @@ public final class SettingsActivity extends Activity implements Intro.Host {
     private static final int TENTH_DP = 3;
     private static final int TENTH_TIMES = 4;
     private TextView fontSymbolsValue;
+    /** 9.37: the search pill's font row's value. */
+    private TextView pillFontValue;
+    static final int PICK_FONT_PILL = 43;
     private TextView fontTextValue;
     private TextView fontTitleValue;
     private int[] glass;
@@ -909,6 +912,13 @@ public final class SettingsActivity extends Activity implements Intro.Host {
         slider(section4.card, R.string.search_blur, 28, PERCENT);
         slider(section4.card, R.string.search_saturation, 29, PERCENT);
         slider(section4.card, R.string.search_lens, 30, PERCENT);
+        // 9.37: the Home screen's search pill's own font (OneGlass draws its label).
+        this.pillFontValue = this.rows.valueRow(section4.card, getString(R.string.pill_font), "",
+                true, () -> pickFont(PICK_FONT_PILL)).value;
+        slider(section4.card, R.string.pill_font_weight, Settings.PILL_FONT_WEIGHT, COUNT);
+        this.rows.actionRow(section4.card, getString(R.string.pill_font_default), false,
+                () -> removePillFont());
+        updatePillFont();
         slider(this.rows.section(linearLayout, getString(R.string.group_gallery), null).card, R.string.gallery_glare, 38, PERCENT);
         Rows.Section section5 = this.rows.section(linearLayout, getString(R.string.group_card_rim), getString(R.string.card_rim_hint));
         slider(section5.card, R.string.lock_notif_rim, 49, PERCENT);
@@ -1160,6 +1170,22 @@ public final class SettingsActivity extends Activity implements Intro.Host {
             }
             if (i == 3) {
                 importSettings(data);
+                return;
+            }
+            if (i == PICK_FONT_PILL) {
+                if (pillFontValue != null) pillFontValue.setText(R.string.picture_saving);
+                new Thread(() -> {
+                    boolean ok = storeFont(data, PillLook.FONT);
+                    runOnUiThread(() -> {
+                        updatePillFont();
+                        if (!ok) {
+                            toast(R.string.font_failed);
+                        } else {
+                            announcePillFont();
+                            if (preview != null) preview.refresh();
+                        }
+                    });
+                }, "OneGlassPillFont").start();
                 return;
             }
             if (i == 4 || i == 5 || i == PICK_FONT_SYMBOLS) {
@@ -1579,6 +1605,28 @@ public final class SettingsActivity extends Activity implements Intro.Host {
                 }
             }
         }
+    }
+
+    private void updatePillFont() {
+        if (pillFontValue == null) return;
+        boolean set = SettingsProvider.fontFile(this, PillLook.FONT).isFile();
+        pillFontValue.setText(set ? prefs.getString(fontNameKey(PillLook.FONT), "?")
+                : getString(R.string.font_none));
+    }
+
+    void removePillFont() {
+        boolean gone = SettingsProvider.fontFile(this, PillLook.FONT).delete();
+        prefs.edit().remove(fontNameKey(PillLook.FONT)).apply();
+        if (gone) {
+            announcePillFont();
+            if (preview != null) preview.refresh();
+        }
+        updatePillFont();
+    }
+
+    private void announcePillFont() {
+        sendBroadcast(new Intent(Settings.ACTION_CHANGED).setPackage(Settings.LAUNCHER)
+                .putExtra(Settings.KEY_PILL_FONT, true));
     }
 
     private void announceFonts() {

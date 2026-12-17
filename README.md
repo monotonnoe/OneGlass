@@ -2,7 +2,11 @@
 
 LSPosed-модуль для **One UI** (One UI Home + System UI): Liquid Glass. Это движок BlurIcons 8.71 в своём пакете `com.monotonnoe.oneglass.engine`, со своими адресом провайдера, broadcast-действиями и файлами. Поэтому OneGlass ставится рядом с BlurIcons и не конфликтует с ним.
 
-Версия OneGlass: **9.27**.
+Версия OneGlass: **9.38**.
+
+## Что нового в 9.38
+
+- Слиты изменения из monotonnoe/OneGlass 9.28–9.37 (док и поисковая строка iOS 26, двоеточие часов экрана блокировки посередине цифр, сетка значков One UI) вместе с правками для Fold из 9.21–9.27.
 
 ## Что нового в 9.27
 
@@ -40,6 +44,8 @@ LSPosed-модуль для **One UI** (One UI Home + System UI): Liquid Glass. 
 ## Другие модули
 
 В папке [`modules/`](modules/) лежат исходники и сборки ControlCenter, SquareWidgets и SearchPill, восстановленные из APK.
+
+[`storeicons/`](storeicons/) — App Store Icons: собирает на телефоне пак иконок из иконок App Store для Theme Park (Good Lock). Сборка: `dist/StoreIcons-1.0.apk`.
 
 ## Подпись
 

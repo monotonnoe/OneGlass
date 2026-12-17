@@ -599,451 +599,27 @@
 .end method
 
 .method private drawBattery(Landroid/graphics/Canvas;Ldev/flexy/controlcenter/CCView;Landroid/graphics/RectF;Ldev/flexy/controlcenter/Controls$State;F)V
-    .registers 15
+    .registers 6
 
-    .prologue
-    .line 538
-    invoke-virtual {p2}, Ldev/flexy/controlcenter/CCView;->pt()F
+    # 3.33: StatusBattery, measured on the user's iPad (charging bolt cut out of the battery)
+    invoke-static/range {p1 .. p5}, Ldev/flexy/controlcenter/StatusBattery;->draw(Landroid/graphics/Canvas;Ldev/flexy/controlcenter/CCView;Landroid/graphics/RectF;Ldev/flexy/controlcenter/Controls$State;F)V
 
-    move-result v1
-
-    .line 539
-    const v0, 0x40866666    # 4.2f
-
-    mul-float v2, v0, v1
-
-    .line 540
-    const/4 v3, 0x0
-
-    const/16 v4, 0x64
-
-    iget v0, p4, Ldev/flexy/controlcenter/Controls$State;->battery:I
-
-    if-gez v0, :cond_d3
-
-    const/16 v0, 0x64
-
-    :goto_12
-    invoke-static {v4, v0}, Ljava/lang/Math;->min(II)I
-
-    move-result v0
-
-    invoke-static {v3, v0}, Ljava/lang/Math;->max(II)I
-
-    move-result v6
-
-    .line 541
-    iget-boolean v0, p4, Ldev/flexy/controlcenter/Controls$State;->charging:Z
-
-    if-eqz v0, :cond_d7
-
-    const v0, -0xcb38a7
-
-    .line 543
-    :goto_21
-    iget v3, p3, Landroid/graphics/RectF;->left:F
-
-    invoke-virtual {p3}, Landroid/graphics/RectF;->width()F
-
-    move-result v4
-
-    int-to-float v5, v6
-
-    mul-float/2addr v4, v5
-
-    const/high16 v5, 0x42c80000    # 100.0f
-
-    div-float/2addr v4, v5
-
-    add-float/2addr v3, v4
-
-    .line 545
-    iget v4, p3, Landroid/graphics/RectF;->right:F
-
-    cmpg-float v4, v3, v4
-
-    if-gez v4, :cond_51
-
-    .line 546
-    invoke-virtual {p1}, Landroid/graphics/Canvas;->save()I
-
-    move-result v4
-
-    .line 547
-    iget v5, p3, Landroid/graphics/RectF;->top:F
-
-    iget v7, p3, Landroid/graphics/RectF;->right:F
-
-    iget v8, p3, Landroid/graphics/RectF;->bottom:F
-
-    invoke-virtual {p1, v3, v5, v7, v8}, Landroid/graphics/Canvas;->clipRect(FFFF)Z
-
-    .line 548
-    const v5, 0x5effffff
-
-    invoke-static {v5, p5}, Ldev/flexy/controlcenter/Style;->alpha(IF)I
-
-    move-result v5
-
-    invoke-virtual {p2, v5}, Ldev/flexy/controlcenter/CCView;->flat(I)Landroid/graphics/Paint;
-
-    move-result-object v5
-
-    invoke-virtual {p1, p3, v2, v2, v5}, Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V
-
-    .line 549
-    invoke-virtual {p1, v4}, Landroid/graphics/Canvas;->restoreToCount(I)V
-
-    .line 551
-    :cond_51
-    iget v4, p3, Landroid/graphics/RectF;->left:F
-
-    cmpl-float v4, v3, v4
-
-    if-lez v4, :cond_72
-
-    .line 552
-    invoke-virtual {p1}, Landroid/graphics/Canvas;->save()I
-
-    move-result v4
-
-    .line 553
-    iget v5, p3, Landroid/graphics/RectF;->left:F
-
-    iget v7, p3, Landroid/graphics/RectF;->top:F
-
-    iget v8, p3, Landroid/graphics/RectF;->bottom:F
-
-    invoke-virtual {p1, v5, v7, v3, v8}, Landroid/graphics/Canvas;->clipRect(FFFF)Z
-
-    .line 554
-    invoke-static {v0, p5}, Ldev/flexy/controlcenter/Style;->alpha(IF)I
-
-    move-result v0
-
-    invoke-virtual {p2, v0}, Ldev/flexy/controlcenter/CCView;->flat(I)Landroid/graphics/Paint;
-
-    move-result-object v0
-
-    invoke-virtual {p1, p3, v2, v2, v0}, Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V
-
-    .line 555
-    invoke-virtual {p1, v4}, Landroid/graphics/Canvas;->restoreToCount(I)V
-
-    .line 557
-    :cond_72
-    const v0, 0x3ffae148    # 1.96f
-
-    mul-float/2addr v0, v1
-
-    .line 558
-    const v2, 0x40947ae1    # 4.64f
-
-    mul-float/2addr v2, v1
-
-    const/high16 v3, 0x40000000    # 2.0f
-
-    div-float/2addr v2, v3
-
-    .line 559
-    iget v3, p3, Landroid/graphics/RectF;->right:F
-
-    const v4, 0x3fa66666    # 1.3f
-
-    mul-float/2addr v1, v4
-
-    add-float/2addr v1, v3
-
-    .line 560
-    iget-object v3, p0, Ldev/flexy/controlcenter/StatusRow;->nub:Landroid/graphics/RectF;
-
-    sub-float v4, v1, v0
-
-    invoke-virtual {p3}, Landroid/graphics/RectF;->centerY()F
-
-    move-result v5
-
-    sub-float/2addr v5, v2
-
-    add-float/2addr v0, v1
-
-    invoke-virtual {p3}, Landroid/graphics/RectF;->centerY()F
-
-    move-result v1
-
-    add-float/2addr v1, v2
-
-    invoke-virtual {v3, v4, v5, v0, v1}, Landroid/graphics/RectF;->set(FFFF)V
-
-    .line 561
-    iget-object v1, p0, Ldev/flexy/controlcenter/StatusRow;->nub:Landroid/graphics/RectF;
-
-    const/high16 v2, -0x3d4c0000    # -90.0f
-
-    const/high16 v3, 0x43340000    # 180.0f
-
-    const/4 v4, 0x1
-
-    const v0, 0x5effffff
-
-    invoke-static {v0, p5}, Ldev/flexy/controlcenter/Style;->alpha(IF)I
-
-    move-result v0
-
-    invoke-virtual {p2, v0}, Ldev/flexy/controlcenter/CCView;->flat(I)Landroid/graphics/Paint;
-
-    move-result-object v5
-
-    move-object v0, p1
-
-    invoke-virtual/range {v0 .. v5}, Landroid/graphics/Canvas;->drawArc(Landroid/graphics/RectF;FFZLandroid/graphics/Paint;)V
-
-    .line 562
-    iget-boolean v0, p4, Ldev/flexy/controlcenter/Controls$State;->charging:Z
-
-    if-eqz v0, :cond_d2
-
-    .line 563
-    const-string v2, "bolt"
-
-    invoke-virtual {p3}, Landroid/graphics/RectF;->centerX()F
-
-    move-result v3
-
-    invoke-virtual {p3}, Landroid/graphics/RectF;->centerY()F
-
-    move-result v4
-
-    invoke-virtual {p3}, Landroid/graphics/RectF;->height()F
-
-    move-result v0
-
-    const v1, 0x3f933333    # 1.15f
-
-    mul-float v5, v0, v1
-
-    .line 564
-    const/16 v0, 0x2d
-
-    if-le v6, v0, :cond_eb
-
-    const/high16 v0, -0x1000000
-
-    :goto_c9
-    invoke-static {v0, p5}, Ldev/flexy/controlcenter/Style;->alpha(IF)I
-
-    move-result v6
-
-    move-object v0, p2
-
-    move-object v1, p1
-
-    .line 563
-    invoke-virtual/range {v0 .. v6}, Ldev/flexy/controlcenter/CCView;->glyphPx(Landroid/graphics/Canvas;Ljava/lang/String;FFFI)V
-
-    .line 566
-    :cond_d2
     return-void
-
-    .line 540
-    :cond_d3
-    iget v0, p4, Ldev/flexy/controlcenter/Controls$State;->battery:I
-
-    goto/16 :goto_12
-
-    .line 541
-    :cond_d7
-    iget-boolean v0, p4, Ldev/flexy/controlcenter/Controls$State;->powerSave:Z
-
-    if-eqz v0, :cond_df
-
-    const/16 v0, -0x3400
-
-    goto/16 :goto_21
-
-    .line 542
-    :cond_df
-    const/16 v0, 0x14
-
-    if-gt v6, v0, :cond_e8
-
-    const v0, -0xc7c4
-
-    goto/16 :goto_21
-
-    :cond_e8
-    const/4 v0, -0x1
-
-    goto/16 :goto_21
-
-    .line 564
-    :cond_eb
-    const/4 v0, -0x1
-
-    goto :goto_c9
 .end method
 
 .method private drawExtras(Landroid/graphics/Canvas;Ldev/flexy/controlcenter/CCView;FFZZI)F
-    .registers 17
+    .registers 9
 
-    # 2.92: the real status bar's icons already show headphones and the alarm
-    invoke-static {}, Ldev/flexy/controlcenter/SysIcons;->ok()Z
+    # 3.34: StatusBattery.extras draws the alarm and headphones as before, plus the headset's battery
+    invoke-static/range {p1 .. p7}, Ldev/flexy/controlcenter/StatusBattery;->extras(Landroid/graphics/Canvas;Ldev/flexy/controlcenter/CCView;FFZZI)F
 
     move-result v0
 
-    if-eqz v0, :cc_own_extras
-
-    return p3
-
-    :cc_own_extras
-
-    .prologue
-    .line 514
-    invoke-virtual {p2}, Ldev/flexy/controlcenter/CCView;->pt()F
-
-    move-result v8
-
-    .line 516
-    if-eqz p6, :cond_62
-
-    .line 517
-    sget-object v0, Ldev/flexy/controlcenter/StatusRow;->INK_ALARM:[F
-
-    const/4 v1, 0x0
-
-    aget v0, v0, v1
-
-    mul-float v4, v0, v8
-
-    .line 518
-    const-string v1, "status.alarm"
-
-    const/high16 v0, 0x40000000    # 2.0f
-
-    div-float v0, v4, v0
-
-    sub-float v2, p3, v0
-
-    const v0, -0x40c7ae14    # -0.72f
-
-    mul-float/2addr v0, v8
-
-    add-float v3, p4, v0
-
-    sget-object v0, Ldev/flexy/controlcenter/StatusRow;->INK_ALARM:[F
-
-    const/4 v5, 0x1
-
-    aget v0, v0, v5
-
-    mul-float v5, v0, v8
-
-    move-object v0, p1
-
-    move/from16 v6, p7
-
-    invoke-static/range {v0 .. v6}, Ldev/flexy/controlcenter/Glyphs;->drawInkFit(Landroid/graphics/Canvas;Ljava/lang/String;FFFFI)V
-
-    .line 520
-    const v0, 0x40d0a3d7    # 6.52f
-
-    mul-float/2addr v0, v8
-
-    add-float/2addr v0, v4
-
-    sub-float v7, p3, v0
-
-    .line 522
-    :goto_2f
-    if-eqz p5, :cond_60
-
-    .line 523
-    sget-object v0, Ldev/flexy/controlcenter/StatusRow;->INK_HEADPHONES:[F
-
-    const/4 v1, 0x0
-
-    aget v0, v0, v1
-
-    mul-float v4, v0, v8
-
-    .line 524
-    const-string v1, "route.headphones"
-
-    const/high16 v0, 0x40000000    # 2.0f
-
-    div-float v0, v4, v0
-
-    sub-float v2, v7, v0
-
-    const v0, -0x418a3d71    # -0.24f
-
-    mul-float/2addr v0, v8
-
-    add-float v3, p4, v0
-
-    sget-object v0, Ldev/flexy/controlcenter/StatusRow;->INK_HEADPHONES:[F
-
-    const/4 v5, 0x1
-
-    aget v0, v0, v5
-
-    mul-float v5, v0, v8
-
-    move-object v0, p1
-
-    move/from16 v6, p7
-
-    invoke-static/range {v0 .. v6}, Ldev/flexy/controlcenter/Glyphs;->drawInkFit(Landroid/graphics/Canvas;Ljava/lang/String;FFFFI)V
-
-    .line 526
-    const v0, 0x40d0a3d7    # 6.52f
-
-    mul-float/2addr v0, v8
-
-    add-float/2addr v0, v4
-
-    sub-float v0, v7, v0
-
-    .line 528
-    :goto_5a
-    const v1, 0x40d0a3d7    # 6.52f
-
-    mul-float/2addr v1, v8
-
-    add-float/2addr v0, v1
-
     return v0
-
-    :cond_60
-    move v0, v7
-
-    goto :goto_5a
-
-    :cond_62
-    move v7, p3
-
-    goto :goto_2f
 .end method
 
 .method private drawRight(Landroid/graphics/Canvas;Ldev/flexy/controlcenter/CCView;Ldev/flexy/controlcenter/Controls$State;FFFI)F
     .registers 18
-
-    # 2.92: the real status bar's icons (SysIcons) when they can be drawn
-    move/from16 v0, p6
-
-    invoke-static {p1, p2, p4, p5, v0}, Ldev/flexy/controlcenter/SysIcons;->drawRight(Landroid/graphics/Canvas;Ldev/flexy/controlcenter/CCView;FFF)F
-
-    move-result v1
-
-    invoke-static {}, Ldev/flexy/controlcenter/SysIcons;->ok()Z
-
-    move-result v2
-
-    if-eqz v2, :cc_own_right
-
-    return v1
-
-    :cc_own_right
 
     .prologue
     .line 429
@@ -1636,10 +1212,6 @@
     move-object/from16 v0, p3
 
     iget-boolean v1, v0, Ldev/flexy/controlcenter/Controls$State;->wifi:Z
-
-    # 3.09: the Wi-Fi is on the right (the real status bar's icons, SysIcons): not again after the carrier
-    invoke-static {v1}, Ldev/flexy/controlcenter/SysIcons;->leftWifi(Z)Z
-    move-result v1
 
     if-eqz v1, :cond_ba
 
@@ -2353,10 +1925,6 @@
     .line 376
     iget-boolean v1, p0, Ldev/flexy/controlcenter/Controls$State;->wifi:Z
 
-    # 3.09: the Wi-Fi is on the right (the real status bar's icons, SysIcons): not again after the carrier
-    invoke-static {v1}, Ldev/flexy/controlcenter/SysIcons;->leftWifi(Z)Z
-    move-result v1
-
     if-eqz v1, :cond_14
 
     iget-boolean v1, p0, Ldev/flexy/controlcenter/Controls$State;->wifiConnected:Z
@@ -2594,6 +2162,15 @@
     .line 238
     :cond_68
     :goto_68
+    # 3.33: the location arrow left of the right-hand icons while an app uses location
+    move-object/from16 v2, p2
+
+    move-object/from16 v3, p3
+
+    invoke-static {v2, v3, v1, v6, v8}, Ldev/flexy/controlcenter/Privacy;->statusArrow(Landroid/graphics/Canvas;Ldev/flexy/controlcenter/CCView;FFI)F
+
+    move-result v1
+
     const/high16 v2, 0x41200000    # 10.0f
 
     mul-float v2, v2, v36

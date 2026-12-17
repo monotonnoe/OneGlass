@@ -69,9 +69,11 @@ public final class SettingsProvider extends ContentProvider {
         return ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_ONLY);
     }
 
-    /** A font chosen for the lock screen notifications, to System UI only. */
+    /** A font chosen for the lock screen (to System UI) or the search pill (to the launcher). */
     private ParcelFileDescriptor openFont(String which) throws FileNotFoundException {
-        if (!LockScreenDiag.SYSTEMUI.equals(getCallingPackage())) {
+        // 9.37: the search pill's font goes to the launcher, the others to System UI.
+        String to = PillLook.FONT.equals(which) ? Settings.LAUNCHER : LockScreenDiag.SYSTEMUI;
+        if (!to.equals(getCallingPackage())) {
             throw new FileNotFoundException(which);
         }
         File f = fontFile(getContext(), which);
@@ -82,7 +84,7 @@ public final class SettingsProvider extends ContentProvider {
     /** Where the font {@code which} (title or text) is kept, or null for another name. */
     static File fontFile(android.content.Context c, String which) {
         if (!LockFonts.TITLE.equals(which) && !LockFonts.TEXT.equals(which)
-                && !"symbols".equals(which)) return null;
+                && !"symbols".equals(which) && !PillLook.FONT.equals(which)) return null;
         return new File(c.getFilesDir(), "font_" + which);
     }
 

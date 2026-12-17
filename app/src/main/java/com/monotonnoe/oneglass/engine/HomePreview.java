@@ -385,6 +385,13 @@ final class HomePreview extends FrameLayout {
         }
         float pillH = ui.dp(40);
         float pillW = Math.min(w * 0.42f, ui.dp(150));
+        if (PillLook.on()) {
+            // 9.34: iOS's pill around its magnifier and label (see PillLook).
+            android.graphics.Typeface own = PillLook.previewFace(ui.context);
+            big.setTypeface(own != null ? own : ui.semibold);
+            pillW = Math.min(w * 0.6f, PillLook.pillWidth(big,
+                    ui.context.getString(R.string.preview_search), pillH, 1f));
+        }
         float py = h - pad - ui.dp(2) - pillH;
         pill.set(w / 2f - pillW / 2f, py, w / 2f + pillW / 2f, py + pillH);
         mapPicture();
@@ -530,7 +537,7 @@ final class HomePreview extends FrameLayout {
             drawGlass(canvas, 8, this.tmp, Config.corner * this.tmp.width(), Config.glassFolders && z2, min, f, i, z, false);
             drawFolderContent(canvas);
             drawLabel(canvas, this.ui.context.getString(R.string.preview_folder), this.folder);
-            drawGlass(canvas, 9, this.pill, this.pill.height() / 2.0f, Config.glassSearch && z2, (0.215f * Config.lensHeight) / 0.09f, (0.405f * Config.lensAmount) / 0.46f, i, z, true);
+            drawGlass(canvas, 9, this.pill, this.pill.height() / 2.0f, Config.glassSearch && z2, Math.min(0.5f, Config.dockLensHeight), Config.dockLens, i, z, true);
             drawPillContent(canvas);
         }
     }
@@ -539,7 +546,7 @@ final class HomePreview extends FrameLayout {
         if (Config.iosWidgetCorners) {
             return Math.min(Math.min(widget.width(), widget.height()) / 2f,
                     WidgetCorners.radius(widget.width(), widget.height(), new int[]{2, 2})
-                            * 1.24f);
+                            * WidgetCorners.CIRCLE);
         }
         return ui.dp(26);
     }
@@ -577,8 +584,9 @@ final class HomePreview extends FrameLayout {
         this.samples[i].iosLook = !z3;
         this.samples[i].iosPill = false;
         this.samples[i].lensK = i == 0 ? 1.73f : 0.0f;
-        this.samples[i].cornerN = (i == 0 || z3) ? 0.0f : 2.61f;
-        this.samples[i].cornerK = (i == 0 || z3) ? 1.0f : 1.238f;
+        boolean iosWidget = i == 0 && !z3 && Config.iosWidgetCorners;
+        this.samples[i].cornerN = iosWidget ? WidgetCorners.N : (i == 0 || z3) ? 0.0f : 2.61f;
+        this.samples[i].cornerK = iosWidget ? 1f / WidgetCorners.CIRCLE : (i == 0 || z3) ? 1.0f : 1.238f;
         this.samples[i].lift = 0.0f;
         this.samples[i].gain = 1.0f;
         int i8 = Settings.tintColor;
@@ -589,12 +597,16 @@ final class HomePreview extends FrameLayout {
             i5 = 0;
             i6 = 0;
         } else if (z3 && (i8 == 0 || !coloured(i8))) {
-            float min = Math.min(2.0f, i2 / 38.0f);
+            // 9.36: as the Home screen's pill (SearchGlass): the dock platter's glass in
+            // iOS's continuous capsule, whatever the glass opacity.
+            float milk = Math.max(0f, Math.min(1f, Config.dockMilk * (z2 ? 1f : 0.45f)));
             this.samples[i].iosLook = true;
-            this.samples[i].iosPill = true;
-            this.samples[i].gain = 1.0f - (0.04000002f * min);
-            this.samples[i].lift = (z2 ? 0.051f : 0.02f) * min;
-            this.samples[i].lensK = 1.8f;
+            this.samples[i].iosPill = false;
+            this.samples[i].cornerN = LiquidGlass.IOS_PILL_CORNER_N;
+            this.samples[i].cornerK = 1.0f;
+            this.samples[i].gain = Config.dockTrayGain * (1f - milk);
+            this.samples[i].lift = milk;
+            this.samples[i].lensK = LiquidGlass.IOS_LENS_K;
             i5 = i4;
             i6 = 0;
         } else if (z3 || !IconBlur.isWhiteVeil(i3)) {
@@ -781,6 +793,14 @@ final class HomePreview extends FrameLayout {
         int color = 0xFFFFFFFF;
         String s = ui.context.getString(R.string.preview_search);
         big.setTypeface(ui.semibold);
+        if (PillLook.on()) {
+            big.clearShadowLayer();
+            android.graphics.Typeface own = PillLook.previewFace(ui.context);
+            if (own != null) big.setTypeface(own);
+            PillLook.drawContent(c, big, s, pill.left, pill.top, pill.width(), pill.height(),
+                    1f, PillLook.inkAlpha());
+            return;
+        }
         big.setTextSize(ui.sp(15f));
         big.setColor(color);
         big.setShadowLayer(ui.dp(2f), 0f, ui.dp(0.5f), 0x33000000);

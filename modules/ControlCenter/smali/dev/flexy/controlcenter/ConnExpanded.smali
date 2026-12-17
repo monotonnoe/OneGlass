@@ -62,7 +62,9 @@
 
 .field static final TILE_LOOK:Ldev/flexy/controlcenter/Glass$Look;
 
-.field static final TILE_R:F = 28.0f
+.field static final ROW_LOOK:Ldev/flexy/controlcenter/Glass$Look;
+
+.field static final TILE_R:F = 29.83f
 
 .field static final TILE_STATE_UP:F = 22.0f
 
@@ -160,6 +162,14 @@
     move-result-object v0
 
     sput-object v0, Ldev/flexy/controlcenter/ConnExpanded;->TILE_LOOK:Ldev/flexy/controlcenter/Glass$Look;
+
+    invoke-static {}, Ldev/flexy/controlcenter/Glass$Look;->connPill()Ldev/flexy/controlcenter/Glass$Look;
+
+    move-result-object v0
+
+    iput-boolean v5, v0, Ldev/flexy/controlcenter/Glass$Look;->eraseExact:Z
+
+    sput-object v0, Ldev/flexy/controlcenter/ConnExpanded;->ROW_LOOK:Ldev/flexy/controlcenter/Glass$Look;
 
     .line 153
     const/16 v0, 0x8
@@ -779,6 +789,12 @@
 
     iget-boolean v1, v0, Ldev/flexy/controlcenter/ConnExpanded$Item;->tile:Z
 
+    if-nez v1, :row_look_done
+
+    sget-object v3, Ldev/flexy/controlcenter/ConnExpanded;->ROW_LOOK:Ldev/flexy/controlcenter/Glass$Look;
+
+    :row_look_done
+
     if-eqz v1, :cond_b6
 
     move-object/from16 v0, p3
@@ -792,9 +808,9 @@
     move-result v5
 
     :cond_b6
-    move-object/from16 v0, p3
+    const/4 v6, 0x1
 
-    iget-boolean v6, v0, Ldev/flexy/controlcenter/ConnExpanded$Item;->tile:Z
+    sput-boolean v6, Ldev/flexy/controlcenter/Capsule;->exact:Z
 
     move-object/from16 v0, p3
 
@@ -805,6 +821,10 @@
     move-object/from16 v2, p1
 
     invoke-virtual/range {v1 .. v8}, Ldev/flexy/controlcenter/CCView;->glass(Landroid/graphics/Canvas;Ldev/flexy/controlcenter/Glass$Look;Landroid/graphics/RectF;FZFLdev/flexy/controlcenter/Glass$Press;)V
+
+    const/4 v0, 0x0
+
+    sput-boolean v0, Ldev/flexy/controlcenter/Capsule;->exact:Z
 
     .line 507
     move-object/from16 v0, p3
@@ -1959,7 +1979,7 @@
 
     if-eqz v2, :cond_43
 
-    const/high16 v2, 0x41e00000    # 28.0f
+    const v2, 0x41eea3d7    # 29.83f
 
     iget-object v3, p0, Ldev/flexy/controlcenter/ConnExpanded;->cc:Ldev/flexy/controlcenter/CCView;
 
@@ -2440,7 +2460,7 @@
 
     .prologue
     .line 147
-    invoke-static {}, Ldev/flexy/controlcenter/Glass$Look;->module()Ldev/flexy/controlcenter/Glass$Look;
+    invoke-static {}, Ldev/flexy/controlcenter/Glass$Look;->conn()Ldev/flexy/controlcenter/Glass$Look;
 
     move-result-object v0
 
@@ -2839,7 +2859,7 @@
     invoke-virtual {v10, v3, v2, v5, v4}, Landroid/graphics/RectF;->set(FFFF)V
 
     .line 317
-    const/high16 v4, 0x41e00000    # 28.0f
+    const v4, 0x41eea3d7    # 29.83f
 
     mul-float/2addr v4, v7
 
@@ -2955,7 +2975,7 @@
 
     if-eqz v6, :cond_14e
 
-    const/high16 v6, 0x41e00000    # 28.0f
+    const v6, 0x41eea3d7    # 29.83f
 
     mul-float/2addr v6, v7
 

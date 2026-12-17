@@ -245,4 +245,7 @@
     <string name="clock_bridge_sub">Трафаретный шрифт часов режет цифры на части; стекло заполняет вырезы, и каждая цифра становится одним куском стекла.</string>
     <string name="clock_highlight_label">Блик</string>
     <string name="clock_blur_label">Матовость</string>
+    <string name="pill_font">Шрифт капсулы поиска</string>
+    <string name="pill_font_weight">Толщина шрифта капсулы</string>
+    <string name="pill_font_default">Капсула: шрифт по умолчанию</string>
 </resources>

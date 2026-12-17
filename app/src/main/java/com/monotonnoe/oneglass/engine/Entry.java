@@ -80,6 +80,7 @@ public final class Entry implements IXposedHookLoadPackage {
                 Settings.loadLocal(file);
                 resetIconCacheIfStale(file);
                 hookBadges();
+                hookShortcutBadge(loadPackageParam.classLoader);
                 BadgeColors.install(loadPackageParam.classLoader);
                 if (Config.glassIcons) {
                     hookIconFactory(loadPackageParam.classLoader);
@@ -204,6 +205,41 @@ public final class Entry implements IXposedHookLoadPackage {
             XLog.i("badge hooks: " + n + names);
         } catch (Throwable t) {
             XLog.e("badge hooks", t);
+        }
+    }
+
+    /**
+     * 9.29: One UI Home 8.5 badges the icons of Secure Folder's apps (and work apps) itself, not
+     * through the package manager: AppShortcutBadge draws the picture it builds, then its
+     * drawSmallIcon(Canvas) paints the small folder in the corner (BadgeType.getBadgeIcon, 0.444
+     * of the icon). With "hide badges" that corner is not painted.
+     */
+    private static void hookShortcutBadge(ClassLoader cl) {
+        try {
+            Class<?> c = Class.forName("com.honeyspace.ui.common.iconview.AppShortcutBadge", false, cl);
+            Set<?> h = XposedBridge.hookAllMethods(c, "drawSmallIcon",
+                    SafeHook.before("shortcut badge", p -> {
+                        if (Config.hideBadges) p.setResult(null);
+                    }));
+            int n = h == null ? 0 : h.size();
+            // 9.30: drawSmallIcon is private and small enough for ART to compile into its caller,
+            // where a hook on it is never reached. The picture it draws comes from the badge
+            // type's getBadgeIcon (a virtual call on the enum's subclass): an empty one there.
+            for (String type : new String[]{"SECURE_FOLDER", "WORK_APP"}) {
+                try {
+                    Class<?> k = Class.forName(c.getName() + "$BadgeType$" + type, false, cl);
+                    Set<?> g = XposedBridge.hookAllMethods(k, "getBadgeIcon",
+                            SafeHook.before("shortcut badge " + type, p -> {
+                                if (Config.hideBadges) p.setResult(new android.graphics.drawable.ColorDrawable(0));
+                            }));
+                    n += g == null ? 0 : g.size();
+                } catch (Throwable t) {
+                    XLog.e("shortcut badge " + type, t);
+                }
+            }
+            XLog.i("shortcut badge hooks: " + n);
+        } catch (Throwable t) {
+            XLog.e("shortcut badge", t);
         }
     }
 

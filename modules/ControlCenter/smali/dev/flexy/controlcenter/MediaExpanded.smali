@@ -1207,9 +1207,26 @@
 .end method
 
 .method drawContent(Landroid/graphics/Canvas;Ldev/flexy/controlcenter/CCView;F)V
-    .registers 7
+    .registers 13
 
     .prologue
+    # 3.38: the cover's even tint under the expanded player, as on the large tile
+    move-object v3, p1
+
+    iget-object v4, p0, Ldev/flexy/controlcenter/MediaExpanded;->rect:Landroid/graphics/RectF;
+
+    iget-object v5, p0, Ldev/flexy/controlcenter/MediaExpanded;->to:Landroid/graphics/RectF;
+
+    iget v6, p0, Ldev/flexy/controlcenter/Panel;->radius:F
+
+    move v7, p3
+
+    iget-object v8, p0, Ldev/flexy/controlcenter/MediaExpanded;->player:Ldev/flexy/controlcenter/MediaPlayer;
+
+    iget-object v8, v8, Ldev/flexy/controlcenter/MediaPlayer;->art:Landroid/graphics/RectF;
+
+    invoke-static/range {v3 .. v8}, Ldev/flexy/controlcenter/ArtGlow;->drawPanel(Landroid/graphics/Canvas;Landroid/graphics/RectF;Landroid/graphics/RectF;FFLandroid/graphics/RectF;)V
+
     .line 210
     invoke-virtual {p1}, Landroid/graphics/Canvas;->save()I
 

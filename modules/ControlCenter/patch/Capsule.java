@@ -18,6 +18,19 @@ final class Capsule {
     static final float N = 2.15f;
     private static final int STEPS = 24;
 
+    /**
+     * Added (3.27): while set, continuous shapes are Apple's own curve, not a superellipse fit.
+     * The fills take {@link ContinuousCorners} as it is (a capsule: the long sides extended, the
+     * ends not; a rounded rectangle: both sides extended), and the shaders get corner n = -1
+     * (capsule) or -2 (rounded rectangle, sides at least 4 r): sdRound then adds to the plain
+     * round shape the curve's own departure from it, -1.6089 % of r at 82.45 degrees from the
+     * side's normal, as a two-sided Gaussian (widths 0.22127 and 0.17801 rad; error under
+     * 0.0006 r). Measured on the user's iOS connectivity panel: tiles and rows fit this curve
+     * with r 29.67 pt and h/2 (rms 0.37 and 0.39 px at 3x; circles 0.55, the superellipse fits
+     * 0.46 and 0.50). ConnExpanded and the connectivity page (ConnectivityModule.drawList, 3.28) set it around their glass calls only.
+     */
+    static boolean exact;
+
     private Capsule() {
     }
 
@@ -32,7 +45,9 @@ final class Capsule {
         float rr = Math.max(0f, Math.min(r, half));
         float a = rr;
         float n = 2f;
-        if (continuous && rr > 0f) {
+        if (exact && continuous && rr > 0f && (capsule(w, h, rr) || half >= 2f * rr)) {
+            n = capsule(w, h, rr) ? -1f : -2f;
+        } else if (continuous && rr > 0f) {
             if (capsule(w, h, rr)) {
                 a = Math.min(rr * LONG, 0.5f * Math.max(w, h));
                 n = N;
@@ -49,6 +64,9 @@ final class Capsule {
 
     /** As ContinuousCorners.path, with iOS's ends for a capsule. */
     static Path path(Path p, RectF b, float r) {
+        if (exact) {
+            return ContinuousCorners.path(p, b, r);
+        }
         float w = b.width();
         float h = b.height();
         if (!capsule(w, h, Math.min(r, 0.5f * Math.min(w, h)))) {

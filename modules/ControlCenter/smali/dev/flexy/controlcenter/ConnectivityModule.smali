@@ -1545,7 +1545,17 @@
     div-float v7, v3, v4
 
     .line 599
-    sget-object v5, Ldev/flexy/controlcenter/CCView;->LOOK_MODULE:Ldev/flexy/controlcenter/Glass$Look;
+    invoke-static {}, Ldev/flexy/controlcenter/Glass$Look;->connShared()Ldev/flexy/controlcenter/Glass$Look;
+
+    move-result-object v5
+
+    if-nez v8, :conn_tile_look
+
+    invoke-static {}, Ldev/flexy/controlcenter/Glass$Look;->connPillShared()Ldev/flexy/controlcenter/Glass$Look;
+
+    move-result-object v5
+
+    :conn_tile_look
 
     move-object/from16 v0, p0
 
@@ -1554,15 +1564,19 @@
     .line 600
     if-eqz v8, :cond_8c
 
-    const v3, 0x41e2cccd    # 28.35f
+    const v3, 0x3ec92f6f    # 0.39294f: r = 0.19647 of the tile's side, as iOS (3.28)
 
-    mul-float v3, v3, v28
+    mul-float v3, v3, v7
 
     invoke-static {v3, v7}, Ljava/lang/Math;->min(FF)F
 
     move-result v7
 
     :cond_8c
+    const/4 v8, 0x1
+
+    sput-boolean v8, Ldev/flexy/controlcenter/Capsule;->exact:Z
+
     const/4 v10, 0x0
 
     move-object/from16 v3, p2
@@ -1573,6 +1587,14 @@
 
     .line 599
     invoke-virtual/range {v3 .. v10}, Ldev/flexy/controlcenter/CCView;->glass(Landroid/graphics/Canvas;Ldev/flexy/controlcenter/Glass$Look;Landroid/graphics/RectF;FZFLdev/flexy/controlcenter/Glass$Press;)V
+
+    const/4 v8, 0x0
+
+    sput-boolean v8, Ldev/flexy/controlcenter/Capsule;->exact:Z
+
+    invoke-static {v15}, Ldev/flexy/controlcenter/ConnectivityModule;->isTile(Ljava/lang/String;)Z
+
+    move-result v8
 
     .line 601
     const/4 v3, 0x0

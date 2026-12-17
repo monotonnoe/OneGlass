@@ -42,6 +42,8 @@ final class Settings {
     static final String KEY_TINT_COLOR = "tint_color";
     /** Broadcast extra: the picture for live wallpapers was chosen or removed. */
     static final String KEY_PICTURE = "picture";
+    /** 9.37: the search pill's font file changed (PillLook reads it again). */
+    static final String KEY_PILL_FONT = "pill_font";
     /** What the launcher's liquid glass is doing, reported back to the settings screen. */
     static final String KEY_STATUS = "glass_status";
     /**
@@ -54,10 +56,10 @@ final class Settings {
      * Liquid glass tuning, applied instantly: blur, lens band and pull (percent of the glass
      * size), saturation (percent), and the depth effect, folders and widgets switches (0/1).
      */
-    static final String[] GLASS_KEYS = {"glass_blur", "lens_height", "lens_amount", "glass_saturation", "lens_depth", "glass_folders", "glass_widgets", "glass_drawer", "drawer_blur", "glass_search", "search_gray", "glass_clock", "clock_refraction", "clock_tint", "clock_blur", "clock_saturation", "clock_frost", "clock_bevel", "clock_highlight", "drawer_lens_height", "drawer_lens_amount", "drawer_saturation", "drawer_tint", "glass_open_folder", "folder_blur", "glass_folder_panel", "folder_panel_tint", "folder_panel_lens", "search_blur", "search_saturation", "search_lens", "widget_ios_corners", "glass_rim", "glass_hairline", "clock_ios27", "clock_ios27_layer", "clock_rim", "clock_hairline", "gallery_glare", "gallery_look", "gallery_spatial", "gallery_light", "pack_peel", "hide_badges", "load_readout", "lock_notif_glass", "lock_notif_radius", "lock_notif_shade", "lock_notif_blur", "lock_notif_rim", "lock_notif_hairline", "lock_notif_glow", "lock_notif_refraction", "lock_notif_sheen", "lock_notif_style", "lock_notif_rim_color", "lock_notif_rings", "lock_notif_band", "lock_notif_corner_shadow", "lock_notif_border", "lock_notif_border_color", "lock_notif_bottom", "lock_hide_fp_icon", "lock_notif_pile", "glass_light", "glass_condense", "folder_morph", "clock_ios26", "clock_font", "dock_tray", "dock_size", "glyph_tint", "glass_luminance", "lock_left_symbol", "lock_right_symbol", "glass_milk", "dock_milk", "ios_badges", "ios_status_bar", "ios_status_bar_always", "dock_blur", "dock_lens", "dock_lens_height", "dock_saturation", "dock_rim", "dock_hairline", "home_parallax", "clock_brightness", "clock_candy_refraction", "clock_candy_lift", "clock_candy_blur", "clock_candy_saturation", "clock_candy_depth", "clock_candy_lens", "clock_candy_rim", "clock_glass_brightness", "clock_glass_refraction", "clock_glass_light", "clock_glass_frost", "clock_glass_saturation", "clock_glass_ring", "clock_glass_lens", "clock_glass_rim", "clock_glass_bridge", "clock_glass_tint", "clock_glass_tint_amount"};
-    static final int[] GLASS_DEFAULTS = {1, 9, 46, 100, 1, 1, 1, 1, 30, 1, 39, 1, 163, 10, 1, 95, 20, 14, 5, 22, 40, 150, 0, 0, 30, 1, 20, 6, 51, 35, 40, 1, 100, 100, 1, 49, 93, 58, 14, 2, 1, 150, 0, 1, 0, 1, 24, 15, 6, 50, 0, 0, 60, 0, 2, 0, 1, 8, 30, 0, 3, 1, 1, 1, 0, 1, 1, 1, 0, 1, 0, 1, 100, 0, 0, 0, 6, 1, 1, 0, 1, 48, 16, 100, 50, 50, 1, 100, 100, 24, 6, 100, 100, 15, 100, 100, 100, 29, 50, 141, 100, 28, 100, 1, 0, 60};
-    static final int[] GLASS_MIN = {0, 0, 0, 50, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 0, 0, 0, 50, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 40, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 50, 0, 0, 0, 50, 0, 0, 0, 0, 0, 5, 0, 50, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0};
-    static final int[] GLASS_MAX = {20, 50, 100, 250, 1, 1, 1, 1, 60, 1, 100, 1, 200, 100, 40, 200, 100, 80, 150, 50, 100, 250, 100, 1, 60, 1, 100, 30, 60, 150, 100, 1, 100, 100, 1, 100, 100, 100, 100, 2, 1, 400, 1, 1, 1, 1, 30, 40, 60, 100, 100, 100, 100, 100, 2, 5, 6, 20, 30, 30, 5, 1, 1, 1, 100, 1, 1, 1, 1, 1, 2, 1, 100, 99, 99, 60, 100, 1, 1, 1, 100, 100, 50, 250, 100, 100, 1, 200, 200, 100, 40, 250, 100, 80, 150, 150, 300, 100, 150, 250, 200, 60, 200, 1, 16777215, 100};
+    static final String[] GLASS_KEYS = {"glass_blur", "lens_height", "lens_amount", "glass_saturation", "lens_depth", "glass_folders", "glass_widgets", "glass_drawer", "drawer_blur", "glass_search", "search_gray", "glass_clock", "clock_refraction", "clock_tint", "clock_blur", "clock_saturation", "clock_frost", "clock_bevel", "clock_highlight", "drawer_lens_height", "drawer_lens_amount", "drawer_saturation", "drawer_tint", "glass_open_folder", "folder_blur", "glass_folder_panel", "folder_panel_tint", "folder_panel_lens", "search_blur", "search_saturation", "search_lens", "widget_ios_corners", "glass_rim", "glass_hairline", "clock_ios27", "clock_ios27_layer", "clock_rim", "clock_hairline", "gallery_glare", "gallery_look", "gallery_spatial", "gallery_light", "pack_peel", "hide_badges", "load_readout", "lock_notif_glass", "lock_notif_radius", "lock_notif_shade", "lock_notif_blur", "lock_notif_rim", "lock_notif_hairline", "lock_notif_glow", "lock_notif_refraction", "lock_notif_sheen", "lock_notif_style", "lock_notif_rim_color", "lock_notif_rings", "lock_notif_band", "lock_notif_corner_shadow", "lock_notif_border", "lock_notif_border_color", "lock_notif_bottom", "lock_hide_fp_icon", "lock_notif_pile", "glass_light", "glass_condense", "folder_morph", "clock_ios26", "clock_font", "dock_tray", "dock_size", "glyph_tint", "glass_luminance", "lock_left_symbol", "lock_right_symbol", "glass_milk", "dock_milk", "ios_badges", "ios_status_bar", "ios_status_bar_always", "dock_blur", "dock_lens", "dock_lens_height", "dock_saturation", "dock_rim", "dock_hairline", "home_parallax", "clock_brightness", "clock_candy_refraction", "clock_candy_lift", "clock_candy_blur", "clock_candy_saturation", "clock_candy_depth", "clock_candy_lens", "clock_candy_rim", "clock_glass_brightness", "clock_glass_refraction", "clock_glass_light", "clock_glass_frost", "clock_glass_saturation", "clock_glass_ring", "clock_glass_lens", "clock_glass_rim", "clock_glass_bridge", "clock_glass_tint", "clock_glass_tint_amount", "pill_font_weight"};
+    static final int[] GLASS_DEFAULTS = {1, 9, 46, 100, 1, 1, 1, 1, 30, 1, 39, 1, 163, 10, 1, 95, 20, 14, 5, 22, 40, 150, 0, 0, 30, 1, 20, 6, 51, 35, 40, 1, 100, 100, 1, 49, 93, 58, 14, 2, 1, 150, 0, 1, 0, 1, 24, 15, 6, 50, 0, 0, 60, 0, 2, 0, 1, 8, 30, 0, 3, 1, 1, 1, 0, 1, 1, 1, 0, 1, 0, 1, 100, 0, 0, 0, 6, 1, 1, 0, 1, 48, 16, 100, 50, 50, 1, 100, 100, 24, 6, 100, 100, 15, 100, 100, 100, 29, 50, 141, 100, 28, 100, 1, 0, 60, 590};
+    static final int[] GLASS_MIN = {0, 0, 0, 50, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 0, 0, 0, 50, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 40, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 50, 0, 0, 0, 50, 0, 0, 0, 0, 0, 5, 0, 50, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0, 100};
+    static final int[] GLASS_MAX = {20, 50, 100, 250, 1, 1, 1, 1, 60, 1, 100, 1, 200, 100, 40, 200, 100, 80, 150, 50, 100, 250, 100, 1, 60, 1, 100, 30, 60, 150, 100, 1, 100, 100, 1, 100, 100, 100, 100, 2, 1, 400, 1, 1, 1, 1, 30, 40, 60, 100, 100, 100, 100, 100, 2, 5, 6, 20, 30, 30, 5, 1, 1, 1, 100, 1, 1, 1, 1, 1, 2, 1, 100, 99, 99, 60, 100, 1, 1, 1, 100, 100, 50, 250, 100, 100, 1, 200, 200, 100, 40, 250, 100, 80, 150, 150, 300, 100, 150, 250, 200, 60, 200, 1, 16777215, 100, 900};
     static final int GLASS_BLUR = 0;
     static final int LENS_HEIGHT = 1;
     static final int LENS_AMOUNT = 2;
@@ -136,6 +138,8 @@ final class Settings {
     /** The lock screen clock as iOS 26's glass, and in the font chosen for the cards. */
     static final int CLOCK_IOS26 = 67;
     static final int CLOCK_FONT = 68;
+    /** 9.37: the weight the search pill's own font is drawn at (its wght axis). */
+    static final int PILL_FONT_WEIGHT = 106;
     static final int DOCK_TRAY = 69;
     static final int DOCK_SIZE = 70;
     static final int GLYPH_TINT = 71;
@@ -472,6 +476,10 @@ final class Settings {
                     LiquidGlass.reload();
                     return;
                 }
+                if (intent.hasExtra(KEY_PILL_FONT)) {
+                    PillLook.reloadFont();
+                    return;
+                }
                 int[] g = glass.clone();
                 for (int i = 0; i < GLASS_KEYS.length; i++) {
                     g[i] = intent.getIntExtra(GLASS_KEYS[i], g[i]);
@@ -673,6 +681,10 @@ final class Settings {
         Config.folderMorph = glass[FOLDER_MORPH] != 0;
         Config.clockIos26 = glass[CLOCK_IOS26] != 0;
         Config.clockFont = glass[CLOCK_FONT] != 0;
+        if (Config.pillFontWeight != glass[PILL_FONT_WEIGHT]) {
+            Config.pillFontWeight = glass[PILL_FONT_WEIGHT];
+            PillLook.reloadFont();
+        }
         Config.dockTray = glass[DOCK_TRAY] != 0;
         Config.dockSize = Math.max(0, Math.min(2, glass[DOCK_SIZE]));
         Config.glyphTint = glass[GLYPH_TINT] != 0;

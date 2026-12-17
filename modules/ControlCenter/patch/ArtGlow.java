@@ -3,6 +3,7 @@ package dev.flexy.controlcenter;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.LinearGradient;
 import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.Path;
@@ -16,6 +17,14 @@ import android.graphics.Shader;
  * toward the cover's mean colour by 0.65 at most, in an elliptic Gaussian centred at 25 % of
  * the tile's width and 15 % of its height (by the cover), 0.45 of its width by 0.40 of its
  * height to 1/e. Drawn over the tile's glass, under its contents.
+ * <p>3.36: the large player, whose cover fills the tile but for a 25 pt margin, gets an even
+ * tint instead (the Gaussian left a grey strip along the cover's far sides and round its lower
+ * corners): the cover's colour at 0.6 down to 25 pt below the cover, then fading out over the
+ * controls by a half Gaussian.
+ * <p>3.38: that tint reaches the glass's very edge (it stopped 0.4 % short of it, a grey ring
+ * along the edge and round the corners), is stronger (0.7, the background showed through in
+ * patches), and the expanded player (opened by a long press, MediaExpanded) gets it too.
+ * <p>3.39: the small tiles' glow too reaches the glass's edge (the same grey ring).
  */
 final class ArtGlow {
     private static final float CX = 0.25f;
@@ -34,8 +43,82 @@ final class ArtGlow {
     private static final Matrix M = new Matrix();
     private static RadialGradient shader;
     private static int shaderColour;
+    private static final float EVEN = 0.7f;
+    private static final RectF ART = new RectF();
+    private static LinearGradient even;
+    private static int evenColour;
+    private static float evenTop = Float.NaN;
+    private static float evenFull = Float.NaN;
+    private static float evenEnd = Float.NaN;
 
     private ArtGlow() {
+    }
+
+    /**
+     * MediaExpanded.drawContent: the expanded player's panel {@code rect} (laid out at {@code to},
+     * its cover {@code art} there), corner {@code radius}, at the content's {@code alpha}.
+     */
+    static void drawPanel(Canvas c, RectF rect, RectF to, float radius, float alpha, RectF art) {
+        try {
+            if (rect == null || to == null || art == null || rect.isEmpty()) return;
+            float dx = rect.centerX() - to.centerX();
+            float dy = rect.top - to.top;
+            ART.set(art.left + dx, art.top + dy, art.right + dx, art.bottom + dy);
+            float r = Math.min(radius, Math.min(rect.width(), rect.height()) / 2f);
+            draw(c, rect, r, alpha, ART);
+        } catch (Throwable t) {
+            // no glow
+        }
+    }
+
+    /** As below; {@code art} is the player's cover: a large one gets the even tint round it. */
+    static void draw(Canvas c, RectF tile, float r, float alpha, RectF art) {
+        if (art == null || tile == null || art.isEmpty() || art.width() < 0.5f * tile.width()) {
+            draw(c, tile, r, alpha);
+            return;
+        }
+        try {
+            if (tile.isEmpty() || alpha <= 0.001f) return;
+            Bitmap bmp = Media.art();
+            if (bmp == null || bmp.isRecycled()) return;
+            int col = colourOf(bmp);
+            float m = Math.max(0f, art.left - tile.left);
+            float full = Math.min(tile.bottom, art.bottom + m);
+            float end = Math.min(tile.bottom + 1f, full + Math.max(2f * m, 0.5f * art.height()));
+            if (end <= full) end = full + 1f;
+            if (even == null || evenColour != col || evenTop != tile.top || evenFull != full
+                    || evenEnd != end) {
+                int n = 8;
+                int[] cols = new int[n + 2];
+                float[] pos = new float[n + 2];
+                float span = end - tile.top;
+                cols[0] = Color.argb(Math.round(255f * EVEN), Color.red(col), Color.green(col), Color.blue(col));
+                pos[0] = 0f;
+                for (int i = 0; i <= n; i++) {
+                    float k = i / (float) n;
+                    float w = i == n ? 0f : (float) Math.exp(-4.0 * k * k);
+                    cols[i + 1] = Color.argb(Math.round(255f * EVEN * w), Color.red(col),
+                            Color.green(col), Color.blue(col));
+                    pos[i + 1] = (full - tile.top + k * (end - full)) / span;
+                }
+                even = new LinearGradient(0f, tile.top, 0f, end, cols, pos, Shader.TileMode.CLAMP);
+                evenColour = col;
+                evenTop = tile.top;
+                evenFull = full;
+                evenEnd = end;
+            }
+            PAINT.setShader(even);
+            PAINT.setAlpha(Math.round(255f * Math.min(1f, alpha)));
+            int save = c.save();
+            // to the glass's own edge, under its dark hairline: no grey ring left inside it
+            IN.set(tile);
+            Capsule.path(CLIP, IN, Math.max(0f, r));
+            c.clipPath(CLIP);
+            c.drawRect(tile, PAINT);
+            c.restoreToCount(save);
+        } catch (Throwable t) {
+            // no glow
+        }
     }
 
     /** The glow over {@code tile} (its glass's corner radius {@code r}), at the tile's {@code alpha}. */
@@ -68,11 +151,11 @@ final class ArtGlow {
             PAINT.setShader(shader);
             PAINT.setAlpha(Math.round(255f * Math.min(1f, alpha)));
             int save = c.save();
-            float in = Math.min(w, h) * 0.004f;
             // 3.17: the glass's own outline (its continuous corner, at its radius): a plain
             // round rect stood out past the glass along the edges and fell short at the corner.
-            IN.set(tile.left + in, tile.top + in, tile.right - in, tile.bottom - in);
-            Capsule.path(CLIP, IN, Math.max(0f, r - in));
+            // 3.39: right on that outline, no inset (it left a grey ring along the edge).
+            IN.set(tile);
+            Capsule.path(CLIP, IN, Math.max(0f, r));
             c.clipPath(CLIP);
             c.drawRect(tile, PAINT);
             c.restoreToCount(save);
