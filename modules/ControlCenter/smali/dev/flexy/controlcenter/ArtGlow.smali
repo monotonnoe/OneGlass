@@ -4,13 +4,15 @@
 
 
 # static fields
+.field private static final ART:Landroid/graphics/RectF;
+
 .field private static final CLIP:Landroid/graphics/Path;
 
 .field private static final CX:F = 0.25f
 
 .field private static final CY:F = 0.15f
 
-.field private static final EVEN:F = 0.6f
+.field private static final EVEN:F = 0.7f
 
 .field private static final IN:Landroid/graphics/RectF;
 
@@ -49,16 +51,16 @@
 .method static constructor <clinit>()V
     .registers 2
 
-    .line 32
+    .line 35
     const/16 v0, 0xa
 
     new-array v0, v0, [F
 
-    fill-array-data v0, :array_30
+    fill-array-data v0, :array_36
 
     sput-object v0, Ldev/flexy/controlcenter/ArtGlow;->STOPS:[F
 
-    .line 36
+    .line 39
     new-instance v0, Landroid/graphics/Paint;
 
     const/4 v1, 0x1
@@ -67,43 +69,48 @@
 
     sput-object v0, Ldev/flexy/controlcenter/ArtGlow;->PAINT:Landroid/graphics/Paint;
 
-    .line 37
+    .line 40
     new-instance v0, Landroid/graphics/Path;
 
     invoke-direct {v0}, Landroid/graphics/Path;-><init>()V
 
     sput-object v0, Ldev/flexy/controlcenter/ArtGlow;->CLIP:Landroid/graphics/Path;
 
-    .line 38
+    .line 41
     new-instance v0, Landroid/graphics/RectF;
 
     invoke-direct {v0}, Landroid/graphics/RectF;-><init>()V
 
     sput-object v0, Ldev/flexy/controlcenter/ArtGlow;->IN:Landroid/graphics/RectF;
 
-    .line 39
+    .line 42
     new-instance v0, Landroid/graphics/Matrix;
 
     invoke-direct {v0}, Landroid/graphics/Matrix;-><init>()V
 
     sput-object v0, Ldev/flexy/controlcenter/ArtGlow;->M:Landroid/graphics/Matrix;
 
-    .line 45
+    .line 46
+    new-instance v0, Landroid/graphics/RectF;
+
+    invoke-direct {v0}, Landroid/graphics/RectF;-><init>()V
+
+    sput-object v0, Ldev/flexy/controlcenter/ArtGlow;->ART:Landroid/graphics/RectF;
+
+    .line 49
     const/high16 v0, 0x7fc00000    # Float.NaN
 
     sput v0, Ldev/flexy/controlcenter/ArtGlow;->evenTop:F
 
-    .line 46
+    .line 50
     sput v0, Ldev/flexy/controlcenter/ArtGlow;->evenFull:F
 
-    .line 47
+    .line 51
     sput v0, Ldev/flexy/controlcenter/ArtGlow;->evenEnd:F
 
     return-void
 
-    nop
-
-    :array_30
+    :array_36
     .array-data 4
         0x0
         0x3e800000    # 0.25f
@@ -121,17 +128,17 @@
 .method private constructor <init>()V
     .registers 1
 
-    .line 49
+    .line 53
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    .line 50
+    .line 54
     return-void
 .end method
 
 .method private static colourOf(Landroid/graphics/Bitmap;)I
     .registers 16
 
-    .line 147
+    .line 168
     sget-object v0, Ldev/flexy/controlcenter/ArtGlow;->colourOf:Landroid/graphics/Bitmap;
 
     if-ne p0, v0, :cond_7
@@ -140,20 +147,20 @@
 
     return p0
 
-    .line 148
+    .line 169
     :cond_7
     nop
 
-    .line 149
+    .line 170
     nop
 
-    .line 150
+    .line 171
     nop
 
-    .line 151
+    .line 172
     nop
 
-    .line 154
+    .line 175
     invoke-virtual {p0}, Landroid/graphics/Bitmap;->getConfig()Landroid/graphics/Bitmap$Config;
 
     move-result-object v0
@@ -164,7 +171,7 @@
 
     if-ne v0, v1, :cond_1b
 
-    .line 155
+    .line 176
     sget-object v0, Landroid/graphics/Bitmap$Config;->ARGB_8888:Landroid/graphics/Bitmap$Config;
 
     invoke-virtual {p0, v0, v2}, Landroid/graphics/Bitmap;->copy(Landroid/graphics/Bitmap$Config;Z)Landroid/graphics/Bitmap;
@@ -176,7 +183,7 @@
     :cond_1b
     move-object v0, p0
 
-    .line 156
+    .line 177
     :goto_1c
     if-nez v0, :cond_21
 
@@ -184,7 +191,7 @@
 
     return p0
 
-    .line 157
+    .line 178
     :cond_21
     const/16 v1, 0x10
 
@@ -194,14 +201,14 @@
 
     move-result-object v3
 
-    .line 158
+    .line 179
     if-eq v0, p0, :cond_2f
 
     if-eq v0, v3, :cond_2f
 
     invoke-virtual {v0}, Landroid/graphics/Bitmap;->recycle()V
 
-    .line 159
+    .line 180
     :cond_2f
     const-wide/16 v4, 0x0
 
@@ -216,18 +223,18 @@
     :goto_35
     if-ge v0, v1, :cond_61
 
-    .line 160
+    .line 181
     move v11, v2
 
     :goto_38
     if-ge v11, v1, :cond_5e
 
-    .line 161
+    .line 182
     invoke-virtual {v3, v11, v0}, Landroid/graphics/Bitmap;->getPixel(II)I
 
     move-result v12
 
-    .line 162
+    .line 183
     invoke-static {v12}, Landroid/graphics/Color;->alpha(I)I
 
     move-result v13
@@ -238,7 +245,7 @@
 
     goto :goto_5b
 
-    .line 163
+    .line 184
     :cond_47
     invoke-static {v12}, Landroid/graphics/Color;->red(I)I
 
@@ -248,7 +255,7 @@
 
     add-long/2addr v4, v13
 
-    .line 164
+    .line 185
     invoke-static {v12}, Landroid/graphics/Color;->green(I)I
 
     move-result v13
@@ -257,7 +264,7 @@
 
     add-long/2addr v6, v13
 
-    .line 165
+    .line 186
     invoke-static {v12}, Landroid/graphics/Color;->blue(I)I
 
     move-result v12
@@ -266,28 +273,28 @@
 
     add-long/2addr v8, v12
 
-    .line 166
+    .line 187
     add-int/lit8 v10, v10, 0x1
 
-    .line 160
+    .line 181
     :goto_5b
     add-int/lit8 v11, v11, 0x1
 
     goto :goto_38
 
-    .line 159
+    .line 180
     :cond_5e
     add-int/lit8 v0, v0, 0x1
 
     goto :goto_35
 
-    .line 169
+    .line 190
     :cond_61
     if-eq v3, p0, :cond_66
 
     invoke-virtual {v3}, Landroid/graphics/Bitmap;->recycle()V
 
-    .line 170
+    .line 191
     :cond_66
     const/4 v0, 0x0
 
@@ -304,7 +311,7 @@
     :cond_6d
     move v1, v0
 
-    .line 171
+    .line 192
     :goto_6e
     if-lez v10, :cond_74
 
@@ -319,7 +326,7 @@
     :cond_74
     move v2, v0
 
-    .line 172
+    .line 193
     :goto_75
     if-lez v10, :cond_7a
 
@@ -329,7 +336,7 @@
 
     div-float/2addr v0, v3
 
-    .line 173
+    .line 194
     :cond_7a
     const v3, 0x3e991687    # 0.299f
 
@@ -347,26 +354,26 @@
 
     add-float/2addr v3, v4
 
-    .line 174
+    .line 195
     const/high16 v4, 0x430c0000    # 140.0f
 
     cmpl-float v5, v3, v4
 
     if-lez v5, :cond_92
 
-    .line 175
+    .line 196
     div-float/2addr v4, v3
 
-    .line 176
+    .line 197
     mul-float/2addr v1, v4
 
-    .line 177
+    .line 198
     mul-float/2addr v2, v4
 
-    .line 178
+    .line 199
     mul-float/2addr v0, v4
 
-    .line 180
+    .line 201
     :cond_92
     invoke-static {v1}, Ljava/lang/Math;->round(F)I
 
@@ -386,10 +393,10 @@
 
     sput v0, Ldev/flexy/controlcenter/ArtGlow;->colour:I
 
-    .line 181
+    .line 202
     sput-object p0, Ldev/flexy/controlcenter/ArtGlow;->colourOf:Landroid/graphics/Bitmap;
 
-    .line 182
+    .line 203
     sget p0, Ldev/flexy/controlcenter/ArtGlow;->colour:I
 
     return p0
@@ -398,7 +405,7 @@
 .method static draw(Landroid/graphics/Canvas;Landroid/graphics/RectF;FF)V
     .registers 14
 
-    .line 105
+    .line 126
     if-eqz p1, :cond_125
 
     :try_start_2
@@ -416,13 +423,13 @@
 
     goto/16 :goto_125
 
-    .line 106
+    .line 127
     :cond_11
     invoke-static {}, Ldev/flexy/controlcenter/Media;->art()Landroid/graphics/Bitmap;
 
     move-result-object v0
 
-    .line 107
+    .line 128
     if-eqz v0, :cond_122
 
     invoke-virtual {v0}, Landroid/graphics/Bitmap;->isRecycled()Z
@@ -433,13 +440,13 @@
 
     goto/16 :goto_122
 
-    .line 108
+    .line 129
     :cond_1f
     invoke-static {v0}, Ldev/flexy/controlcenter/ArtGlow;->colourOf(Landroid/graphics/Bitmap;)I
 
     move-result v0
 
-    .line 109
+    .line 130
     sget-object v1, Ldev/flexy/controlcenter/ArtGlow;->shader:Landroid/graphics/RadialGradient;
 
     const/4 v2, 0x0
@@ -450,7 +457,7 @@
 
     if-eq v1, v0, :cond_9f
 
-    .line 110
+    .line 131
     :cond_2c
     sget-object v1, Ldev/flexy/controlcenter/ArtGlow;->STOPS:[F
 
@@ -458,7 +465,7 @@
 
     new-array v7, v1, [I
 
-    .line 111
+    .line 132
     const/4 v1, 0x0
 
     move v3, v1
@@ -470,7 +477,7 @@
 
     if-ge v3, v4, :cond_6d
 
-    .line 112
+    .line 133
     sget-object v4, Ldev/flexy/controlcenter/ArtGlow;->STOPS:[F
 
     aget v4, v4, v3
@@ -491,7 +498,7 @@
 
     double-to-float v4, v4
 
-    .line 113
+    .line 134
     sget-object v5, Ldev/flexy/controlcenter/ArtGlow;->STOPS:[F
 
     array-length v5, v5
@@ -502,7 +509,7 @@
 
     move v4, v2
 
-    .line 114
+    .line 135
     :cond_50
     const v5, 0x4325c000    # 165.75f
 
@@ -516,7 +523,7 @@
 
     move-result v5
 
-    .line 115
+    .line 136
     invoke-static {v0}, Landroid/graphics/Color;->green(I)I
 
     move-result v6
@@ -525,19 +532,19 @@
 
     move-result v8
 
-    .line 114
+    .line 135
     invoke-static {v4, v5, v6, v8}, Landroid/graphics/Color;->argb(IIII)I
 
     move-result v4
 
     aput v4, v7, v3
 
-    .line 111
+    .line 132
     add-int/lit8 v3, v3, 0x1
 
     goto :goto_33
 
-    .line 117
+    .line 138
     :cond_6d
     sget-object v3, Ldev/flexy/controlcenter/ArtGlow;->STOPS:[F
 
@@ -545,7 +552,7 @@
 
     new-array v8, v3, [F
 
-    .line 118
+    .line 139
     nop
 
     :goto_73
@@ -573,7 +580,7 @@
 
     goto :goto_73
 
-    .line 119
+    .line 140
     :cond_88
     new-instance v1, Landroid/graphics/RadialGradient;
 
@@ -599,26 +606,26 @@
 
     sput-object v1, Ldev/flexy/controlcenter/ArtGlow;->shader:Landroid/graphics/RadialGradient;
 
-    .line 121
+    .line 142
     sput v0, Ldev/flexy/controlcenter/ArtGlow;->shaderColour:I
 
-    .line 123
+    .line 144
     :cond_9f
     invoke-virtual {p1}, Landroid/graphics/RectF;->width()F
 
     move-result v0
 
-    .line 124
+    .line 145
     invoke-virtual {p1}, Landroid/graphics/RectF;->height()F
 
     move-result v1
 
-    .line 125
+    .line 146
     sget-object v3, Ldev/flexy/controlcenter/ArtGlow;->M:Landroid/graphics/Matrix;
 
     invoke-virtual {v3}, Landroid/graphics/Matrix;->reset()V
 
-    .line 126
+    .line 147
     sget-object v3, Ldev/flexy/controlcenter/ArtGlow;->M:Landroid/graphics/Matrix;
 
     const v4, 0x3ee66666    # 0.45f
@@ -631,7 +638,7 @@
 
     invoke-virtual {v3, v4, v5}, Landroid/graphics/Matrix;->setScale(FF)V
 
-    .line 127
+    .line 148
     sget-object v3, Ldev/flexy/controlcenter/ArtGlow;->M:Landroid/graphics/Matrix;
 
     iget v4, p1, Landroid/graphics/RectF;->left:F
@@ -652,21 +659,21 @@
 
     invoke-virtual {v3, v4, v5}, Landroid/graphics/Matrix;->postTranslate(FF)Z
 
-    .line 128
+    .line 149
     sget-object v3, Ldev/flexy/controlcenter/ArtGlow;->shader:Landroid/graphics/RadialGradient;
 
     sget-object v4, Ldev/flexy/controlcenter/ArtGlow;->M:Landroid/graphics/Matrix;
 
     invoke-virtual {v3, v4}, Landroid/graphics/RadialGradient;->setLocalMatrix(Landroid/graphics/Matrix;)V
 
-    .line 129
+    .line 150
     sget-object v3, Ldev/flexy/controlcenter/ArtGlow;->PAINT:Landroid/graphics/Paint;
 
     sget-object v4, Ldev/flexy/controlcenter/ArtGlow;->shader:Landroid/graphics/RadialGradient;
 
     invoke-virtual {v3, v4}, Landroid/graphics/Paint;->setShader(Landroid/graphics/Shader;)Landroid/graphics/Shader;
 
-    .line 130
+    .line 151
     sget-object v3, Ldev/flexy/controlcenter/ArtGlow;->PAINT:Landroid/graphics/Paint;
 
     const/high16 v4, 0x3f800000    # 1.0f
@@ -685,12 +692,12 @@
 
     invoke-virtual {v3, p3}, Landroid/graphics/Paint;->setAlpha(I)V
 
-    .line 131
+    .line 152
     invoke-virtual {p0}, Landroid/graphics/Canvas;->save()I
 
     move-result p3
 
-    .line 132
+    .line 153
     invoke-static {v0, v1}, Ljava/lang/Math;->min(FF)F
 
     move-result v0
@@ -699,7 +706,7 @@
 
     mul-float/2addr v0, v1
 
-    .line 135
+    .line 156
     sget-object v1, Ldev/flexy/controlcenter/ArtGlow;->IN:Landroid/graphics/RectF;
 
     iget v3, p1, Landroid/graphics/RectF;->left:F
@@ -720,7 +727,7 @@
 
     invoke-virtual {v1, v3, v4, v5, v6}, Landroid/graphics/RectF;->set(FFFF)V
 
-    .line 136
+    .line 157
     sget-object v1, Ldev/flexy/controlcenter/ArtGlow;->CLIP:Landroid/graphics/Path;
 
     sget-object v3, Ldev/flexy/controlcenter/ArtGlow;->IN:Landroid/graphics/RectF;
@@ -733,38 +740,38 @@
 
     invoke-static {v1, v3, p2}, Ldev/flexy/controlcenter/Capsule;->path(Landroid/graphics/Path;Landroid/graphics/RectF;F)Landroid/graphics/Path;
 
-    .line 137
+    .line 158
     sget-object p2, Ldev/flexy/controlcenter/ArtGlow;->CLIP:Landroid/graphics/Path;
 
     invoke-virtual {p0, p2}, Landroid/graphics/Canvas;->clipPath(Landroid/graphics/Path;)Z
 
-    .line 138
+    .line 159
     sget-object p2, Ldev/flexy/controlcenter/ArtGlow;->PAINT:Landroid/graphics/Paint;
 
     invoke-virtual {p0, p1, p2}, Landroid/graphics/Canvas;->drawRect(Landroid/graphics/RectF;Landroid/graphics/Paint;)V
 
-    .line 139
+    .line 160
     invoke-virtual {p0, p3}, Landroid/graphics/Canvas;->restoreToCount(I)V
     :try_end_121
     .catchall {:try_start_2 .. :try_end_121} :catchall_123
 
-    .line 142
+    .line 163
     goto :goto_124
 
-    .line 107
+    .line 128
     :cond_122
     :goto_122
     return-void
 
-    .line 140
+    .line 161
     :catchall_123
     move-exception p0
 
-    .line 143
+    .line 164
     :goto_124
     return-void
 
-    .line 105
+    .line 126
     :cond_125
     :goto_125
     return-void
@@ -773,7 +780,7 @@
 .method static draw(Landroid/graphics/Canvas;Landroid/graphics/RectF;FFLandroid/graphics/RectF;)V
     .registers 25
 
-    .line 54
+    .line 75
     move-object/from16 v0, p0
 
     move-object/from16 v1, p1
@@ -782,15 +789,15 @@
 
     move-object/from16 v3, p4
 
-    if-eqz v3, :cond_171
+    if-eqz v3, :cond_158
 
-    if-eqz v1, :cond_171
+    if-eqz v1, :cond_158
 
     invoke-virtual/range {p4 .. p4}, Landroid/graphics/RectF;->isEmpty()Z
 
     move-result v4
 
-    if-nez v4, :cond_171
+    if-nez v4, :cond_158
 
     invoke-virtual/range {p4 .. p4}, Landroid/graphics/RectF;->width()F
 
@@ -806,51 +813,53 @@
 
     cmpg-float v4, v4, v5
 
-    if-gez v4, :cond_23
+    if-gez v4, :cond_25
 
-    goto/16 :goto_171
+    move/from16 v5, p2
 
-    .line 59
-    :cond_23
-    :try_start_23
+    goto/16 :goto_15a
+
+    .line 80
+    :cond_25
+    :try_start_25
     invoke-virtual/range {p1 .. p1}, Landroid/graphics/RectF;->isEmpty()Z
 
     move-result v4
 
-    if-nez v4, :cond_16e
+    if-nez v4, :cond_155
 
     const v4, 0x3a83126f    # 0.001f
 
     cmpg-float v4, v2, v4
 
-    if-gtz v4, :cond_32
+    if-gtz v4, :cond_34
 
-    goto/16 :goto_16e
+    goto/16 :goto_155
 
-    .line 60
-    :cond_32
+    .line 81
+    :cond_34
     invoke-static {}, Ldev/flexy/controlcenter/Media;->art()Landroid/graphics/Bitmap;
 
     move-result-object v4
 
-    .line 61
-    if-eqz v4, :cond_16d
+    .line 82
+    if-eqz v4, :cond_154
 
     invoke-virtual {v4}, Landroid/graphics/Bitmap;->isRecycled()Z
 
     move-result v5
 
-    if-eqz v5, :cond_40
+    if-eqz v5, :cond_42
 
-    goto/16 :goto_16d
+    goto/16 :goto_154
 
-    .line 62
-    :cond_40
+    .line 83
+    :cond_42
     invoke-static {v4}, Ldev/flexy/controlcenter/ArtGlow;->colourOf(Landroid/graphics/Bitmap;)I
 
     move-result v4
 
-    .line 63
+    .line 84
     iget v5, v3, Landroid/graphics/RectF;->left:F
 
     iget v7, v1, Landroid/graphics/RectF;->left:F
@@ -863,7 +872,7 @@
 
     move-result v5
 
-    .line 64
+    .line 85
     iget v8, v1, Landroid/graphics/RectF;->bottom:F
 
     iget v9, v3, Landroid/graphics/RectF;->bottom:F
@@ -874,7 +883,7 @@
 
     move-result v8
 
-    .line 65
+    .line 86
     iget v9, v1, Landroid/graphics/RectF;->bottom:F
 
     const/high16 v10, 0x3f800000    # 1.0f
@@ -901,22 +910,22 @@
 
     move-result v3
 
-    .line 66
+    .line 87
     cmpg-float v5, v3, v8
 
-    if-gtz v5, :cond_73
+    if-gtz v5, :cond_75
 
     add-float v3, v8, v10
 
-    .line 67
-    :cond_73
+    .line 88
+    :cond_75
     sget-object v5, Ldev/flexy/controlcenter/ArtGlow;->even:Landroid/graphics/LinearGradient;
 
-    if-eqz v5, :cond_8f
+    if-eqz v5, :cond_91
 
     sget v5, Ldev/flexy/controlcenter/ArtGlow;->evenColour:I
 
-    if-ne v5, v4, :cond_8f
+    if-ne v5, v4, :cond_91
 
     sget v5, Ldev/flexy/controlcenter/ArtGlow;->evenTop:F
 
@@ -924,39 +933,39 @@
 
     cmpl-float v5, v5, v6
 
-    if-nez v5, :cond_8f
+    if-nez v5, :cond_91
 
     sget v5, Ldev/flexy/controlcenter/ArtGlow;->evenFull:F
 
     cmpl-float v5, v5, v8
 
-    if-nez v5, :cond_8f
+    if-nez v5, :cond_91
 
     sget v5, Ldev/flexy/controlcenter/ArtGlow;->evenEnd:F
 
     cmpl-float v5, v5, v3
 
-    if-eqz v5, :cond_115
+    if-eqz v5, :cond_118
 
-    .line 69
-    :cond_8f
+    .line 90
+    :cond_91
     nop
 
-    .line 70
+    .line 91
     const/16 v5, 0xa
 
     new-array v6, v5, [I
 
-    .line 71
+    .line 92
     new-array v5, v5, [F
 
-    .line 72
+    .line 93
     iget v9, v1, Landroid/graphics/RectF;->top:F
 
     sub-float v9, v3, v9
 
-    .line 73
-    const/high16 v11, 0x43190000    # 153.0f
+    .line 94
+    const v11, 0x43328000    # 178.5f
 
     invoke-static {v11}, Ljava/lang/Math;->round(F)I
 
@@ -982,32 +991,32 @@
 
     aput v12, v6, v13
 
-    .line 74
+    .line 95
     aput v7, v5, v13
 
-    .line 75
+    .line 96
     nop
 
-    :goto_b6
+    :goto_b9
     const/16 v12, 0x8
 
-    if-gt v13, v12, :cond_f6
+    if-gt v13, v12, :cond_f9
 
-    .line 76
+    .line 97
     int-to-float v14, v13
 
     int-to-float v15, v12
 
     div-float/2addr v14, v15
 
-    .line 77
-    if-ne v13, v12, :cond_c2
+    .line 98
+    if-ne v13, v12, :cond_c5
 
     move/from16 v19, v8
 
-    goto :goto_ce
+    goto :goto_d1
 
-    :cond_c2
+    :cond_c5
     move/from16 v19, v8
 
     float-to-double v7, v14
@@ -1024,8 +1033,8 @@
 
     double-to-float v7, v7
 
-    .line 78
-    :goto_ce
+    .line 99
+    :goto_d1
     add-int/lit8 v13, v13, 0x1
 
     mul-float/2addr v7, v11
@@ -1038,7 +1047,7 @@
 
     move-result v8
 
-    .line 79
+    .line 100
     invoke-static {v4}, Landroid/graphics/Color;->green(I)I
 
     move-result v12
@@ -1047,14 +1056,14 @@
 
     move-result v15
 
-    .line 78
+    .line 99
     invoke-static {v7, v8, v12, v15}, Landroid/graphics/Color;->argb(IIII)I
 
     move-result v7
 
     aput v7, v6, v13
 
-    .line 80
+    .line 101
     iget v7, v1, Landroid/graphics/RectF;->top:F
 
     sub-float v8, v19, v7
@@ -1069,15 +1078,15 @@
 
     aput v8, v5, v13
 
-    .line 75
+    .line 96
     move/from16 v8, v19
 
     const/4 v7, 0x0
 
-    goto :goto_b6
+    goto :goto_b9
 
-    .line 82
-    :cond_f6
+    .line 103
+    :cond_f9
     move/from16 v19, v8
 
     new-instance v7, Landroid/graphics/LinearGradient;
@@ -1102,29 +1111,29 @@
 
     sput-object v7, Ldev/flexy/controlcenter/ArtGlow;->even:Landroid/graphics/LinearGradient;
 
-    .line 83
+    .line 104
     sput v4, Ldev/flexy/controlcenter/ArtGlow;->evenColour:I
 
-    .line 84
+    .line 105
     iget v4, v1, Landroid/graphics/RectF;->top:F
 
     sput v4, Ldev/flexy/controlcenter/ArtGlow;->evenTop:F
 
-    .line 85
+    .line 106
     sput v19, Ldev/flexy/controlcenter/ArtGlow;->evenFull:F
 
-    .line 86
+    .line 107
     sput v3, Ldev/flexy/controlcenter/ArtGlow;->evenEnd:F
 
-    .line 88
-    :cond_115
+    .line 109
+    :cond_118
     sget-object v3, Ldev/flexy/controlcenter/ArtGlow;->PAINT:Landroid/graphics/Paint;
 
     sget-object v4, Ldev/flexy/controlcenter/ArtGlow;->even:Landroid/graphics/LinearGradient;
 
     invoke-virtual {v3, v4}, Landroid/graphics/Paint;->setShader(Landroid/graphics/Shader;)Landroid/graphics/Shader;
 
-    .line 89
+    .line 110
     sget-object v3, Ldev/flexy/controlcenter/ArtGlow;->PAINT:Landroid/graphics/Paint;
 
     invoke-static {v10, v2}, Ljava/lang/Math;->min(FF)F
@@ -1141,105 +1150,179 @@
 
     invoke-virtual {v3, v2}, Landroid/graphics/Paint;->setAlpha(I)V
 
-    .line 90
+    .line 111
     invoke-virtual/range {p0 .. p0}, Landroid/graphics/Canvas;->save()I
 
     move-result v2
 
-    .line 91
-    invoke-virtual/range {p1 .. p1}, Landroid/graphics/RectF;->width()F
+    .line 113
+    sget-object v3, Ldev/flexy/controlcenter/ArtGlow;->IN:Landroid/graphics/RectF;
 
-    move-result v3
+    invoke-virtual {v3, v1}, Landroid/graphics/RectF;->set(Landroid/graphics/RectF;)V
 
-    invoke-virtual/range {p1 .. p1}, Landroid/graphics/RectF;->height()F
+    .line 114
+    sget-object v3, Ldev/flexy/controlcenter/ArtGlow;->CLIP:Landroid/graphics/Path;
 
-    move-result v4
-
-    invoke-static {v3, v4}, Ljava/lang/Math;->min(FF)F
-
-    move-result v3
-
-    const v4, 0x3b83126f    # 0.004f
-
-    mul-float/2addr v3, v4
-
-    .line 92
     sget-object v4, Ldev/flexy/controlcenter/ArtGlow;->IN:Landroid/graphics/RectF;
 
-    iget v5, v1, Landroid/graphics/RectF;->left:F
-
-    add-float/2addr v5, v3
-
-    iget v6, v1, Landroid/graphics/RectF;->top:F
-
-    add-float/2addr v6, v3
-
-    iget v7, v1, Landroid/graphics/RectF;->right:F
-
-    sub-float/2addr v7, v3
-
-    iget v8, v1, Landroid/graphics/RectF;->bottom:F
-
-    sub-float/2addr v8, v3
-
-    invoke-virtual {v4, v5, v6, v7, v8}, Landroid/graphics/RectF;->set(FFFF)V
-
-    .line 93
-    sget-object v4, Ldev/flexy/controlcenter/ArtGlow;->CLIP:Landroid/graphics/Path;
-
-    sget-object v5, Ldev/flexy/controlcenter/ArtGlow;->IN:Landroid/graphics/RectF;
-
-    sub-float v3, p2, v3
+    move/from16 v5, p2
 
     const/4 v6, 0x0
 
-    invoke-static {v6, v3}, Ljava/lang/Math;->max(FF)F
+    invoke-static {v6, v5}, Ljava/lang/Math;->max(FF)F
 
-    move-result v3
+    move-result v5
 
-    invoke-static {v4, v5, v3}, Ldev/flexy/controlcenter/Capsule;->path(Landroid/graphics/Path;Landroid/graphics/RectF;F)Landroid/graphics/Path;
+    invoke-static {v3, v4, v5}, Ldev/flexy/controlcenter/Capsule;->path(Landroid/graphics/Path;Landroid/graphics/RectF;F)Landroid/graphics/Path;
 
-    .line 94
+    .line 115
     sget-object v3, Ldev/flexy/controlcenter/ArtGlow;->CLIP:Landroid/graphics/Path;
 
     invoke-virtual {v0, v3}, Landroid/graphics/Canvas;->clipPath(Landroid/graphics/Path;)Z
 
-    .line 95
+    .line 116
     sget-object v3, Ldev/flexy/controlcenter/ArtGlow;->PAINT:Landroid/graphics/Paint;
 
     invoke-virtual {v0, v1, v3}, Landroid/graphics/Canvas;->drawRect(Landroid/graphics/RectF;Landroid/graphics/Paint;)V
 
-    .line 96
+    .line 117
     invoke-virtual {v0, v2}, Landroid/graphics/Canvas;->restoreToCount(I)V
-    :try_end_16c
-    .catchall {:try_start_23 .. :try_end_16c} :catchall_16f
+    :try_end_153
+    .catchall {:try_start_25 .. :try_end_153} :catchall_156
 
-    .line 99
-    goto :goto_170
+    .line 120
+    goto :goto_157
 
-    .line 61
-    :cond_16d
-    :goto_16d
+    .line 82
+    :cond_154
+    :goto_154
     return-void
 
-    .line 59
-    :cond_16e
-    :goto_16e
+    .line 80
+    :cond_155
+    :goto_155
     return-void
 
-    .line 97
-    :catchall_16f
+    .line 118
+    :catchall_156
     move-exception v0
 
-    .line 100
-    :goto_170
+    .line 121
+    :goto_157
     return-void
 
-    .line 55
-    :cond_171
-    :goto_171
+    .line 75
+    :cond_158
+    move/from16 v5, p2
+
+    .line 76
+    :goto_15a
     invoke-static/range {p0 .. p3}, Ldev/flexy/controlcenter/ArtGlow;->draw(Landroid/graphics/Canvas;Landroid/graphics/RectF;FF)V
 
-    .line 56
+    .line 77
+    return-void
+.end method
+
+.method static drawPanel(Landroid/graphics/Canvas;Landroid/graphics/RectF;Landroid/graphics/RectF;FFLandroid/graphics/RectF;)V
+    .registers 11
+
+    .line 62
+    if-eqz p1, :cond_47
+
+    if-eqz p2, :cond_47
+
+    if-eqz p5, :cond_47
+
+    :try_start_6
+    invoke-virtual {p1}, Landroid/graphics/RectF;->isEmpty()Z
+
+    move-result v0
+
+    if-eqz v0, :cond_d
+
+    goto :goto_47
+
+    .line 63
+    :cond_d
+    invoke-virtual {p1}, Landroid/graphics/RectF;->centerX()F
+
+    move-result v0
+
+    invoke-virtual {p2}, Landroid/graphics/RectF;->centerX()F
+
+    move-result v1
+
+    sub-float/2addr v0, v1
+
+    .line 64
+    iget v1, p1, Landroid/graphics/RectF;->top:F
+
+    iget p2, p2, Landroid/graphics/RectF;->top:F
+
+    sub-float/2addr v1, p2
+
+    .line 65
+    sget-object p2, Ldev/flexy/controlcenter/ArtGlow;->ART:Landroid/graphics/RectF;
+
+    iget v2, p5, Landroid/graphics/RectF;->left:F
+
+    add-float/2addr v2, v0
+
+    iget v3, p5, Landroid/graphics/RectF;->top:F
+
+    add-float/2addr v3, v1
+
+    iget v4, p5, Landroid/graphics/RectF;->right:F
+
+    add-float/2addr v4, v0
+
+    iget p5, p5, Landroid/graphics/RectF;->bottom:F
+
+    add-float/2addr p5, v1
+
+    invoke-virtual {p2, v2, v3, v4, p5}, Landroid/graphics/RectF;->set(FFFF)V
+
+    .line 66
+    invoke-virtual {p1}, Landroid/graphics/RectF;->width()F
+
+    move-result p2
+
+    invoke-virtual {p1}, Landroid/graphics/RectF;->height()F
+
+    move-result p5
+
+    invoke-static {p2, p5}, Ljava/lang/Math;->min(FF)F
+
+    move-result p2
+
+    const/high16 p5, 0x40000000    # 2.0f
+
+    div-float/2addr p2, p5
+
+    invoke-static {p3, p2}, Ljava/lang/Math;->min(FF)F
+
+    move-result p2
+
+    .line 67
+    sget-object p3, Ldev/flexy/controlcenter/ArtGlow;->ART:Landroid/graphics/RectF;
+
+    invoke-static {p0, p1, p2, p4, p3}, Ldev/flexy/controlcenter/ArtGlow;->draw(Landroid/graphics/Canvas;Landroid/graphics/RectF;FFLandroid/graphics/RectF;)V
+    :try_end_44
+    .catchall {:try_start_6 .. :try_end_44} :catchall_45
+
+    .line 70
+    goto :goto_46
+
+    .line 68
+    :catchall_45
+    move-exception p0
+
+    .line 71
+    :goto_46
+    return-void
+
+    .line 62
+    :cond_47
+    :goto_47
     return-void
 .end method

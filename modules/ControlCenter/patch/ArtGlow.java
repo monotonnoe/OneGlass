@@ -21,6 +21,9 @@ import android.graphics.Shader;
  * tint instead (the Gaussian left a grey strip along the cover's far sides and round its lower
  * corners): the cover's colour at 0.6 down to 25 pt below the cover, then fading out over the
  * controls by a half Gaussian.
+ * <p>3.38: that tint reaches the glass's very edge (it stopped 0.4 % short of it, a grey ring
+ * along the edge and round the corners), is stronger (0.7, the background showed through in
+ * patches), and the expanded player (opened by a long press, MediaExpanded) gets it too.
  */
 final class ArtGlow {
     private static final float CX = 0.25f;
@@ -39,7 +42,8 @@ final class ArtGlow {
     private static final Matrix M = new Matrix();
     private static RadialGradient shader;
     private static int shaderColour;
-    private static final float EVEN = 0.6f;
+    private static final float EVEN = 0.7f;
+    private static final RectF ART = new RectF();
     private static LinearGradient even;
     private static int evenColour;
     private static float evenTop = Float.NaN;
@@ -47,6 +51,23 @@ final class ArtGlow {
     private static float evenEnd = Float.NaN;
 
     private ArtGlow() {
+    }
+
+    /**
+     * MediaExpanded.drawContent: the expanded player's panel {@code rect} (laid out at {@code to},
+     * its cover {@code art} there), corner {@code radius}, at the content's {@code alpha}.
+     */
+    static void drawPanel(Canvas c, RectF rect, RectF to, float radius, float alpha, RectF art) {
+        try {
+            if (rect == null || to == null || art == null || rect.isEmpty()) return;
+            float dx = rect.centerX() - to.centerX();
+            float dy = rect.top - to.top;
+            ART.set(art.left + dx, art.top + dy, art.right + dx, art.bottom + dy);
+            float r = Math.min(radius, Math.min(rect.width(), rect.height()) / 2f);
+            draw(c, rect, r, alpha, ART);
+        } catch (Throwable t) {
+            // no glow
+        }
     }
 
     /** As below; {@code art} is the player's cover: a large one gets the even tint round it. */
@@ -88,9 +109,9 @@ final class ArtGlow {
             PAINT.setShader(even);
             PAINT.setAlpha(Math.round(255f * Math.min(1f, alpha)));
             int save = c.save();
-            float in = Math.min(tile.width(), tile.height()) * 0.004f;
-            IN.set(tile.left + in, tile.top + in, tile.right - in, tile.bottom - in);
-            Capsule.path(CLIP, IN, Math.max(0f, r - in));
+            // to the glass's own edge, under its dark hairline: no grey ring left inside it
+            IN.set(tile);
+            Capsule.path(CLIP, IN, Math.max(0f, r));
             c.clipPath(CLIP);
             c.drawRect(tile, PAINT);
             c.restoreToCount(save);
