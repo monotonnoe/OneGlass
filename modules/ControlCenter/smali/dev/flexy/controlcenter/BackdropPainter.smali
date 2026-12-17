@@ -1031,6 +1031,13 @@
     .registers 15
 
     .prologue
+    # 3.41: no lighter "soft" stage under One UI's own (heavier) shade blur: blur only grows while opening
+    invoke-static/range {p2 .. p3}, Ljava/lang/Math;->max(FF)F
+
+    move-result p3
+
+    const/16 p2, 0x0
+
     .line 160
     iget-object v0, p0, Ldev/flexy/controlcenter/BackdropPainter;->snap:Ldev/flexy/controlcenter/Backdrop$Snapshot;
 
@@ -1222,6 +1229,13 @@
     .registers 29
 
     .prologue
+    # 3.41: no lighter "soft" stage under One UI's own (heavier) shade blur: blur only grows while opening
+    invoke-static/range {p2 .. p3}, Ljava/lang/Math;->max(FF)F
+
+    move-result p3
+
+    const/16 p2, 0x0
+
     .line 210
     move-object/from16 v0, p0
 
