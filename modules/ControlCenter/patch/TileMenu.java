@@ -34,6 +34,8 @@ import java.util.List;
  * menu leans after the finger by up to 5.5 pt (top) or 4 pt (bottom).</li>
  * </ul>
  * The rows come from the menus' own models (ConnMenus), so the actions and the state are the old menus'.
+ * 3.49: the Bluetooth menu at the iPad's size, at most 5 devices (connected, then audio), no menu taller than 62 % of
+ * the Control Center, at most 260 pt wide (longer names fade out at the end).
  * 3.48: inner glass. The blob and the menu are drawn through GlassPaint's lens: the menu's content and, while it
  * opens (blurred) or closes (sharp), the tiles under it, all bent at the rim (CCView.onDraw keeps the frame under the
  * menu in a RenderNode for that, see drawFrame). Closing in 0.25 s as on the recording.
@@ -68,7 +70,7 @@ final class TileMenu extends ConnMenu {
     static final float PILL_INSET = 9.0f;
     static final float PILL_LESS = 5.5f;
     static final float MIN_W = 217.5f;
-    static final float MAX_W = 300.0f;
+    static final float MAX_W = 260.0f;
     static final float RIGHT_PAD = 40.0f;
     static final float RADIUS = 26.0f;
     static final float OUT = 3.0f;
@@ -105,9 +107,10 @@ final class TileMenu extends ConnMenu {
     static final float UNDER_OPEN_BLUR = 3.0f;
     static final float UNDER_CLOSE = 0.95f;
     static final float C_QUICK = 0.12f;
-    // the Bluetooth menu keeps the size of the old one (rows of 60.6 pt, 17 pt text, 253 pt wide)
-    static final float BT_ZOOM = 1.111f;
-    static final float BT_SUB = 13.0f;
+    // 3.49: the Bluetooth menu at the iPad's size again, with a few devices: the connected ones, then the audio ones
+    static final int BT_MAX = 5;
+    // no menu taller than this share of the Control Center (the last choices give way, the settings row stays)
+    static final float MAX_H_SHARE = 0.62f;
 
     private static float backStart;
 
@@ -246,7 +249,7 @@ final class TileMenu extends ConnMenu {
         super(model);
         this.id = id;
         this.model = model;
-        this.zm = "bluetooth".equals(id) ? BT_ZOOM : 1.0f;
+        this.zm = 1.0f;
     }
 
     /** ConnExpanded.openMenu: the tiles with a compact menu get this one, the rest their old menus. */
@@ -416,6 +419,9 @@ final class TileMenu extends ConnMenu {
             }
             list.add(r);
         }
+        if ("bluetooth".equals(id)) {
+            fewDevices();
+        }
         anyCheck = false;
         for (R r : list) {
             anyCheck |= r.check || r.busy;
@@ -429,6 +435,65 @@ final class TileMenu extends ConnMenu {
             }
             hit = same;
         }
+    }
+
+    /** The devices of the Bluetooth menu: connected (or connecting) first, then headphones, speakers and cars, at most BT_MAX. */
+    private void fewDevices() {
+        int end = 0;
+        while (end < list.size() && list.get(end).kind != SEPARATOR) {
+            end++;
+        }
+        List<R> devs = new ArrayList<R>();
+        for (int i = 0; i < end; i++) {
+            R r = list.get(i);
+            if (r.kind == ITEM && r.sub != null) {
+                devs.add(r);
+            }
+        }
+        if (devs.size() <= 1) {
+            return;
+        }
+        List<R> keep = new ArrayList<R>();
+        for (int rank = 0; rank < 3 && keep.size() < BT_MAX; rank++) {
+            for (R r : devs) {
+                if (keep.size() < BT_MAX && rank(r) == rank) {
+                    keep.add(r);
+                }
+            }
+        }
+        List<R> out = new ArrayList<R>();
+        for (int i = 0; i < end; i++) {
+            R r = list.get(i);
+            if (!(r.kind == ITEM && r.sub != null)) {
+                out.add(r);
+            }
+        }
+        out.addAll(0, keep);
+        out.addAll(list.subList(end, list.size()));
+        list.clear();
+        list.addAll(out);
+    }
+
+    private static int rank(R r) {
+        if (r.check || r.busy) {
+            return 0;
+        }
+        String g = null;
+        try {
+            for (ConnBluetooth.Dev d : ConnBluetooth.devs) {
+                if (d != null && eq(d.name, r.title)) {
+                    g = d.glyph;
+                    break;
+                }
+            }
+        } catch (Throwable th) {
+            g = null;
+        }
+        if (g == null || g.equals("bluetooth") || g.equals("conn.phone") || g.equals("conn.laptop") || g.equals("conn.tv")
+                || g.equals("conn.watch") || g.equals("conn.keyboard") || g.equals("conn.mouse")) {
+            return 2;
+        }
+        return 1;
     }
 
     private static R loading(boolean icon) {
@@ -465,7 +530,7 @@ final class TileMenu extends ConnMenu {
     }
 
     private float sub() {
-        return zm > 1.0f ? BT_SUB / (K * zm) : SUB;
+        return SUB;
     }
 
     private void measure(CCView v, int keep) {
@@ -498,11 +563,12 @@ final class TileMenu extends ConnMenu {
     private void fit(CCView v, RectF area) {
         float s = unit(v);
         int guard = 0;
-        while (hPt * s > area.height() && guard++ < 80) {
+        while (hPt * s > area.height() * MAX_H_SHARE && guard++ < 80) {
             int drop = -1;
             for (int i = 0; i < list.size(); i++) {
                 R r = list.get(i);
-                if (r.net && !r.spinner && !r.check) {
+                boolean device = r.kind == ITEM && r.sub != null && "bluetooth".equals(id);
+                if ((r.net || device) && !r.spinner && !r.check && !r.busy) {
                     drop = i;
                 }
             }
