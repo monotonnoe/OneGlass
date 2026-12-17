@@ -381,7 +381,6 @@ final class Privacy {
         }
         glyphsAdded = true;
         try {
-            GlyphData.add("privacy.hand", true, "M512-40q-82 0-154-37.5T240-182L63-442q-7-10-5.5-21.5T67-483q20-21 49.5-24t53.5 14l110 76v-383q0-17 11.5-28.5T320-840q17 0 28.5 11.5T360-800v320h80v-400q0-17 11.5-28.5T480-920q17 0 28.5 11.5T520-880v400h80v-360q0-17 11.5-28.5T640-880q17 0 28.5 11.5T680-840v360h80v-280q0-17 11.5-28.5T800-800q17 0 28.5 11.5T840-760v392q0 137-95.5 232.5T512-40Z", null, 0.0f);
             if (!GlyphData.has("mic.fill")) {
                 GlyphData.add("mic.fill", true, "M395-435q-35-35-35-85v-240q0-50 35-85t85-35q50 0 85 35t35 85v240q0 50-35 85t-85 35q-50 0-85-35Zm45 275v-83q-92-13-157.5-78T203-479q-2-17 9-29t28-12q17 0 28.5 11.5T284-480q14 70 69.5 115T480-320q72 0 127-45.5T676-480q4-17 15.5-28.5T720-520q17 0 28 12t9 29q-14 91-79 157t-158 79v83q0 17-11.5 28.5T480-120q-17 0-28.5-11.5T440-160Z", null, 0.0f);
             }
@@ -521,6 +520,89 @@ final class Privacy {
         }
     }
 
+    /**
+     * 3.43: the hand of the "Privacy" title, traced from the iPad (2 px a point): it was a Material
+     * hand with round fingertips and a slanted wrist. Four upright fingers 1.9 pt wide with round
+     * tips (tops 9.08 / 8.38 / 7.89 / 5.80 pt above the centre: middle, ring, index, little), cut
+     * apart by 0.6 pt gaps that end at the palm; the palm a half-ellipse below (5.86 x 5.44 pt);
+     * the thumb a tapered capsule (0.93 pt tip, 1.54 pt base) leaning out 25 degrees. 13.72 x 18.16 pt,
+     * its centre 10.85 pt from the panel's left and 0.57 pt below the title's cap centre. The
+     * fitted outline differs from the iPad pixels by 0.7 % on average.
+     */
+    private static final float HAND_X = 10.85f;
+    private static final float HAND_DY = 0.57f;
+    /** left, width, top of each finger: little, ring, middle, index. */
+    private static final float[][] FINGERS = {
+            {-6.858f, 1.904f, -5.798f},
+            {-4.258f, 1.909f, -8.384f},
+            {-1.605f, 1.888f, -9.082f},
+            {0.958f, 1.954f, -7.894f}};
+    /** where each gap ends at the palm: little-ring, ring-middle, middle-index. */
+    private static final float[] GAP_END = {-0.038f, -0.809f, -0.789f};
+    private static final float PALM_CX = -0.959f;
+    private static final float PALM_CY = 3.639f;
+    private static final float PALM_RX = 5.860f;
+    private static final float PALM_RY = 5.443f;
+    private static Path handPath;
+
+    private static Path hand() {
+        Path h = handPath;
+        if (h != null) {
+            return h;
+        }
+        RectF o = new RectF();
+        h = new Path();
+        for (float[] f : FINGERS) {
+            float l = f[0];
+            float w = f[1];
+            float t = f[2];
+            Path p = new Path();
+            p.moveTo(l, PALM_CY);
+            p.lineTo(l, t + w / 2.0f);
+            o.set(l, t, l + w, t + w);
+            p.arcTo(o, 180.0f, 180.0f, false);
+            p.lineTo(l + w, PALM_CY);
+            p.close();
+            h.op(p, Path.Op.UNION);
+        }
+        float little = FINGERS[0][0];
+        float ring = FINGERS[1][0];
+        float middle = FINGERS[2][0];
+        float right = FINGERS[3][0] + FINGERS[3][1];
+        Path palm = new Path();
+        palm.moveTo(little, PALM_CY);
+        palm.lineTo(little, GAP_END[0]);
+        palm.lineTo(ring, GAP_END[0]);
+        palm.lineTo(ring, GAP_END[1]);
+        palm.lineTo(middle, GAP_END[1]);
+        palm.lineTo(middle, GAP_END[2]);
+        palm.lineTo(right, GAP_END[2]);
+        palm.lineTo(right, PALM_CY);
+        palm.close();
+        h.op(palm, Path.Op.UNION);
+        Path bottom = new Path();
+        o.set(PALM_CX - PALM_RX, PALM_CY - PALM_RY, PALM_CX + PALM_RX, PALM_CY + PALM_RY);
+        bottom.moveTo(PALM_CX + PALM_RX, PALM_CY);
+        bottom.arcTo(o, 0.0f, 180.0f, false);
+        bottom.close();
+        h.op(bottom, Path.Op.UNION);
+        Path thumb = new Path();
+        thumb.addCircle(5.926f, -0.770f, 0.932f, Path.Direction.CW);
+        h.op(thumb, Path.Op.UNION);
+        thumb.rewind();
+        thumb.addCircle(2.964f, 5.509f, 1.537f, Path.Direction.CW);
+        h.op(thumb, Path.Op.UNION);
+        thumb.rewind();
+        thumb.moveTo(5.120f, -1.239f);
+        thumb.lineTo(6.800f, -0.447f);
+        thumb.lineTo(4.405f, 6.041f);
+        thumb.lineTo(1.636f, 4.735f);
+        thumb.close();
+        h.op(thumb, Path.Op.UNION);
+        handPath = h;
+        return h;
+    }
+
     private static void drawPanel(CCView v, Canvas c, float a) {
         float pt = v.pt();
         c.drawColor(Style.alpha(DIM, a));
@@ -529,7 +611,11 @@ final class Privacy {
         float mid = (left + right) / 2.0f;
         int white = Style.alpha(0xffffffff, a);
         float ty = v.sy(TITLE_Y);
-        Glyphs.drawInkFit(c, "privacy.hand", left + 10.5f * pt, ty, 13.3f * pt, 17.5f * pt, white);
+        c.save();
+        c.translate(left + HAND_X * pt, ty + HAND_DY * pt);
+        c.scale(pt, pt);
+        c.drawPath(hand(), v.flat(white));
+        c.restore();
         TextPaint title = v.text(TITLE, 650, white);
         c.drawText(Lang.t("Конфиденциальность", "Privacy"), left + 29.5f * pt, ty + CAP * TITLE * pt / 2.0f, title);
         R.set(left, v.sy(LINE_Y), right, v.sy(LINE_Y) + Math.max(1.0f, pt));
