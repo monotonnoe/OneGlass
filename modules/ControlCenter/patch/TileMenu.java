@@ -18,11 +18,13 @@ import java.util.List;
  * page, measured frame by frame on the user's iPad recording (iPadOS 26, 2 px per pt, 60 fps). Sizes are iPad points,
  * drawn {@link #K} times larger: the iPad tile is 142 pt, ours 151.85 pt.
  * <ul>
- * <li>look: the tile's own glass, corners of 26 pt; rows of 35.5 pt (51 pt with a second line), 14.2 pt text, the
- * second line 12.5 pt at 52 %; 7.5 pt above the first row and 7.75 pt under the last; a 16 pt gap around a 1 pt line
- * between the groups; text 19 pt in, or 32.5 pt when a row is checked (the check centred 21 pt in); a network row has
- * its Wi-Fi glyph at 43.75 pt and its name at 65.5 pt; the menu is 217.5 pt wide or more, its right edge 3 pt past the
- * tile's and its top 3 pt above it;</li>
+ * <li>look (3.50: remeasured to the pixel on three menus of two recordings): the tile's own glass, corners of 26 pt;
+ * rows of 35.5 pt (51 pt with a second line; Quick Share's 37 pt), 14.2 pt text on a baseline 22 pt down the row, the
+ * second line 12.5 pt at 52 % 18 pt under it; 8.5 pt above the first row and 7.5 pt under the last; a 16 pt gap around
+ * a 1 pt line between the groups; text 20.5 pt in, or 31.75 pt when a row is checked (Quick Share 30.25), the check
+ * 8.5 x 8 pt of ink centred 21.5 pt in; a network row has its Wi-Fi glyph at 43.75 pt and its name at 64.25 pt; the
+ * menus are 231 (Wi-Fi), 224 (Bluetooth), 215.5 (Quick Share) pt wide or more, the right edge 3 pt past the tile's and
+ * the top 2.5 pt above it;</li>
  * <li>opening: the pressed tile squeezes to 0.85 of its size and rounds into a capsule in 0.05 s, then springs out to
  * the menu (17.04 rad/s, damping 0.75, starting at 9.4/s: 4 % past at 0.22 s); on the way the blob hops up by 0.165 of
  * the tile and flattens by 0.18 of it, the corners come back from 0.13 s to 0.28 s, and the content, blurred and
@@ -34,6 +36,9 @@ import java.util.List;
  * menu leans after the finger by up to 5.5 pt (top) or 4 pt (bottom).</li>
  * </ul>
  * The rows come from the menus' own models (ConnMenus), so the actions and the state are the old menus'.
+ * 3.50: on the expanded page the menu goes back to the tile's unpressed shape and scale (ConnExpanded passes them, see
+ * {@link #home}), a capsule's icon where the capsule has it, the tile's glass whole under the fading menu
+ * ({@link #tileGlass}) and the menu's own rim gone before: no double outline, no dip and jump at the end.
  * 3.49: the Bluetooth menu at the iPad's size, at most 5 devices (connected, then audio), no menu taller than 62 % of
  * the Control Center, at most 260 pt wide (longer names fade out at the end).
  * 3.48: inner glass. The blob and the menu are drawn through GlassPaint's lens: the menu's content and, while it
@@ -52,28 +57,28 @@ final class TileMenu extends ConnMenu {
     static final float ROW = 35.5f;
     static final float ROW2 = 51.0f;
     static final float SEP = 16.0f;
-    static final float PAD_TOP = 7.5f;
-    static final float PAD_BOTTOM = 7.75f;
+    static final float PAD_TOP = 8.5f;
+    static final float PAD_BOTTOM = 7.5f;
     static final float TEXT = 14.2f;
     static final float SUB = 12.5f;
-    static final float BASE = 22.75f;
-    static final float TITLE2 = 23.25f;
-    static final float SUB2 = 40.75f;
-    static final float MID = 17.75f;
-    static final float X_PLAIN = 19.0f;
-    static final float X_CHECK = 32.5f;
-    static final float CHECK_X = 21.0f;
+    static final float BASE = 22.0f;
+    static final float TITLE2 = 22.0f;
+    static final float SUB2 = 40.0f;
+    static final float X_PLAIN = 20.5f;
+    static final float X_CHECK = 31.75f;
+    static final float CHECK_X = 21.5f;
     static final float ICON = 26.75f;
-    static final float ICON_TEXT = 48.5f;
+    static final float ICON_TEXT = 47.25f;
     static final float CHECK_SHIFT = 17.0f;
     static final float RIGHT = 16.0f;
     static final float PILL_INSET = 9.0f;
     static final float PILL_LESS = 5.5f;
     static final float MIN_W = 217.5f;
     static final float MAX_W = 260.0f;
-    static final float RIGHT_PAD = 40.0f;
+    static final float RIGHT_PAD = 46.0f;
     static final float RADIUS = 26.0f;
     static final float OUT = 3.0f;
+    static final float OUT_TOP = 2.5f;
     static final int SUB_COLOR = 0x85FFFFFF;
     static final int DIM = 0x73FFFFFF;
     static final int LINE = 0x1AFFFFFF;
@@ -126,6 +131,17 @@ final class TileMenu extends ConnMenu {
     private float hPt;
     private float kk = 1.0f;
     private final float zm;
+    // 3.50: what differs between the iPad's menus (Quick Share's rows are 37 pt, the menus are 231/224/215.5 pt wide)
+    private final float rowH;
+    private final float baseY;
+    private final float padTop;
+    private final float padBottom;
+    private final float xCheck;
+    private final float checkX;
+    private final float minW;
+    // ConnExpanded: the tile's own place and scale, not its pressed shape (the menu gives the tile back there)
+    private final RectF home = new RectF();
+    private float homeK;
     private boolean page;
     private boolean wide;
     private boolean quick;
@@ -250,6 +266,33 @@ final class TileMenu extends ConnMenu {
         this.id = id;
         this.model = model;
         this.zm = 1.0f;
+        boolean share = "share".equals(id);
+        boolean wifi = "wifi".equals(id);
+        rowH = share ? 37.0f : ROW;
+        baseY = share ? 22.75f : BASE;
+        padTop = share ? 8.75f : PAD_TOP;
+        padBottom = share ? 7.25f : PAD_BOTTOM;
+        xCheck = share ? 30.25f : X_CHECK;
+        checkX = share ? 21.25f : (wifi ? 21.75f : CHECK_X);
+        minW = wifi ? 231.0f : ("bluetooth".equals(id) ? 224.0f : (share ? 215.5f : MIN_W));
+    }
+
+    /** ConnExpanded.openMenu: where the tile is when it is not pressed, and the page's scale. */
+    static void home(ConnMenu m, RectF r, float k) {
+        if (m instanceof TileMenu && r != null && !r.isEmpty()) {
+            TileMenu t = (TileMenu) m;
+            t.home.set(r);
+            t.homeK = k;
+        }
+    }
+
+    /** ConnExpanded.step: the tile's glass while its menu closes. Under this menu it is whole at once: the menu fades
+     * over it (two half glasses were a dip in the light, then a jump). */
+    static float tileGlass(ConnMenu m) {
+        if (m instanceof TileMenu) {
+            return 1.0f;
+        }
+        return 1.0f - Style.clamp01(Style.clamp01(m.progress()) * 3.0f);
     }
 
     /** ConnExpanded.openMenu: the tiles with a compact menu get this one, the rest their old menus. */
@@ -513,7 +556,7 @@ final class TileMenu extends ConnMenu {
         if (r.net) {
             return ICON_TEXT + (anyCheck ? CHECK_SHIFT : 0.0f);
         }
-        return anyCheck ? X_CHECK : X_PLAIN;
+        return anyCheck ? xCheck : X_PLAIN;
     }
 
     private float iconX() {
@@ -535,8 +578,8 @@ final class TileMenu extends ConnMenu {
 
     private void measure(CCView v, int keep) {
         float s = unit(v);
-        float w = MIN_W;
-        float y = PAD_TOP;
+        float w = minW;
+        float y = padTop;
         int shown = 0;
         for (int i = 0; i < list.size(); i++) {
             R r = list.get(i);
@@ -551,12 +594,12 @@ final class TileMenu extends ConnMenu {
                 w = Math.max(w, textX(r) + tw + RIGHT_PAD);
             }
             r.top = y;
-            r.h = r.kind == SEPARATOR ? SEP : (r.sub != null ? ROW2 : ROW);
+            r.h = r.kind == SEPARATOR ? SEP : (r.sub != null ? ROW2 : rowH);
             y += r.h;
             shown++;
         }
         wPt = Math.min(w, MAX_W);
-        hPt = y + PAD_BOTTOM;
+        hPt = y + padBottom;
     }
 
     /** Too many networks for the screen: the last ones go (the settings row stays). */
@@ -596,23 +639,34 @@ final class TileMenu extends ConnMenu {
                     XLog.e("tile menu open", th);
                 }
             }
-            if (!from.isEmpty()) {
+            if (!page && !home.isEmpty() && homeK > 0.3f && homeK < 2.0f) {
+                // the page's own scale: the menu, its corners and the tile's icon in it as the tile under it
+                kk = homeK;
+            } else if (!from.isEmpty()) {
                 kk = Math.max(0.6f, Math.min(1.0f, from.width() / (TILE * pt)));
             }
             rebuild();
         }
         float side = TILE * pt * kk;
-        float cx = from.isEmpty() ? rect.centerX() : from.centerX();
-        float cy = from.isEmpty() ? rect.centerY() : from.centerY();
+        // 3.50: the expanded page gives the tile's place unpressed: the menu goes back to exactly that shape (the
+        // pressed one is bigger: the blob and the tile were two outlines and two icons for a moment, then a jump)
+        RectF at = !page && !home.isEmpty() ? home : from;
+        float cx = at.isEmpty() ? rect.centerX() : at.centerX();
+        float cy = at.isEmpty() ? rect.centerY() : at.centerY();
         // a capsule row (airplane mode, hotspot, VPN, NFC) is its own shape, not a tile
-        wide = !from.isEmpty() && from.width() > from.height() * 1.5f;
+        wide = !at.isEmpty() && at.width() > at.height() * 1.5f;
         if (page && !from.isEmpty()) {
             rest.set(from);
             sqz.set(from);
         } else if (wide) {
-            rest.set(from);
-            float qx = from.width() * SQUEEZE / 2.0f;
-            float qy = from.height() * SQUEEZE / 2.0f;
+            rest.set(at);
+            float qx = at.width() * SQUEEZE / 2.0f;
+            float qy = at.height() * SQUEEZE / 2.0f;
+            sqz.set(cx - qx, cy - qy, cx + qx, cy + qy);
+        } else if (at == home) {
+            rest.set(home);
+            float qx = home.width() * SQUEEZE / 2.0f;
+            float qy = home.height() * SQUEEZE / 2.0f;
             sqz.set(cx - qx, cy - qy, cx + qx, cy + qy);
         } else {
             rest.set(cx - side / 2.0f, cy - side / 2.0f, cx + side / 2.0f, cy + side / 2.0f);
@@ -642,7 +696,7 @@ final class TileMenu extends ConnMenu {
         float w = wPt * s;
         float h = Math.min(hPt * s, area.height());
         float right = rest.right + OUT * s;
-        float top = rest.top - OUT * s;
+        float top = rest.top - OUT_TOP * s;
         float left = right - w;
         if (left < area.left) {
             left = area.left;
@@ -951,9 +1005,10 @@ final class TileMenu extends ConnMenu {
                 lens.shadowAlpha = 0.0f;
                 lens.innerAlpha = 0.0f;
                 lens.pressAlpha = 0.0f;
-                lens.lensHeight = LENS_H * s;
-                lens.lensAmount = LENS_A * s;
-                lens.rimAlpha = LENS_RIM * a;
+                float lk = lensShare();
+                lens.lensHeight = LENS_H * s * lk;
+                lens.lensAmount = LENS_A * s * lk;
+                lens.rimAlpha = LENS_RIM * a * lk;
                 drawA = a;
                 underNow = ua;
                 lens.draw(c, rect, rad, inside);
@@ -997,6 +1052,17 @@ final class TileMenu extends ConnMenu {
     }
 
     private float underNow;
+
+    /** The menu's own rim and bend: none while it is the tile (its brighter rim stayed on the tile, then went). */
+    private float lensShare() {
+        if (!closing) {
+            return smooth(openT / 0.12f);
+        }
+        if (quick || closeT < 0.0f) {
+            return 1.0f;
+        }
+        return 1.0f - smooth((closeT - C_SHRINK) / C_GROW);
+    }
 
     /** GlassPaint's backdrop (the canvas in screen coordinates): the frame under the menu, then the menu's content. */
     private void drawInside(Canvas c) {
@@ -1071,9 +1137,18 @@ final class TileMenu extends ConnMenu {
         float pt = v.pt();
         float sx = rect.width() / Math.max(1.0f, rest.width());
         float sy = rect.height() / Math.max(1.0f, rest.height());
-        float x = rect.left + DISC_AT * pt * kk * sx;
-        float y = rect.top + DISC_AT * pt * kk * sy;
         float k = kk * Math.min(sx, sy);
+        float x;
+        float y;
+        if (wide && !page) {
+            // as ConnExpanded draws a capsule: the disc half the capsule's height in from its left end
+            float in = rest.height() / 2.0f * Math.min(sx, sy);
+            x = rect.left + in;
+            y = rect.top + in;
+        } else {
+            x = rect.left + DISC_AT * pt * kk * sx;
+            y = rect.top + DISC_AT * pt * kk * sy;
+        }
         float on = ConnectivityModule.on(id) ? 1.0f : 0.0f;
         float f = a * (ConnectivityModule.available(id) ? 1.0f : 0.55f);
         v.fillCircle(c, x, y, DISC * pt * k / 2.0f, Style.alpha(Style.mix(DISC_OFF, ConnectivityModule.onColor(id), on), f));
@@ -1105,11 +1180,11 @@ final class TileMenu extends ConnMenu {
                 continue;
             }
             int color = r.kind == INFO || (r.kind == ITEM && !r.enabled) ? Style.alpha(DIM, a) : white;
-            float mid = top + (r.sub != null ? TITLE2 - 5.0f : MID) * s;
+            float mid = top + (r.sub != null ? TITLE2 : baseY) * s - 4.5f * s;
             if (r.busy) {
-                spinner(c, x0 + CHECK_X * s, mid, s * 0.8f, a);
+                spinner(c, x0 + checkX * s, mid, s * 0.8f, a);
             } else if (r.check) {
-                check(c, x0 + CHECK_X * s, mid, s, white);
+                check(c, x0 + checkX * s, mid, s, white);
             }
             if (r.net) {
                 float ix = x0 + iconX() * s;
@@ -1122,13 +1197,13 @@ final class TileMenu extends ConnMenu {
                     }
                 }
             } else if (r.spinner) {
-                spinner(c, x0 + (anyCheck ? CHECK_X : X_PLAIN + 6.5f) * s, mid, s, a);
+                spinner(c, x0 + (anyCheck ? checkX : X_PLAIN + 6.5f) * s, mid, s, a);
             }
-            float tx = x0 + (r.spinner && !r.net ? (anyCheck ? X_CHECK : X_PLAIN + 19.0f) : textX(r)) * s;
+            float tx = x0 + (r.spinner && !r.net ? (anyCheck ? xCheck : X_PLAIN + 19.0f) : textX(r)) * s;
             float right = base.right - RIGHT * s;
             if (r.trail != null) {
                 float tw = v.text(size(sub()), 400, -1).measureText(r.trail);
-                v.drawText(c, r.trail, right - tw, top + (r.sub != null ? TITLE2 : BASE) * s, size(sub()), 400,
+                v.drawText(c, r.trail, right - tw, top + (r.sub != null ? TITLE2 : baseY) * s, size(sub()), 400,
                         Style.alpha(SUB_COLOR, a), 0.0f, false);
                 right -= tw + 8.0f * s;
             }
@@ -1137,19 +1212,19 @@ final class TileMenu extends ConnMenu {
                 v.drawText(c, r.title, tx, top + TITLE2 * s, size(TEXT), 400, color, maxW, true);
                 v.drawText(c, r.sub, tx, top + SUB2 * s, size(sub()), 400, Style.alpha(SUB_COLOR, a), maxW, true);
             } else {
-                v.drawText(c, r.title, tx, top + BASE * s, size(TEXT), 400, color, maxW, true);
+                v.drawText(c, r.title, tx, top + baseY * s, size(TEXT), 400, color, maxW, true);
             }
         }
     }
 
-    /** The menu check: 8.5 pt wide, drawn rather than taken from the font so it is the same everywhere. */
+    /** The menu check: 8.5 x 8 pt of ink with a 1.5 pt line as on the iPad, drawn rather than taken from the font. */
     private void check(Canvas c, float x, float y, float s, int color) {
         path.reset();
-        path.moveTo(x - 4.25f * s, y + 0.35f * s);
-        path.lineTo(x - 1.15f * s, y + 3.45f * s);
-        path.lineTo(x + 4.25f * s, y - 3.85f * s);
+        path.moveTo(x - 3.45f * s, y + 0.3f * s);
+        path.lineTo(x - 0.8f * s, y + 3.25f * s);
+        path.lineTo(x + 3.45f * s, y - 3.45f * s);
         STROKE.setColor(color);
-        STROKE.setStrokeWidth(1.75f * s);
+        STROKE.setStrokeWidth(1.5f * s);
         c.drawPath(path, STROKE);
     }
 

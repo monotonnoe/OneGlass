@@ -2044,6 +2044,12 @@
 
     iput v2, p1, Ldev/flexy/controlcenter/ConnExpanded$Item;->glassBack:F
 
+    iget-object v2, p1, Ldev/flexy/controlcenter/ConnExpanded$Item;->base:Landroid/graphics/RectF;
+
+    iget v3, p0, Ldev/flexy/controlcenter/ConnExpanded;->k:F
+
+    invoke-static {v1, v2, v3}, Ldev/flexy/controlcenter/TileMenu;->home(Ldev/flexy/controlcenter/ConnMenu;Landroid/graphics/RectF;F)V
+
     .line 756
     iget-object v2, p0, Ldev/flexy/controlcenter/ConnExpanded;->menuFrom:Landroid/graphics/RectF;
 
@@ -3997,25 +4003,9 @@
 
     .line 393
     :cond_66
-    const/high16 v3, 0x3f800000    # 1.0f
-
-    invoke-virtual {v0}, Ldev/flexy/controlcenter/ConnMenu;->progress()F
+    invoke-static {v0}, Ldev/flexy/controlcenter/TileMenu;->tileGlass(Ldev/flexy/controlcenter/ConnMenu;)F
 
     move-result v0
-
-    invoke-static {v0}, Ldev/flexy/controlcenter/Style;->clamp01(F)F
-
-    move-result v0
-
-    const/high16 v5, 0x40400000    # 3.0f
-
-    mul-float/2addr v0, v5
-
-    invoke-static {v0}, Ldev/flexy/controlcenter/Style;->clamp01(F)F
-
-    move-result v0
-
-    sub-float v0, v3, v0
 
     iput v0, v2, Ldev/flexy/controlcenter/ConnExpanded$Item;->glassBack:F
 
