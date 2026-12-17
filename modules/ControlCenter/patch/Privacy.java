@@ -410,7 +410,8 @@ final class Privacy {
         }
         step(v);
         if (t <= 0.001f || !c.isHardwareAccelerated()) {
-            v.drawSafely(c);
+            // 3.48: through TileMenu, which keeps the frame under a menu that is clear glass
+            TileMenu.drawFrame(v, c);
         } else {
             try {
                 if (node == null) {

@@ -2760,7 +2760,7 @@
     .line 413
     :cond_97
     :goto_97
-    invoke-virtual {p0, p1}, Ldev/flexy/controlcenter/CCView;->drawSafely(Landroid/graphics/Canvas;)V
+    invoke-static {p0, p1}, Ldev/flexy/controlcenter/TileMenu;->drawFrame(Ldev/flexy/controlcenter/CCView;Landroid/graphics/Canvas;)V
 
     .line 435
     :goto_9a

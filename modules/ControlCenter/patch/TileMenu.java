@@ -34,6 +34,9 @@ import java.util.List;
  * menu leans after the finger by up to 5.5 pt (top) or 4 pt (bottom).</li>
  * </ul>
  * The rows come from the menus' own models (ConnMenus), so the actions and the state are the old menus'.
+ * 3.48: inner glass. The blob and the menu are drawn through GlassPaint's lens: the menu's content and, while it
+ * opens (blurred) or closes (sharp), the tiles under it, all bent at the rim (CCView.onDraw keeps the frame under the
+ * menu in a RenderNode for that, see drawFrame). Closing in 0.25 s as on the recording.
  * 3.47: the menus of cellular data, hotspot, VPN, NFC and airplane mode (the connectivity list) are these too; their
  * title switch becomes the first row, checked while it is on, with its state as the second line.
  */
@@ -89,10 +92,18 @@ final class TileMenu extends ConnMenu {
     static final float CORNER_TIME = 0.15f;
     static final float BLUR = 14.0f;
     // closing (s)
-    static final float C_SHRINK = 0.15f;
-    static final float C_GROW = 0.15f;
-    static final float C_HAND = 0.06f;
-    static final float C_FADE = 0.05f;
+    static final float C_SHRINK = 0.1f;
+    static final float C_GROW = 0.1f;
+    static final float C_HAND = 0.05f;
+    static final float C_FADE = 0.04f;
+    // 3.48, inner glass (iPad recording of 23:23): the blob and the menu are a lens over the tiles under them; the
+    // tiles show through blurred while it opens and sharp while it closes, and everything bends at its rim
+    static final float LENS_H = 12.0f;
+    static final float LENS_A = 20.0f;
+    static final float LENS_RIM = 0.5f;
+    static final float UNDER_OPEN = 0.35f;
+    static final float UNDER_OPEN_BLUR = 3.0f;
+    static final float UNDER_CLOSE = 0.95f;
     static final float C_QUICK = 0.12f;
     // the Bluetooth menu keeps the size of the old one (rows of 60.6 pt, 17 pt text, 253 pt wide)
     static final float BT_ZOOM = 1.111f;
@@ -117,6 +128,22 @@ final class TileMenu extends ConnMenu {
     private boolean quick;
     private float lastAlpha = 1.0f;
     private final Glass.Look mixed = new Glass.Look();
+    private float underA;
+    private float underBlur;
+    private float drawA = 1.0f;
+    private RenderNode under;
+    private GlassPaint lens;
+    private final GlassPaint.Backdrop inside = new GlassPaint.Backdrop() {
+        @Override
+        public void draw(Canvas c) {
+            drawInside(c);
+        }
+    };
+    private static boolean lensBroken;
+    private static boolean deferring;
+    private static int wanted;
+    private static RenderNode frame;
+    private static final ArrayList<TileMenu> PENDING = new ArrayList<TileMenu>();
 
     private final RectF rest = new RectF();
     private final RectF sqz = new RectF();
@@ -636,6 +663,7 @@ final class TileMenu extends ConnMenu {
                 menuA = 0.0f;
                 ghostA = 1.0f;
                 blurPt = BLUR * e;
+                underA = 0.0f;
                 morph.value = 0.0f;
             } else {
                 float u = t - SQ;
@@ -648,6 +676,8 @@ final class TileMenu extends ConnMenu {
                 radius = lerp(round, toRadius, smooth((u - CORNER_FROM) / CORNER_TIME));
                 menuA = smooth((u - 0.0167f) / 0.1f);
                 ghostA = 1.0f - smooth(u / 0.0667f);
+                underA = UNDER_OPEN * smooth(u / 0.04f) * (1.0f - smooth((u - 0.12f) / 0.15f));
+                underBlur = UNDER_OPEN_BLUR;
                 blurPt = BLUR * (1.0f - smooth(u / 0.233f));
                 morph.value = Math.min(1.0f, Math.max(0.0f, p));
                 if (u < 0.6f) {
@@ -656,6 +686,7 @@ final class TileMenu extends ConnMenu {
                     rect.set(cur);
                     radius = toRadius;
                     morph.value = 1.0f;
+                    underA = 0.0f;
                 }
             }
             more |= t < SQ;
@@ -683,7 +714,11 @@ final class TileMenu extends ConnMenu {
                 closeFromR = radius;
             }
             menuA = 1.0f - smooth(c / C_FADE);
-            ghostA = quick ? 0.0f : smooth((c - 0.03f) / 0.08f);
+            ghostA = quick ? 0.0f : smooth((c - 0.04f) / 0.08f);
+            // the menu turns clear at once: the tiles under it sharp, until it is the tile again
+            underA = quick ? 0.0f : UNDER_CLOSE * smooth(c / 0.03f)
+                    * (1.0f - smooth((c - C_SHRINK) / (C_GROW + C_HAND * 0.5f)));
+            underBlur = 0.0f;
             if (quick) {
                 float f = Style.clamp01(c / C_QUICK);
                 rect.set(closeFrom);
@@ -732,6 +767,9 @@ final class TileMenu extends ConnMenu {
             morph.velocity = 0.0f;
         }
         morph.velocity = 0.0f;
+        if (underA > 0.002f) {
+            wanted++;
+        }
         return more || spinning || closing;
     }
 
@@ -751,6 +789,61 @@ final class TileMenu extends ConnMenu {
     void draw(Canvas c, CCView v, float alpha) {
         view = v;
         lastAlpha = alpha;
+        if (deferring) {
+            // drawn over the frame right after it, with the frame as what is seen through it
+            drawA = alpha;
+            PENDING.add(this);
+            return;
+        }
+        drawMenu(c, v, alpha, false);
+    }
+
+    /** Privacy.onDraw (CCView.onDraw), in place of drawSafely: while a menu is clear glass, the frame under it is kept. */
+    static void drawFrame(CCView v, Canvas c) {
+        int want = wanted;
+        wanted = 0;
+        if (want <= 0 || lensBroken || !c.isHardwareAccelerated() || !GlassPaint.live()) {
+            v.drawSafely(c);
+            return;
+        }
+        PENDING.clear();
+        boolean drawn = false;
+        try {
+            if (frame == null) {
+                frame = new RenderNode("cc-under-tile-menu");
+            }
+            frame.setPosition(0, 0, Math.max(1, v.getWidth()), Math.max(1, v.getHeight()));
+            RecordingCanvas rc = frame.beginRecording();
+            deferring = true;
+            try {
+                v.drawSafely(rc);
+            } finally {
+                deferring = false;
+                frame.endRecording();
+            }
+            drawn = true;
+            c.drawRenderNode(frame);
+        } catch (Throwable th) {
+            lensBroken = true;
+            XLog.e("tile menu: inner glass", th);
+            if (!drawn) {
+                PENDING.clear();
+                v.drawSafely(c);
+                return;
+            }
+        }
+        ArrayList<TileMenu> list = new ArrayList<TileMenu>(PENDING);
+        PENDING.clear();
+        for (TileMenu m : list) {
+            try {
+                m.drawMenu(c, v, m.drawA, true);
+            } catch (Throwable th) {
+                XLog.e("tile menu draw", th);
+            }
+        }
+    }
+
+    private void drawMenu(Canvas c, CCView v, float alpha, boolean withFrame) {
         float a = alpha * glassA;
         if (a <= 0.002f || rect.width() < 1.0f || rect.height() < 1.0f) {
             return;
@@ -773,9 +866,36 @@ final class TileMenu extends ConnMenu {
         } finally {
             Capsule.exact = false;
         }
-        if (menuA <= 0.002f && ghostA <= 0.002f) {
+        float ua = withFrame && frame != null ? underA : 0.0f;
+        if (menuA <= 0.002f && ghostA <= 0.002f && ua <= 0.002f) {
             spinning = false;
             return;
+        }
+        if (!lensBroken && GlassPaint.live() && c.isHardwareAccelerated()) {
+            try {
+                // inner glass: what is under the menu and the menu's own content, bent at the rim
+                if (lens == null) {
+                    lens = new GlassPaint(v.pt());
+                }
+                float s = unit(v);
+                lens.surface = 0;
+                lens.blur = 0.0f;
+                lens.saturation = 1.0f;
+                lens.dispersion = false;
+                lens.shadowAlpha = 0.0f;
+                lens.innerAlpha = 0.0f;
+                lens.pressAlpha = 0.0f;
+                lens.lensHeight = LENS_H * s;
+                lens.lensAmount = LENS_A * s;
+                lens.rimAlpha = LENS_RIM * a;
+                drawA = a;
+                underNow = ua;
+                lens.draw(c, rect, rad, inside);
+                return;
+            } catch (Throwable th) {
+                lensBroken = true;
+                XLog.e("tile menu: lens", th);
+            }
         }
         int save = c.save();
         try {
@@ -807,6 +927,60 @@ final class TileMenu extends ConnMenu {
             XLog.e("tile menu draw", th);
         } finally {
             c.restoreToCount(save);
+        }
+    }
+
+    private float underNow;
+
+    /** GlassPaint's backdrop (the canvas in screen coordinates): the frame under the menu, then the menu's content. */
+    private void drawInside(Canvas c) {
+        CCView v = view;
+        if (v == null) {
+            return;
+        }
+        int l = (int) Math.floor(rect.left);
+        int t = (int) Math.floor(rect.top);
+        int r = (int) Math.ceil(rect.right);
+        int b = (int) Math.ceil(rect.bottom);
+        RenderNode f = frame;
+        if (underNow > 0.002f && f != null) {
+            if (under == null) {
+                under = new RenderNode("cc-tile-menu-under");
+            }
+            under.setPosition(l, t, r, b);
+            RecordingCanvas uc = under.beginRecording();
+            try {
+                uc.translate(-l, -t);
+                uc.drawRenderNode(f);
+            } finally {
+                under.endRecording();
+            }
+            float ub = underBlur * v.pt();
+            under.setRenderEffect(ub > 0.5f ? RenderEffect.createBlurEffect(ub, ub, Shader.TileMode.CLAMP) : null);
+            under.setAlpha(Style.clamp01(underNow));
+            c.drawRenderNode(under);
+        }
+        if (menuA <= 0.002f && ghostA <= 0.002f) {
+            spinning = false;
+            return;
+        }
+        float blur = blurPt * v.pt();
+        if (blur > 0.5f) {
+            if (node == null) {
+                node = new RenderNode("cc-tile-menu");
+            }
+            node.setPosition(l, t, r, b);
+            RecordingCanvas rc = node.beginRecording();
+            try {
+                rc.translate(-l, -t);
+                paint(rc, v, drawA);
+            } finally {
+                node.endRecording();
+            }
+            node.setRenderEffect(RenderEffect.createBlurEffect(blur, blur, Shader.TileMode.DECAL));
+            c.drawRenderNode(node);
+        } else {
+            paint(c, v, drawA);
         }
     }
 
