@@ -2764,6 +2764,8 @@
 
     .line 435
     :goto_9a
+    invoke-static {p0, p1}, Ldev/flexy/controlcenter/LaunchPowerOff;->holdGlow(Ldev/flexy/controlcenter/CCView;Landroid/graphics/Canvas;)V
+
     sget v0, Ldev/flexy/controlcenter/Privacy;->t:F
 
     cmpl-float v0, v0, v4

@@ -432,6 +432,8 @@ final class Privacy {
                 XLog.e("privacy blur", th);
             }
         }
+        // 3.45: the power button brightening while it is held
+        LaunchPowerOff.holdGlow(v, c);
         if (t > 0.001f) {
             try {
                 drawPanel(v, c, ease(t));

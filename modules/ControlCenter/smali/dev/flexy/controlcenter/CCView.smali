@@ -267,7 +267,7 @@
 
 .field static final PLUS_X:F = 51.16f
 
-.field static final POWER_HOLD_MS:I = 0x2bc
+.field static final POWER_HOLD_MS:I = 0x44c
 
 .field static final POWER_X:F = 341.84f
 
@@ -4561,7 +4561,7 @@
 
     iget-object v0, p0, Ldev/flexy/controlcenter/CCView;->longPress:Ljava/lang/Runnable;
 
-    const-wide/16 v2, 0x2bc
+    const-wide/16 v2, 0x44c
 
     invoke-virtual {p0, v0, v2, v3}, Ldev/flexy/controlcenter/CCView;->postDelayed(Ljava/lang/Runnable;J)Z
 
@@ -4799,6 +4799,15 @@
     .registers 14
 
     .prologue
+    invoke-static {p4}, Ldev/flexy/controlcenter/LaunchPowerOff;->skipChrome(Ljava/lang/String;)Z
+
+    move-result v0
+
+    if-eqz v0, :chrome_go
+
+    return-void
+
+    :chrome_go
     .line 5006
     iget-object v0, p0, Ldev/flexy/controlcenter/CCView;->tmp:Landroid/graphics/RectF;
 
@@ -32830,6 +32839,14 @@
     .prologue
     .line 2272
     iget-object v0, p0, Ldev/flexy/controlcenter/CCView;->plusR:Landroid/graphics/RectF;
+
+    return-object v0
+.end method
+
+.method powerPress()Ldev/flexy/controlcenter/Glass$Press;
+    .registers 2
+
+    iget-object v0, p0, Ldev/flexy/controlcenter/CCView;->powerPress:Ldev/flexy/controlcenter/Glass$Press;
 
     return-object v0
 .end method
