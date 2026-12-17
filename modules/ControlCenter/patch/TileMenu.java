@@ -1,0 +1,914 @@
+package dev.flexy.controlcenter;
+
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.RecordingCanvas;
+import android.graphics.RectF;
+import android.graphics.RenderEffect;
+import android.graphics.RenderNode;
+import android.graphics.Shader;
+import android.os.SystemClock;
+import android.view.MotionEvent;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Added by a local patch (3.44). The compact menus of the Wi-Fi, Quick Share and Bluetooth tiles of the connectivity
+ * page, measured frame by frame on the user's iPad recording (iPadOS 26, 2 px per pt, 60 fps). Sizes are iPad points,
+ * drawn {@link #K} times larger: the iPad tile is 142 pt, ours 151.85 pt.
+ * <ul>
+ * <li>look: the tile's own glass, corners of 26 pt; rows of 35.5 pt (51 pt with a second line), 14.2 pt text, the
+ * second line 12.5 pt at 52 %; 7.5 pt above the first row and 7.75 pt under the last; a 16 pt gap around a 1 pt line
+ * between the groups; text 19 pt in, or 32.5 pt when a row is checked (the check centred 21 pt in); a network row has
+ * its Wi-Fi glyph at 43.75 pt and its name at 65.5 pt; the menu is 217.5 pt wide or more, its right edge 3 pt past the
+ * tile's and its top 3 pt above it;</li>
+ * <li>opening: the pressed tile squeezes to 0.85 of its size and rounds into a capsule in 0.05 s, then springs out to
+ * the menu (17.04 rad/s, damping 0.75, starting at 9.4/s: 4 % past at 0.22 s); on the way the blob hops up by 0.165 of
+ * the tile and flattens by 0.18 of it, the corners come back from 0.13 s to 0.28 s, and the content, blurred and
+ * stretched with the blob, takes over from the tile's icon and sharpens by 0.23 s;</li>
+ * <li>closing: the content blurs and fades in 0.07 s while the menu shrinks back to 0.85 of the tile in 0.18 s, shows
+ * the tile's icon, then grows back to the tile in 0.18 s and hands over to it;</li>
+ * <li>finger: a pill (white 14 %, 9 pt in from the sides, 5.5 pt shorter than its row) follows the row under the
+ * finger with a spring and a tick, fades away off the menu; lifting on a row runs it; above or under the menu the
+ * menu leans after the finger by up to 5.5 pt (top) or 4 pt (bottom).</li>
+ * </ul>
+ * The rows come from the menus' own models (ConnMenus), so the actions and the state are the old menus'.
+ */
+final class TileMenu extends ConnMenu {
+    static final float K = 1.069f;
+    static final float TILE = 151.85f;
+    static final float TILE_R = 29.83f;
+    static final float DISC_AT = 35.0f;
+    static final float DISC = 40.0f;
+
+    static final float ROW = 35.5f;
+    static final float ROW2 = 51.0f;
+    static final float SEP = 16.0f;
+    static final float PAD_TOP = 7.5f;
+    static final float PAD_BOTTOM = 7.75f;
+    static final float TEXT = 14.2f;
+    static final float SUB = 12.5f;
+    static final float BASE = 22.75f;
+    static final float TITLE2 = 23.25f;
+    static final float SUB2 = 40.75f;
+    static final float MID = 17.75f;
+    static final float X_PLAIN = 19.0f;
+    static final float X_CHECK = 32.5f;
+    static final float CHECK_X = 21.0f;
+    static final float ICON = 26.75f;
+    static final float ICON_TEXT = 48.5f;
+    static final float CHECK_SHIFT = 17.0f;
+    static final float RIGHT = 16.0f;
+    static final float PILL_INSET = 9.0f;
+    static final float PILL_LESS = 5.5f;
+    static final float MIN_W = 217.5f;
+    static final float MAX_W = 300.0f;
+    static final float RIGHT_PAD = 40.0f;
+    static final float RADIUS = 26.0f;
+    static final float OUT = 3.0f;
+    static final int SUB_COLOR = 0x85FFFFFF;
+    static final int DIM = 0x73FFFFFF;
+    static final int LINE = 0x1AFFFFFF;
+    static final int PILL = 0x24FFFFFF;
+    static final int DISC_OFF = 0x28FFFFFF;
+
+    // opening (s): squeeze, then the spring
+    static final float SQ = 0.05f;
+    static final float SQUEEZE = 0.85f;
+    static final float SPRING_W = 17.04f;
+    static final float SPRING_Z = 0.75f;
+    static final float SPRING_V = 9.417f;
+    static final float HOP = 0.165f;
+    static final float HOP_T = 0.07f;
+    static final float FLAT = 0.18f;
+    static final float FLAT_T = 0.0333f;
+    static final float CORNER_FROM = 0.133f;
+    static final float CORNER_TIME = 0.15f;
+    static final float BLUR = 14.0f;
+    // closing (s)
+    static final float C_SHRINK = 0.183f;
+    static final float C_GROW = 0.18f;
+    static final float C_HAND = 0.08f;
+
+    private static float backStart;
+
+    private final String id;
+    private final Model model;
+    private Runnable opener;
+    private CCView view;
+    private boolean laid;
+    private int built = Integer.MIN_VALUE;
+    private final List<R> list = new ArrayList<R>();
+    private boolean anyCheck;
+    private float wPt;
+    private float hPt;
+    private float kk = 1.0f;
+
+    private final RectF rest = new RectF();
+    private final RectF sqz = new RectF();
+    private final RectF base = new RectF();
+    private final RectF goal = new RectF();
+    private final RectF old = new RectF();
+    private final RectF cur = new RectF();
+    private final RectF closeFrom = new RectF();
+    private final RectF tmp = new RectF();
+    private float closeFromR;
+    private float openT;
+    private float closeT = -1.0f;
+    private boolean handing;
+    private float glassA = 1.0f;
+    private float menuA;
+    private float ghostA = 1.0f;
+    private float blurPt;
+    private float fadeIn = 1.0f;
+
+    private final Sp resize = new Sp(1.0f);
+    private final Sp pillY = new Sp(0.0f);
+    private final Sp pillH = new Sp(ROW - PILL_LESS);
+    private final Sp pillA = new Sp(0.0f);
+    private final Sp sTop = new Sp(0.0f);
+    private final Sp sBottom = new Sp(0.0f);
+    private final Sp sSide = new Sp(0.0f);
+    private R hit;
+    private boolean finger;
+    private boolean spinning;
+
+    private RenderNode node;
+    private final Path path = new Path();
+    private final RectF pill = new RectF();
+    private static final Paint STROKE = stroke();
+
+    static final class R {
+        int kind;
+        String title;
+        String sub;
+        String trail;
+        boolean check;
+        boolean busy;
+        boolean net;
+        boolean lock;
+        boolean spinner;
+        boolean enabled;
+        boolean stays;
+        int level;
+        Runnable action;
+        float top;
+        float h;
+    }
+
+    static final class Sp {
+        float v;
+        float vel;
+        float target;
+
+        Sp(float f) {
+            v = f;
+            target = f;
+        }
+
+        void snap(float f) {
+            v = f;
+            target = f;
+            vel = 0.0f;
+        }
+
+        boolean step(float dt, float response, float damping) {
+            if (v == target && vel == 0.0f) {
+                return false;
+            }
+            float w = (float) (2.0 * Math.PI / response);
+            float k = w * w;
+            float c = 2.0f * damping * w;
+            int n = Math.max(1, (int) Math.ceil(dt * 480.0f));
+            float h = dt / n;
+            for (int i = 0; i < n; i++) {
+                vel += (-k * (v - target) - c * vel) * h;
+                v += vel * h;
+            }
+            if (Math.abs(v - target) < 0.001f && Math.abs(vel) < 0.01f) {
+                v = target;
+                vel = 0.0f;
+                return false;
+            }
+            return true;
+        }
+    }
+
+    private static Paint stroke() {
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeCap(Paint.Cap.ROUND);
+        p.setStrokeJoin(Paint.Join.ROUND);
+        return p;
+    }
+
+    private TileMenu(String id, Model model) {
+        super(model);
+        this.id = id;
+        this.model = model;
+    }
+
+    /** ConnExpanded.openMenu: the tiles with a compact menu get this one, the rest their old menus. */
+    static ConnMenu forPart(String id) {
+        try {
+            if ("wifi".equals(id)) {
+                return new TileMenu(id, ConnMenus$$Lambda$1.lambdaFactory$())
+                        .onOpen(ConnMenus$$Lambda$2.lambdaFactory$()).onDismiss(ConnMenus$$Lambda$3.lambdaFactory$());
+            }
+            if ("bluetooth".equals(id)) {
+                return new TileMenu(id, ConnMenus$$Lambda$4.lambdaFactory$())
+                        .onOpen(ConnMenus$$Lambda$5.lambdaFactory$()).onDismiss(ConnMenus$$Lambda$6.lambdaFactory$());
+            }
+            if ("share".equals(id)) {
+                return new TileMenu(id, ConnMenus$$Lambda$13.lambdaFactory$()).onOpen(ConnMenus$$Lambda$14.lambdaFactory$());
+            }
+        } catch (Throwable th) {
+            XLog.e("tile menu " + id, th);
+        }
+        return ConnMenus.forPart(id);
+    }
+
+    /** ConnExpanded.step: whether the closing menu gives the tile back yet (old menus: at once). */
+    static boolean handBack(ConnMenu m) {
+        if (m instanceof TileMenu) {
+            backStart = 0.27f;
+            return ((TileMenu) m).handing;
+        }
+        backStart = 0.0f;
+        return true;
+    }
+
+    /** ConnExpanded.step: where the tile's labels start coming back (0.27 s: at once). */
+    static float backStart() {
+        return backStart;
+    }
+
+    /** ConnExpanded.menuGone: whether the tile bounces when its menu is gone (this one grew it back already). */
+    static boolean kicks(ConnMenu m) {
+        return !(m instanceof TileMenu);
+    }
+
+    @Override
+    ConnMenu onOpen(Runnable r) {
+        opener = r;
+        return super.onOpen(r);
+    }
+
+    // ---------------------------------------------------------------- rows
+
+    private void rebuild() {
+        built = ConnState.version;
+        rows.clear();
+        try {
+            model.build(this);
+        } catch (Throwable th) {
+            XLog.e("tile menu rows", th);
+        }
+        list.clear();
+        boolean share = "share".equals(id);
+        boolean wifi = "wifi".equals(id);
+        boolean afterSep = false;
+        int nets = 0;
+        for (int i = 0; i < rows.size(); i++) {
+            Row row = rows.get(i);
+            if (row.kind == HEADER) {
+                continue;
+            }
+            if (row.kind == SEPARATOR) {
+                if (share) {
+                    break;
+                }
+                if (wifi && ConnWifi.waiting && nets > 0) {
+                    list.add(loading(true));
+                }
+                R s = new R();
+                s.kind = SEPARATOR;
+                list.add(s);
+                afterSep = true;
+                continue;
+            }
+            R r = new R();
+            r.kind = row.kind;
+            r.title = row.title;
+            r.action = row.action;
+            r.stays = row.stays;
+            r.enabled = row.kind == ITEM && row.enabled && row.action != null;
+            r.check = (row.checkLeft || row.checkRight) && row.checked;
+            r.trail = row.trailText;
+            if (row.kind == ITEM && row.wifiLevel >= 0) {
+                r.net = true;
+                r.level = row.wifiLevel;
+                r.lock = row.lock;
+                r.busy = row.subtitle != null && row.subtitle.equals(ConnText.CONNECTING);
+                nets++;
+            } else if (row.kind == ITEM && row.subtitle != null) {
+                r.sub = row.subtitle;
+            }
+            if (row.kind == INFO) {
+                boolean wait = row.title != null && (row.title.equals(ConnText.SEARCHING) || row.title.equals(ConnText.LOADING));
+                if (wait) {
+                    r = loading(wifi);
+                }
+            }
+            if (share && r.title != null) {
+                if (r.title.equals(ConnText.QS_NOBODY)) {
+                    r.title = Lang.t("Прием выкл.", "Receiving Off");
+                } else if (r.title.equals(ConnText.QS_CONTACTS)) {
+                    r.title = Lang.t("Только для контактов", "Contacts Only");
+                } else if (r.title.equals(ConnText.QS_EVERYONE)) {
+                    r.title = Lang.t("Для всех на 10 минут", "Everyone for 10 Minutes");
+                }
+            }
+            if (afterSep && r.kind == ITEM && r.title != null && !r.title.endsWith("…") && !r.title.endsWith("...")) {
+                r.title = r.title + "…";
+            }
+            list.add(r);
+        }
+        anyCheck = false;
+        for (R r : list) {
+            anyCheck |= r.check || r.busy;
+        }
+        if (hit != null) {
+            R same = null;
+            for (R r : list) {
+                if (r.enabled && eq(r.title, hit.title)) {
+                    same = r;
+                }
+            }
+            hit = same;
+        }
+    }
+
+    private static R loading(boolean icon) {
+        R r = new R();
+        r.kind = INFO;
+        r.title = ConnText.LOADING;
+        r.spinner = true;
+        r.net = icon;
+        return r;
+    }
+
+    private static boolean eq(String a, String b) {
+        return a == null ? b == null : a.equals(b);
+    }
+
+    private float textX(R r) {
+        if (r.net) {
+            return ICON_TEXT + (anyCheck ? CHECK_SHIFT : 0.0f);
+        }
+        return anyCheck ? X_CHECK : X_PLAIN;
+    }
+
+    private float iconX() {
+        return ICON + (anyCheck ? CHECK_SHIFT : 0.0f);
+    }
+
+    private float size(float f) {
+        return f * K * kk;
+    }
+
+    private void measure(CCView v, int keep) {
+        float s = v.pt() * K * kk;
+        float w = MIN_W;
+        float y = PAD_TOP;
+        int shown = 0;
+        for (int i = 0; i < list.size(); i++) {
+            R r = list.get(i);
+            if (r.kind != SEPARATOR) {
+                float tw = v.text(size(TEXT), 400, -1).measureText(r.title != null ? r.title : "") / s;
+                if (r.sub != null) {
+                    tw = Math.max(tw, v.text(size(SUB), 400, -1).measureText(r.sub) / s);
+                }
+                if (r.trail != null) {
+                    tw += v.text(size(SUB), 400, -1).measureText(r.trail) / s + 8.0f;
+                }
+                w = Math.max(w, textX(r) + tw + RIGHT_PAD);
+            }
+            r.top = y;
+            r.h = r.kind == SEPARATOR ? SEP : (r.sub != null ? ROW2 : ROW);
+            y += r.h;
+            shown++;
+        }
+        wPt = Math.min(w, MAX_W);
+        hPt = y + PAD_BOTTOM;
+    }
+
+    /** Too many networks for the screen: the last ones go (the settings row stays). */
+    private void fit(CCView v, RectF area) {
+        float s = v.pt() * K * kk;
+        int guard = 0;
+        while (hPt * s > area.height() && guard++ < 80) {
+            int drop = -1;
+            for (int i = 0; i < list.size(); i++) {
+                R r = list.get(i);
+                if (r.net && !r.spinner && !r.check) {
+                    drop = i;
+                }
+            }
+            if (drop < 0) {
+                break;
+            }
+            list.remove(drop);
+            measure(v, 0);
+        }
+    }
+
+    // ---------------------------------------------------------------- layout
+
+    @Override
+    void layout(CCView v) {
+        view = v;
+        float pt = v.pt();
+        if (!laid) {
+            if (opener != null) {
+                try {
+                    opener.run();
+                } catch (Throwable th) {
+                    XLog.e("tile menu open", th);
+                }
+            }
+            if (!from.isEmpty()) {
+                kk = Math.max(0.6f, Math.min(1.0f, from.width() / (TILE * pt)));
+            }
+            rebuild();
+        }
+        float side = TILE * pt * kk;
+        float cx = from.isEmpty() ? rect.centerX() : from.centerX();
+        float cy = from.isEmpty() ? rect.centerY() : from.centerY();
+        rest.set(cx - side / 2.0f, cy - side / 2.0f, cx + side / 2.0f, cy + side / 2.0f);
+        float q = side * SQUEEZE / 2.0f;
+        sqz.set(cx - q, cy - q, cx + q, cy + q);
+        measure(v, 0);
+        place(v, goal);
+        if (!laid) {
+            base.set(goal);
+            old.set(goal);
+            resize.snap(1.0f);
+            fadeIn = 1.0f;
+        } else {
+            old.set(base);
+            resize.snap(0.0f);
+            resize.target = 1.0f;
+        }
+        to.set(goal);
+        toRadius = RADIUS * pt * K * kk;
+        laid = true;
+    }
+
+    private void place(CCView v, RectF out) {
+        float s = v.pt() * K * kk;
+        RectF area = v.contentArea(tmp);
+        fit(v, area);
+        float w = wPt * s;
+        float h = Math.min(hPt * s, area.height());
+        float right = rest.right + OUT * s;
+        float top = rest.top - OUT * s;
+        float left = right - w;
+        if (left < area.left) {
+            left = area.left;
+        }
+        if (left + w > area.right) {
+            left = Math.max(area.left, area.right - w);
+        }
+        if (top + h > area.bottom) {
+            top = area.bottom - h;
+        }
+        if (top < area.top) {
+            top = area.top;
+        }
+        out.set(left, top, left + w, top + h);
+    }
+
+    // ---------------------------------------------------------------- motion
+
+    private static float smooth(float t) {
+        t = Style.clamp01(t);
+        return t * t * (3.0f - 2.0f * t);
+    }
+
+    private static float lerp(float a, float b, float t) {
+        return a + (b - a) * t;
+    }
+
+    private static void lerp(RectF out, RectF a, RectF b, float t) {
+        out.set(lerp(a.left, b.left, t), lerp(a.top, b.top, t), lerp(a.right, b.right, t), lerp(a.bottom, b.bottom, t));
+    }
+
+    /** The bump of the hop and of the flattening: 0 at 0, 1 at u = 1, then gone. */
+    private static float bump(float u, float n) {
+        if (u <= 0.0f) {
+            return 0.0f;
+        }
+        return (float) (Math.pow(u, n) * Math.exp(n * (1.0f - u)));
+    }
+
+    /** The measured spring of the opening, from 0 to 1. */
+    private static float spring(float t) {
+        if (t <= 0.0f) {
+            return 0.0f;
+        }
+        double a = SPRING_Z * SPRING_W;
+        double wd = SPRING_W * Math.sqrt(1.0 - SPRING_Z * SPRING_Z);
+        double b = (a - SPRING_V) / wd;
+        return (float) (1.0 - Math.exp(-a * t) * (Math.cos(wd * t) + b * Math.sin(wd * t)));
+    }
+
+    @Override
+    boolean step(CCView v, float dt) {
+        view = v;
+        float d = Math.max(0.0f, Math.min(dt, 0.05f));
+        boolean more = false;
+        if (laid && !closing && built != ConnState.version && !finger) {
+            rebuild();
+            layout(v);
+            fadeIn = 0.0f;
+        }
+        if (fadeIn < 1.0f) {
+            fadeIn = Math.min(1.0f, fadeIn + d / 0.18f);
+            more = true;
+        }
+        more |= resize.step(d, 0.32f, 0.86f);
+        lerp(base, old, goal, resize.v);
+        to.set(base);
+        more |= sTop.step(d, 0.25f, 0.8f);
+        more |= sBottom.step(d, 0.25f, 0.8f);
+        more |= sSide.step(d, 0.25f, 0.8f);
+        more |= pillY.step(d, 0.2f, 0.9f);
+        more |= pillH.step(d, 0.2f, 0.9f);
+        more |= pillA.step(d, 0.15f, 1.0f);
+        float s = v.pt() * K * kk;
+        cur.set(base.left + sSide.v * s, base.top + sTop.v * s, base.right - sSide.v * s, base.bottom + sBottom.v * s);
+        float restR = TILE_R * v.pt() * kk;
+        if (!closing) {
+            openT += d;
+            float t = openT;
+            if (t < SQ) {
+                float e = smooth(t / SQ);
+                lerp(rect, from, sqz, e);
+                radius = lerp(fromRadius, Math.min(rect.width(), rect.height()) / 2.0f, e);
+                menuA = 0.0f;
+                ghostA = 1.0f;
+                blurPt = BLUR * e;
+                morph.value = 0.0f;
+            } else {
+                float u = t - SQ;
+                float p = spring(u);
+                float hop = HOP * rest.height() * bump(u / HOP_T, 1.5f);
+                float flat = FLAT * rest.height() * bump(u / FLAT_T, 0.7f);
+                rect.set(lerp(sqz.left, cur.left, p), lerp(sqz.top, cur.top, p) - hop + flat / 2.0f,
+                        lerp(sqz.right, cur.right, p), lerp(sqz.bottom, cur.bottom, p) - hop - flat / 2.0f);
+                float round = Math.min(rect.width(), rect.height()) / 2.0f;
+                radius = lerp(round, toRadius, smooth((u - CORNER_FROM) / CORNER_TIME));
+                menuA = smooth((u - 0.0167f) / 0.1f);
+                ghostA = 1.0f - smooth(u / 0.0667f);
+                blurPt = BLUR * (1.0f - smooth(u / 0.233f));
+                morph.value = Math.min(1.0f, Math.max(0.0f, p));
+                if (u < 0.6f) {
+                    more = true;
+                } else {
+                    rect.set(cur);
+                    radius = toRadius;
+                    morph.value = 1.0f;
+                }
+            }
+            more |= t < SQ;
+            glassA = 1.0f;
+            handing = false;
+        } else {
+            if (closeT < 0.0f) {
+                closeT = 0.0f;
+                closeFrom.set(rect);
+                closeFromR = radius;
+                finger = false;
+                hit = null;
+                pillA.target = 0.0f;
+            } else {
+                closeT += d;
+            }
+            float c = closeT;
+            more = true;
+            menuA = 1.0f - smooth(c / 0.0667f);
+            ghostA = smooth((c - 0.05f) / 0.0833f);
+            if (c < C_SHRINK) {
+                float e = smooth(c / C_SHRINK);
+                lerp(rect, closeFrom, sqz, e);
+                radius = lerp(closeFromR, Math.min(rect.width(), rect.height()) * 0.375f, e);
+                blurPt = BLUR * smooth(c / 0.05f);
+                glassA = 1.0f;
+                handing = false;
+                morph.value = 0.5f;
+            } else if (c < C_SHRINK + C_GROW) {
+                float e = smooth((c - C_SHRINK) / C_GROW);
+                lerp(rect, sqz, rest, e);
+                radius = lerp(sqz.width() * 0.375f, restR, e);
+                blurPt = BLUR * (1.0f - smooth((c - C_SHRINK) / 0.12f));
+                glassA = 1.0f;
+                handing = false;
+                morph.value = 0.5f;
+            } else {
+                float f = Style.clamp01((c - C_SHRINK - C_GROW) / C_HAND);
+                rect.set(rest);
+                radius = restR;
+                blurPt = 0.0f;
+                handing = true;
+                glassA = 1.0f - f;
+                morph.value = (1.0f - f) / 3.0f;
+                if (f >= 1.0f) {
+                    morph.value = 0.0f;
+                }
+            }
+            morph.velocity = 0.0f;
+        }
+        morph.velocity = 0.0f;
+        return more || spinning || closing;
+    }
+
+    @Override
+    float progress() {
+        return morph.value;
+    }
+
+    @Override
+    boolean contains(float x, float y) {
+        return rect.contains(x, y);
+    }
+
+    // ---------------------------------------------------------------- drawing
+
+    @Override
+    void draw(Canvas c, CCView v, float alpha) {
+        view = v;
+        float a = alpha * glassA;
+        if (a <= 0.002f || rect.width() < 1.0f || rect.height() < 1.0f) {
+            return;
+        }
+        float rad = Math.min(radius, Math.min(rect.width(), rect.height()) / 2.0f);
+        Glass.Look look = ConnExpanded.TILE_LOOK != null ? ConnExpanded.TILE_LOOK : this.look;
+        Capsule.exact = true;
+        try {
+            v.glass(c, look, rect, rad, true, a, null);
+        } finally {
+            Capsule.exact = false;
+        }
+        if (menuA * fadeIn <= 0.002f && ghostA <= 0.002f) {
+            spinning = false;
+            return;
+        }
+        int save = c.save();
+        try {
+            c.clipRect(rect);
+            NcIcons.clip(c, rect, rad, true);
+            float blur = blurPt * v.pt();
+            if (blur > 0.5f && c.isHardwareAccelerated()) {
+                if (node == null) {
+                    node = new RenderNode("cc-tile-menu");
+                }
+                int l = (int) Math.floor(rect.left);
+                int t = (int) Math.floor(rect.top);
+                int r = (int) Math.ceil(rect.right);
+                int b = (int) Math.ceil(rect.bottom);
+                node.setPosition(l, t, r, b);
+                RecordingCanvas rc = node.beginRecording();
+                try {
+                    rc.translate(-l, -t);
+                    paint(rc, v, a);
+                } finally {
+                    node.endRecording();
+                }
+                node.setRenderEffect(RenderEffect.createBlurEffect(blur, blur, Shader.TileMode.DECAL));
+                c.drawRenderNode(node);
+            } else {
+                paint(c, v, a);
+            }
+        } catch (Throwable th) {
+            XLog.e("tile menu draw", th);
+        } finally {
+            c.restoreToCount(save);
+        }
+    }
+
+    private void paint(Canvas c, CCView v, float a) {
+        if (ghostA > 0.002f) {
+            ghost(c, v, a * ghostA);
+        }
+        float ma = a * menuA * fadeIn;
+        spinning = false;
+        if (ma > 0.002f && base.width() > 1.0f && base.height() > 1.0f) {
+            int save = c.save();
+            c.translate(rect.left, rect.top);
+            c.scale(rect.width() / base.width(), rect.height() / base.height());
+            c.translate(-base.left, -base.top);
+            rows(c, v, ma);
+            c.restoreToCount(save);
+        }
+    }
+
+    /** The tile's icon, carried in the blob while it turns into the menu and back. */
+    private void ghost(Canvas c, CCView v, float a) {
+        float pt = v.pt();
+        float sx = rect.width() / Math.max(1.0f, rest.width());
+        float sy = rect.height() / Math.max(1.0f, rest.height());
+        float x = rect.left + DISC_AT * pt * kk * sx;
+        float y = rect.top + DISC_AT * pt * kk * sy;
+        float k = kk * Math.min(sx, sy);
+        float on = ConnectivityModule.on(id) ? 1.0f : 0.0f;
+        float f = a * (ConnectivityModule.available(id) ? 1.0f : 0.55f);
+        v.fillCircle(c, x, y, DISC * pt * k / 2.0f, Style.alpha(Style.mix(DISC_OFF, ConnectivityModule.onColor(id), on), f));
+        ConnPageModule.drawGlyph(c, v, id, x, y, k, on, f);
+    }
+
+    private void rows(Canvas c, CCView v, float a) {
+        float s = v.pt() * K * kk;
+        float x0 = base.left;
+        float y0 = base.top;
+        float pa = pillA.v * a;
+        if (pa > 0.002f) {
+            float ph = pillH.v * s;
+            float py = y0 + pillY.v * s;
+            pill.set(x0 + PILL_INSET * s, py - ph / 2.0f, base.right - PILL_INSET * s, py + ph / 2.0f);
+            v.fillRoundRect(c, pill, ph / 2.0f, Style.alpha(PILL, pa), false);
+        }
+        int white = Style.alpha(-1, a);
+        for (int i = 0; i < list.size(); i++) {
+            R r = list.get(i);
+            float top = y0 + r.top * s;
+            if (top > base.bottom) {
+                break;
+            }
+            if (r.kind == SEPARATOR) {
+                float m = top + r.h * s / 2.0f;
+                float half = Math.max(0.5f, s / 2.0f);
+                c.drawRect(base.left, m - half, base.right, m + half, v.flat(Style.alpha(LINE, a)));
+                continue;
+            }
+            int color = r.kind == INFO ? Style.alpha(DIM, a) : white;
+            float mid = top + (r.sub != null ? TITLE2 - 5.0f : MID) * s;
+            if (r.busy) {
+                spinner(c, x0 + CHECK_X * s, mid, s * 0.8f, a);
+            } else if (r.check) {
+                check(c, x0 + CHECK_X * s, mid, s, white);
+            }
+            if (r.net) {
+                float ix = x0 + iconX() * s;
+                if (r.spinner) {
+                    spinner(c, ix, mid, s, a);
+                } else {
+                    ConnMenu.drawWifiLevel(c, v, ix, mid, r.level, a);
+                    if (r.lock) {
+                        v.glyphPx(c, "conn.lock", ix + 7.0f * s, mid + 4.5f * s, 8.5f * s, white);
+                    }
+                }
+            } else if (r.spinner) {
+                spinner(c, x0 + (anyCheck ? CHECK_X : X_PLAIN + 6.5f) * s, mid, s, a);
+            }
+            float tx = x0 + (r.spinner && !r.net ? (anyCheck ? X_CHECK : X_PLAIN + 19.0f) : textX(r)) * s;
+            float right = base.right - RIGHT * s;
+            if (r.trail != null) {
+                float tw = v.text(size(SUB), 400, -1).measureText(r.trail);
+                v.drawText(c, r.trail, right - tw, top + (r.sub != null ? TITLE2 : BASE) * s, size(SUB), 400,
+                        Style.alpha(SUB_COLOR, a), 0.0f, false);
+                right -= tw + 8.0f * s;
+            }
+            float maxW = Math.max(1.0f, right - tx);
+            if (r.sub != null) {
+                v.drawText(c, r.title, tx, top + TITLE2 * s, size(TEXT), 400, color, maxW, true);
+                v.drawText(c, r.sub, tx, top + SUB2 * s, size(SUB), 400, Style.alpha(SUB_COLOR, a), maxW, true);
+            } else {
+                v.drawText(c, r.title, tx, top + BASE * s, size(TEXT), 400, color, maxW, true);
+            }
+        }
+    }
+
+    /** The menu check: 8.5 pt wide, drawn rather than taken from the font so it is the same everywhere. */
+    private void check(Canvas c, float x, float y, float s, int color) {
+        path.reset();
+        path.moveTo(x - 4.25f * s, y + 0.35f * s);
+        path.lineTo(x - 1.15f * s, y + 3.45f * s);
+        path.lineTo(x + 4.25f * s, y - 3.85f * s);
+        STROKE.setColor(color);
+        STROKE.setStrokeWidth(1.75f * s);
+        c.drawPath(path, STROKE);
+    }
+
+    /** The activity indicator: 8 spokes, 13 pt across, turning a spoke every 1/12 s. */
+    private void spinner(Canvas c, float x, float y, float s, float a) {
+        spinning = true;
+        int phase = (int) ((SystemClock.uptimeMillis() / 83L) % 8L);
+        STROKE.setStrokeWidth(1.6f * s);
+        for (int i = 0; i < 8; i++) {
+            int age = (phase - i + 8) % 8;
+            STROKE.setColor(Style.alpha(-1, a * (1.0f - age * 0.1f)));
+            double ang = Math.PI / 4.0 * i - Math.PI / 2.0;
+            float cos = (float) Math.cos(ang);
+            float sin = (float) Math.sin(ang);
+            c.drawLine(x + cos * 3.0f * s, y + sin * 3.0f * s, x + cos * 6.0f * s, y + sin * 6.0f * s, STROKE);
+        }
+    }
+
+    // ---------------------------------------------------------------- finger
+
+    @Override
+    void onTouch(CCView v, MotionEvent e, float x, float y) {
+        view = v;
+        if (closing) {
+            return;
+        }
+        switch (e.getActionMasked()) {
+            case MotionEvent.ACTION_DOWN:
+            case MotionEvent.ACTION_MOVE:
+                finger = true;
+                track(v, x, y, e.getActionMasked() == MotionEvent.ACTION_MOVE);
+                break;
+            case MotionEvent.ACTION_UP: {
+                R r = hit;
+                letGo();
+                if (r != null && r.enabled && r.action != null) {
+                    if (!r.stays) {
+                        close(v);
+                    }
+                    try {
+                        r.action.run();
+                    } catch (Throwable th) {
+                        XLog.e("tile menu " + r.title, th);
+                    }
+                    ControlCenter.refreshAll();
+                }
+                break;
+            }
+            case MotionEvent.ACTION_CANCEL:
+                letGo();
+                break;
+            default:
+                break;
+        }
+        v.invalidate();
+    }
+
+    private void letGo() {
+        finger = false;
+        hit = null;
+        pillA.target = 0.0f;
+        sTop.target = 0.0f;
+        sBottom.target = 0.0f;
+        sSide.target = 0.0f;
+    }
+
+    private void track(CCView v, float x, float y, boolean moving) {
+        float s = v.pt() * K * kk;
+        R now = null;
+        if (x >= base.left && x <= base.right && y >= base.top && y <= base.bottom) {
+            float ly = (y - base.top) / s;
+            for (R r : list) {
+                if (r.kind != SEPARATOR && ly >= r.top && ly < r.top + r.h) {
+                    now = r.enabled ? r : null;
+                    break;
+                }
+            }
+        }
+        if (now != hit) {
+            if (now != null) {
+                float py = now.top + now.h / 2.0f;
+                float ph = now.h - PILL_LESS;
+                if (pillA.v < 0.05f) {
+                    pillY.snap(py);
+                    pillH.snap(ph);
+                } else {
+                    pillY.target = py;
+                    pillH.target = ph;
+                }
+                pillA.target = 1.0f;
+                if (moving) {
+                    v.haptic(4);
+                }
+            } else {
+                pillA.target = 0.0f;
+            }
+            hit = now;
+        }
+        float up = (base.top - y) / s;
+        float down = (y - base.bottom) / s;
+        if (up > 0.0f) {
+            float rb = (float) (1.0 - Math.exp(-up / 30.0));
+            sTop.target = -5.5f * rb;
+            sBottom.target = -3.0f * rb;
+            sSide.target = 1.5f * rb;
+        } else if (down > 0.0f) {
+            float rb = (float) (1.0 - Math.exp(-down / 30.0));
+            sTop.target = 1.5f * rb;
+            sBottom.target = 4.0f * rb;
+            sSide.target = 1.5f * rb;
+        } else {
+            sTop.target = 0.0f;
+            sBottom.target = 0.0f;
+            sSide.target = 0.0f;
+        }
+    }
+
+    @Override
+    void onClosed(CCView v) {
+        letGo();
+        handing = false;
+        super.onClosed(v);
+    }
+}

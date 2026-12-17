@@ -1729,6 +1729,21 @@
 
     .line 769
     :cond_8
+    invoke-static {p1}, Ldev/flexy/controlcenter/TileMenu;->kicks(Ldev/flexy/controlcenter/ConnMenu;)Z
+
+    move-result v0
+
+    if-nez v0, :tile_kick
+
+    iput-boolean v1, p2, Ldev/flexy/controlcenter/ConnExpanded$Item;->hidden:Z
+
+    const/high16 v0, 0x3f800000    # 1.0f
+
+    iput v0, p2, Ldev/flexy/controlcenter/ConnExpanded$Item;->glassBack:F
+
+    goto :goto_2e
+
+    :tile_kick
     iget v0, p2, Ldev/flexy/controlcenter/ConnExpanded$Item;->back:F
 
     cmpl-float v0, v0, v3
@@ -1920,7 +1935,7 @@
     .line 741
     iget-object v0, p1, Ldev/flexy/controlcenter/ConnExpanded$Item;->id:Ljava/lang/String;
 
-    invoke-static {v0}, Ldev/flexy/controlcenter/ConnMenus;->forPart(Ljava/lang/String;)Ldev/flexy/controlcenter/ConnMenu;
+    invoke-static {v0}, Ldev/flexy/controlcenter/TileMenu;->forPart(Ljava/lang/String;)Ldev/flexy/controlcenter/ConnMenu;
 
     move-result-object v1
 
@@ -3959,6 +3974,12 @@
 
     if-eqz v3, :cond_c0
 
+    invoke-static {v0}, Ldev/flexy/controlcenter/TileMenu;->handBack(Ldev/flexy/controlcenter/ConnMenu;)Z
+
+    move-result v3
+
+    if-eqz v3, :cond_c0
+
     .line 390
     iget v3, v2, Ldev/flexy/controlcenter/ConnExpanded$Item;->back:F
 
@@ -3968,7 +3989,9 @@
 
     if-gez v3, :cond_66
 
-    const/4 v3, 0x0
+    invoke-static {}, Ldev/flexy/controlcenter/TileMenu;->backStart()F
+
+    move-result v3
 
     iput v3, v2, Ldev/flexy/controlcenter/ConnExpanded$Item;->back:F
 

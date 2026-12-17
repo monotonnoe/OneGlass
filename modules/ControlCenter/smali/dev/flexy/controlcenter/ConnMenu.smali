@@ -1,4 +1,4 @@
-.class final Ldev/flexy/controlcenter/ConnMenu;
+.class Ldev/flexy/controlcenter/ConnMenu;
 .super Ldev/flexy/controlcenter/Panel;
 .source "ConnMenu.java"
 
