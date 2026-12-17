@@ -21,7 +21,7 @@
 .method constructor <init>()V
     .registers 1
 
-    .line 211
+    .line 217
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -32,7 +32,7 @@
 .method public run()V
     .registers 5
 
-    .line 214
+    .line 220
     # getter for: Ldev/flexy/controlcenter/Privacy;->viewRef:Ljava/lang/ref/WeakReference;
     invoke-static {}, Ldev/flexy/controlcenter/Privacy;->access$000()Ljava/lang/ref/WeakReference;
 
@@ -44,10 +44,10 @@
 
     check-cast v0, Ldev/flexy/controlcenter/CCView;
 
-    .line 215
+    .line 221
     if-eqz v0, :cond_1c
 
-    .line 216
+    .line 222
     # getter for: Ldev/flexy/controlcenter/Privacy;->POLL:Ljava/lang/Runnable;
     invoke-static {}, Ldev/flexy/controlcenter/Privacy;->access$700()Ljava/lang/Runnable;
 
@@ -55,7 +55,7 @@
 
     invoke-virtual {v0, v1}, Ldev/flexy/controlcenter/CCView;->removeCallbacks(Ljava/lang/Runnable;)Z
 
-    .line 217
+    .line 223
     # getter for: Ldev/flexy/controlcenter/Privacy;->POLL:Ljava/lang/Runnable;
     invoke-static {}, Ldev/flexy/controlcenter/Privacy;->access$700()Ljava/lang/Runnable;
 
@@ -65,7 +65,7 @@
 
     invoke-virtual {v0, v1, v2, v3}, Ldev/flexy/controlcenter/CCView;->postDelayed(Ljava/lang/Runnable;J)Z
 
-    .line 219
+    .line 225
     :cond_1c
     return-void
 .end method

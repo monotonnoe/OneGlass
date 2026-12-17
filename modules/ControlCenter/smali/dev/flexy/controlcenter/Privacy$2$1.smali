@@ -43,7 +43,7 @@
         }
     .end annotation
 
-    .line 175
+    .line 181
     iput-object p1, p0, Ldev/flexy/controlcenter/Privacy$2$1;->this$0:Ldev/flexy/controlcenter/Privacy$2;
 
     iput-object p2, p0, Ldev/flexy/controlcenter/Privacy$2$1;->val$view:Ldev/flexy/controlcenter/CCView;
@@ -58,11 +58,11 @@
 .method public run()V
     .registers 2
 
-    .line 178
+    .line 184
     iget-object v0, p0, Ldev/flexy/controlcenter/Privacy$2$1;->val$view:Ldev/flexy/controlcenter/CCView;
 
     invoke-virtual {v0}, Ldev/flexy/controlcenter/CCView;->refresh()V
 
-    .line 179
+    .line 185
     return-void
 .end method

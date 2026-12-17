@@ -94,6 +94,12 @@ final class Privacy {
     private static final float CAP = 0.705f;
     private static final float BLUR_PT = 22.0f;
     private static final int DIM = 0x40000000;
+    /**
+     * 3.40: under the blurred Control Center, over what is behind its window (the app, blurred by
+     * the system's own blur behind the shade, which this blur cannot reach): it showed through,
+     * readable, where the iPad shows only the blurred controls on dark.
+     */
+    private static final int BEHIND = 0xa6000000;
     private static final long ANIM_MS = 260L;
 
     static final class Use {
@@ -418,8 +424,10 @@ final class Privacy {
                 } finally {
                     node.endRecording();
                 }
-                float r = BLUR_PT * v.pt() * ease(t);
+                float e = ease(t);
+                float r = BLUR_PT * v.pt() * e;
                 node.setRenderEffect(r > 0.5f ? RenderEffect.createBlurEffect(r, r, Shader.TileMode.DECAL) : null);
+                c.drawColor(Style.alpha(BEHIND, e));
                 c.drawRenderNode(node);
             } catch (Throwable th) {
                 XLog.e("privacy blur", th);
