@@ -11036,9 +11036,13 @@
 
     .line 3338
     :cond_3dc
-    invoke-direct/range {p0 .. p0}, Ldev/flexy/controlcenter/CCView;->panelSqueeze()F
+    const/high16 v4, 0x3f800000    # 1.0f
 
-    move-result v18
+    const/4 v5, 0x0
+
+    mul-float/2addr v5, v14
+
+    add-float v18, v4, v5
 
     .line 3339
     const/high16 v4, -0x3dc80000    # -46.0f
@@ -32594,47 +32598,6 @@
     const-string v0, "circle.fill"
 
     goto :goto_4
-.end method
-
-.method private panelSqueeze()F
-    .registers 5
-
-    iget v0, p0, Ldev/flexy/controlcenter/CCView;->overPull:F
-
-    const/high16 v1, 0x3f800000    # 1.0f
-
-    const/4 v2, 0x0
-
-    cmpg-float v3, v0, v2
-
-    if-lez v3, :cond_one
-
-    invoke-virtual {p0}, Ldev/flexy/controlcenter/CCView;->pageHeight()F
-
-    move-result v2
-
-    const/4 v3, 0x0
-
-    cmpg-float v4, v2, v3
-
-    if-lez v4, :cond_one
-
-    div-float/2addr v0, v2
-
-    const v2, 0x3e99999a    # 0.3f
-
-    add-float v3, v0, v2
-
-    div-float/2addr v0, v3
-
-    const v2, 0x3db851ec    # 0.09f
-
-    mul-float/2addr v0, v2
-
-    sub-float v1, v1, v0
-
-    :cond_one
-    return v1
 .end method
 
 .method pageHeight()F
