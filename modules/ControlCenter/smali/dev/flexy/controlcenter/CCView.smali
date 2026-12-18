@@ -6574,6 +6574,16 @@
 
     invoke-virtual {v4, v0}, Landroid/graphics/RenderNode;->setScaleY(F)Z
 
+    iget-object v5, p0, Ldev/flexy/controlcenter/CCView;->scroll:Ldev/flexy/controlcenter/Glass$Spring;
+
+    iget v5, v5, Ldev/flexy/controlcenter/Glass$Spring;->value:F
+
+    invoke-virtual {p0}, Ldev/flexy/controlcenter/CCView;->pageHeight()F
+
+    move-result v0
+
+    invoke-static {p0, v4, v5, v0}, Ldev/flexy/controlcenter/PageFlex;->apply(Ldev/flexy/controlcenter/CCView;Landroid/graphics/RenderNode;FF)V
+
     .line 3440
     move/from16 v0, p5
 
