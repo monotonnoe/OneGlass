@@ -369,13 +369,13 @@
 
 .field static final STRETCH_KICK_MAX:F = 1.0f
 
-.field static final STRETCH_RESPONSE:F = 0.73f
+.field static final STRETCH_RESPONSE:F = 0.5f
 
 .field private static final STRETCH_SETTLE:F = 3.0E-4f
 
 .field private static final STRETCH_SETTLE_V:F = 0.003f
 
-.field static final STRETCH_SQUEEZE_X:F = 0.255f
+.field static final STRETCH_SQUEEZE_X:F = 1.0f
 
 .field static final T_BAND_FEATHER:F = 44.0f
 
@@ -9411,7 +9411,7 @@
     .line 3870
     const/high16 v18, 0x3f800000    # 1.0f
 
-    const v19, 0x3e828f5c    # 0.255f
+    const v19, 0x3f800000    # 1.0f
 
     mul-float v19, v19, v8
 
@@ -24935,7 +24935,7 @@
 
     .line 3754
     :cond_122
-    const v5, 0x4109b6b2
+    const v5, 0x41490fdb    # 12.566371f (stretch spring, response 0.50s)
 
     .line 3755
     const v6, 0x3f333333    # 0.7f
