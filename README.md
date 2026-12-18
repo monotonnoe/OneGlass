@@ -33,3 +33,12 @@ LSPosed-модуль для **One UI** (One UI Home + System UI): Liquid Glass. 
 ```sh
 ./gradlew assembleRelease
 ```
+
+## Лицензия
+
+OneGlass — проприетарное ПО. © 2026 OneGlass, все права защищены. Подробности — в
+файле [LICENSE](LICENSE). Запрещены реверс-инжиниринг, производные работы и
+распространение, в том числе портирование и адаптация под чужие прошивки
+(Transsion HiOS / XOS / itel OS). Сторонние компоненты перечислены в
+[NOTICE](NOTICE) и действуют по своим лицензиям. Шаблон жалобы на копии —
+[legal/takedown-template.md](legal/takedown-template.md).

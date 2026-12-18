@@ -735,8 +735,14 @@
     :cond_1a
     iget-object v2, p1, Lde/robv/android/xposed/callbacks/XC_LoadPackage$LoadPackageParam;->classLoader:Ljava/lang/ClassLoader;
 
+    invoke-static {v2}, Ldev/flexy/controlcenter/Env;->ok(Ljava/lang/ClassLoader;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_b
+
     .line 29
-    const-string v0, "Control Center 3.50 in System UI"
+    const-string v0, "Control Center 3.51 in System UI"
 
     invoke-static {v0}, Ldev/flexy/controlcenter/XLog;->i(Ljava/lang/String;)V
 

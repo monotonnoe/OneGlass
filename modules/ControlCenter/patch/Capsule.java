@@ -1,3 +1,9 @@
+/*
+ * OneGlass — proprietary. Copyright (c) 2026 OneGlass. All rights reserved.
+ * Licensed, not sold; see the LICENSE at the repository root. No reverse
+ * engineering, derivative works or redistribution, including ports or
+ * adaptations to other vendor firmwares such as Transsion HiOS / XOS / itel OS.
+ */
 package dev.flexy.controlcenter;
 
 import android.graphics.Path;
