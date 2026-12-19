@@ -35,6 +35,8 @@ import java.util.WeakHashMap;
  * reports the new state (dark mode took 0.45 s); the press glow is cut to the iPad's (36 → 86); the dark
  * mode symbol's outer band comes apart while it turns.
  *
+ * 3.66: dark mode switches the system only after the tile's animation has played (0.9 s).
+ *
  * The caption at the top ("Тёмный режим: выкл.") is Caption.
  */
 final class TileAnim {
@@ -72,6 +74,9 @@ final class TileAnim {
      */
     private static final float PRESS_GLOW = 0.5f;
 
+    /** Dark mode: the system switches when the symbol's turn has played out (within 1°). */
+    private static final long DEFER_MS = 900L;
+
     /** How long the tile shows the tapped state before it gives up on the system. */
     private static final long WANT_NS = 3000000000L;
 
@@ -107,11 +112,44 @@ final class TileAnim {
         long onNs;
         boolean want;
         long wantNs;
+        Deferred pending;
+    }
+
+    /** The tile's own action, run once its animation has played (dark mode). */
+    private static final class Deferred implements Runnable {
+        final ToggleModule m;
+        final CCView v;
+        final String part;
+        final Fn.ModuleAction action;
+
+        Deferred(ToggleModule m, CCView v, String part, Fn.ModuleAction action) {
+            this.m = m;
+            this.v = v;
+            this.part = part;
+            this.action = action;
+        }
+
+        @Override
+        public void run() {
+            St s = STATES.get(m);
+            if (s != null && s.pending == this) {
+                s.pending = null;
+                // the system gets as long again to catch up, the tile keeps showing the new state meanwhile
+                s.wantNs = now();
+            }
+            try {
+                action.run(v, m, part);
+            } catch (Throwable th) {
+                XLog.e("tile deferred tap", th);
+            }
+            v.invalidate();
+        }
     }
 
     private static final WeakHashMap<Module, St> STATES = new WeakHashMap<>();
     private static final Paint DOT = new Paint(Paint.ANTI_ALIAS_FLAG);
     private static final Path PATH = new Path();
+    private static final android.os.Handler MAIN = new android.os.Handler(android.os.Looper.getMainLooper());
     private static CCView lastView;
 
     private TileAnim() {
@@ -203,6 +241,34 @@ final class TileAnim {
     }
 
     // ---- state
+
+    /**
+     * ToggleModule.onTap, after tapped(): true when the action is held back. Dark mode switches the system
+     * only once the tile has played its animation (the turn of the symbol); a second tap before that
+     * calls it off, so nothing changes.
+     */
+    static boolean defer(ToggleModule m, CCView v, String part) {
+        try {
+            if (Motion.legacy || !"darkmode".equals(m.glyphOff) || m.tap == null) {
+                return false;
+            }
+            St s = st(m);
+            if (s.pending != null) {
+                MAIN.removeCallbacks(s.pending);
+                s.pending = null;
+                return true;
+            }
+            Deferred d = new Deferred(m, v, part, m.tap);
+            s.pending = d;
+            // the main looper, not the view: the panel may close before it runs
+            MAIN.postDelayed(d, DEFER_MS);
+            v.invalidate();
+            return true;
+        } catch (Throwable th) {
+            XLog.e("tile defer", th);
+            return false;
+        }
+    }
 
     /** ToggleModule.onTap: the next state change is the user's (it gets the caption). */
     static void tapped(ToggleModule m) {

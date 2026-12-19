@@ -1252,6 +1252,13 @@
     # 3.60: the state change that follows gets the caption (TileAnim, Caption)
     invoke-static {p0}, Ldev/flexy/controlcenter/TileAnim;->tapped(Ldev/flexy/controlcenter/ToggleModule;)V
 
+    # 3.66: dark mode switches once the tile has played its animation
+    invoke-static {p0, p1, p2}, Ldev/flexy/controlcenter/TileAnim;->defer(Ldev/flexy/controlcenter/ToggleModule;Ldev/flexy/controlcenter/CCView;Ljava/lang/String;)Z
+
+    move-result v0
+
+    if-nez v0, :cond_9
+
     .line 247
     :try_start_0
     iget-object v0, p0, Ldev/flexy/controlcenter/ToggleModule;->tap:Ldev/flexy/controlcenter/Fn$ModuleAction;
