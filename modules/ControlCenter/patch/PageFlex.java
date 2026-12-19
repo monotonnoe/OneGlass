@@ -8,6 +8,7 @@ package dev.flexy.controlcenter;
 
 import android.graphics.Canvas;
 import android.graphics.RenderNode;
+import android.view.Choreographer;
 
 /**
  * Сжатие страниц при перелистывании, как на iPad: пока страница едет, она
@@ -16,22 +17,26 @@ import android.graphics.RenderNode;
  * рисуется вне цикла страниц.
  *
  * Замерено по записям iPad 17:28 и 10:22 (5 перелистываний, 60 fps), модель
- * совпадает с кадрами с rms 0.0033:
- *   цель s = min(0.0825, 0.3844 · max(0, |v| − 0.0774)),
- *   v — скорость прокрутки в высотах страницы за секунду;
- *   нарастание τ 50 мс, спад τ 81 мс;
+ * совпадает с кадрами с rms 0.0023:
+ *   v — скорость прокрутки в высотах страницы за секунду по времени vsync
+ *       (Choreographer), сглаженная фильтром τ 25 мс;
+ *   цель s = min(0.0812, 0.1952 · max(0, v − 0.0478));
+ *   нарастание τ 46 мс, спад τ 64 мс;
  *   ширина ×(1 − s), высота ×(1 + s) — на пике ×0.918 / ×1.083.
+ * Время vsync и сглаживание убирают дрожание при протяжке пальцем (3.57).
  */
 final class PageFlex {
     private PageFlex() {}
 
-    static final float KV = 0.3844f;
-    static final float V0 = 0.0774f;
-    static final float MAX = 0.0825f;
-    static final float TAU_UP = 0.0504f;
-    static final float TAU_DOWN = 0.0808f;
+    static final float KV = 0.1952f;
+    static final float V0 = 0.0478f;
+    static final float MAX = 0.0812f;
+    static final float TAU_UP = 0.0462f;
+    static final float TAU_DOWN = 0.0644f;
+    static final float TAU_V = 0.025f;
 
     private static float s;
+    private static float vf;
     private static float lastY;
     private static long lastNs;
     private static boolean have;
@@ -41,10 +46,16 @@ final class PageFlex {
         try {
             if (v.getWidth() > v.getHeight() || pageH < 1f) {
                 s = 0f;
+                vf = 0f;
                 have = false;
                 return;
             }
-            long now = System.nanoTime();
+            long now;
+            try {
+                now = Choreographer.getInstance().getFrameTimeNanos();
+            } catch (Throwable t) {
+                now = System.nanoTime();
+            }
             if (have) {
                 float dt = (now - lastNs) / 1e9f;
                 if (dt < 0.002f) return;
@@ -52,18 +63,25 @@ final class PageFlex {
                 if (dt < 0.1f) {
                     vel = Math.abs(y - lastY) / pageH / dt;
                     if (vel > 20f) vel = 0f;
+                    vf += (vel - vf) * (float) (1.0 - Math.exp(-dt / TAU_V));
+                } else {
+                    vf = 0f;
                 }
-                float tgt = Math.min(MAX, KV * Math.max(0f, vel - V0));
+                float tgt = Math.min(MAX, KV * Math.max(0f, vf - V0));
                 float tau = tgt > s ? TAU_UP : TAU_DOWN;
                 s += (tgt - s) * (dt < 0.1f ? (float) (1.0 - Math.exp(-dt / tau)) : 1f);
-                if (tgt == 0f && s < 3e-4f) s = 0f;
+                if (tgt == 0f && s < 3e-4f) {
+                    s = 0f;
+                    if (vf < 1e-3f) vf = 0f;
+                }
             } else {
                 s = 0f;
+                vf = 0f;
             }
             have = true;
             lastY = y;
             lastNs = now;
-            if (s != 0f) v.postInvalidateOnAnimation();
+            if (s != 0f || vf != 0f) v.postInvalidateOnAnimation();
         } catch (Throwable t) {
             s = 0f;
         }
