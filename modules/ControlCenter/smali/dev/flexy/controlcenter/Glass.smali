@@ -2367,6 +2367,10 @@
 
     iget v6, v2, Ldev/flexy/controlcenter/Glass$Spring;->value:F
 
+    iget v2, v0, Ldev/flexy/controlcenter/Glass$Press;->glow:F
+
+    mul-float/2addr v6, v2
+
     const/high16 v2, 0x40400000    # 3.0f
 
     mul-float v7, v2, p4
@@ -3622,6 +3626,10 @@
     iget-object v3, v0, Ldev/flexy/controlcenter/Glass$Press;->progress:Ldev/flexy/controlcenter/Glass$Spring;
 
     iget v7, v3, Ldev/flexy/controlcenter/Glass$Spring;->value:F
+
+    iget v3, v0, Ldev/flexy/controlcenter/Glass$Press;->glow:F
+
+    mul-float/2addr v7, v3
 
     const/high16 v3, 0x3fc00000    # 1.5f
 

@@ -33,6 +33,8 @@
 
 .field bounce:Z
 
+.field glow:F
+
 .field squeezeTo:F
 
 .field private startX:F
@@ -84,6 +86,10 @@
     const/high16 v0, 0x40a00000    # 5.0f
 
     iput v0, p0, Ldev/flexy/controlcenter/Glass$Press;->grow:F
+
+    const/high16 v0, 0x3f800000    # 1.0f
+
+    iput v0, p0, Ldev/flexy/controlcenter/Glass$Press;->glow:F
 
     return-void
 .end method

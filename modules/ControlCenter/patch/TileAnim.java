@@ -8,6 +8,7 @@ package dev.flexy.controlcenter;
 
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.os.SystemClock;
 import java.util.WeakHashMap;
 
@@ -27,8 +28,12 @@ import java.util.WeakHashMap;
  *
  * Screen recording: while it records, the dot fades to pink and back once a second (the recorded curve).
  *
- * 3.62: a held tile lightens (off: 36 → 86 of 255), the state glyphs cross over without shrinking, and the
- * orientation lock turns its arrow ring and snaps its lock.
+ * 3.62: the state glyphs cross over without shrinking; the orientation lock turns its arrow ring and snaps
+ * its lock.
+ *
+ * 3.63 (from the S23 recording of 3.62 next to the iPad): the tile turns on the tap, not when the system
+ * reports the new state (dark mode took 0.45 s); the press glow is cut to the iPad's (36 → 86); the dark
+ * mode symbol's outer band comes apart while it turns.
  *
  * The caption at the top ("Тёмный режим: выкл.") is Caption.
  */
@@ -61,7 +66,22 @@ final class TileAnim {
     private static final float PULSE_WHITE = 0.46f;
     private static final float DOT_R = 6.0f;
 
-    private static final float PRESS_WHITE = 0.2f;
+    /**
+     * The glass' own press glow, scaled for the round tiles: on the iPad a held off tile goes from 36 to 86
+     * (of 255); 3.62 went from 61 to 169 on the S23 recording.
+     */
+    private static final float PRESS_GLOW = 0.5f;
+
+    /** How long the tile shows the tapped state before it gives up on the system. */
+    private static final long WANT_NS = 3000000000L;
+
+    /** The dark mode symbol: radius in glyph units (Glyphs.controlInk 32.6 across), its thick arc from 0.86. */
+    private static final float DM_R = 16.3f;
+    private static final float DM_SPLIT = 0.84f;
+    private static final float DM_PUSH = 0.1f;
+    private static final float DM_THIN = 0.08f;
+    private static final float DM_BAND_FROM = 0.08f;
+    private static final float DM_BAND_S = 0.45f;
 
     /** The orientation lock symbol's ink box (Glyphs.controlInk) and its lock layer inside it (Glyphs' SF layer). */
     private static final float LOCK_INK_W = 36.49f;
@@ -85,10 +105,13 @@ final class TileAnim {
         float rot;
         long tapNs;
         long onNs;
+        boolean want;
+        long wantNs;
     }
 
     private static final WeakHashMap<Module, St> STATES = new WeakHashMap<>();
     private static final Paint DOT = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private static final Path PATH = new Path();
     private static CCView lastView;
 
     private TileAnim() {
@@ -108,6 +131,7 @@ final class TileAnim {
             if (!Motion.legacy && m.w == 1 && m.h == 1 && v.pt() > 0.0f) {
                 p.bounce = true;
                 p.grow = GROW * m.bounds.height() / v.pt();
+                p.glow = PRESS_GLOW;
             } else {
                 if (p.bounce) {
                     // back to Glass.Press' own spring (ζ 0.5, stiffness 300)
@@ -116,6 +140,7 @@ final class TileAnim {
                 }
                 p.bounce = false;
                 p.grow = 5.0f;
+                p.glow = 1.0f;
             }
         } catch (Throwable th) {
             XLog.e("tile press", th);
@@ -143,7 +168,13 @@ final class TileAnim {
     /** ToggleModule.onTap: the next state change is the user's (it gets the caption). */
     static void tapped(ToggleModule m) {
         try {
-            st(m).tapNs = SystemClock.uptimeMillis() * 1000000L;
+            St s = st(m);
+            s.tapNs = SystemClock.uptimeMillis() * 1000000L;
+            if (!Motion.legacy && !"record.on".equals(m.glyphOn)) {
+                // as on the iPad the tile turns at once; the system (dark mode takes ~0.45 s) catches up
+                s.want = !s.on;
+                s.wantNs = now();
+            }
         } catch (Throwable th) {
             XLog.e("tile tap", th);
         }
@@ -177,7 +208,15 @@ final class TileAnim {
     private static St tick(ToggleModule m, CCView v) {
         St s = st(m);
         long t = now();
-        boolean on = m.active();
+        boolean sys = m.active();
+        boolean on = sys;
+        if (s.wantNs != 0L) {
+            if (sys == s.want || t - s.wantNs > WANT_NS) {
+                s.wantNs = 0L;
+            } else {
+                on = s.want;
+            }
+        }
         // away (the panel closed, another page): no animation for what changed meanwhile
         boolean fresh = s.seenNs != 0L && t - s.seenNs < 500000000L;
         s.seenNs = t;
@@ -273,18 +312,12 @@ final class TileAnim {
             return;
         }
         try {
-            lighten(c, m);
             if ("rotation".equals(off) && "rotation.locked".equals(onGlyph)) {
                 rotationLock(c, off, onGlyph, x, y, size, color, alpha, t, m);
                 return;
             }
             if ("darkmode".equals(off)) {
-                St s = STATES.get(m);
-                float rot = s == null ? t : s.rot;
-                int save = c.save();
-                c.rotate(180.0f * rot, x, y);
-                Glyphs.drawControl(c, off, x, y, size, Style.alpha(color, alpha));
-                c.restoreToCount(save);
+                darkMode(c, off, x, y, size, Style.alpha(color, alpha), m);
                 return;
             }
             crossfade(c, off, onGlyph, x, y, size, color, alpha, t);
@@ -309,23 +342,63 @@ final class TileAnim {
     }
 
     /**
-     * While a round tile is held, it lightens: on the iPad the off fill goes from 36 to 86 (of 255) at the
-     * full press, about a fifth of white over the glass; nothing shows on a white (on) fill.
+     * Dark mode: the symbol turns 180° (the "on" glyph is the "off" one turned round). While it turns, the
+     * outer band comes apart as on the iPad: on the filled side it moves out and leaves a gap over the half
+     * disc, on the empty side the thick arc thins down; both are back by the end of the turn.
      */
-    private static void lighten(Canvas c, ToggleModule m) {
-        Glass.Press p = m.press;
-        if (!p.bounce) {
-            return;
-        }
+    private static void darkMode(Canvas c, String glyph, float x, float y, float size, int color, ToggleModule m) {
         St s = STATES.get(m);
-        float bg = s == null ? m.stateT : s.bg;
-        float a = PRESS_WHITE * clamp(p.progress.value) * (1.0f - clamp(bg));
-        if (a < 0.003f) {
+        float rot = s == null ? (m.active() ? 1.0f : 0.0f) : s.rot;
+        float e = s == null || s.flipNs == 0L ? -1.0f : (now() - s.flipNs) / 1.0e9f;
+        float deg = 180.0f * rot;
+        float b = e < 0.0f ? 0.0f : bandBump(e);
+        int save = c.save();
+        if (b < 0.002f) {
+            c.rotate(deg, x, y);
+            Glyphs.drawControl(c, glyph, x, y, size, color);
+            c.restoreToCount(save);
             return;
         }
-        DOT.setColor(Style.alpha(-1, a));
-        float r = Math.min(m.bounds.width(), m.bounds.height()) / 2.0f;
-        c.drawCircle(m.bounds.centerX(), m.bounds.centerY(), r, DOT);
+        float r = DM_R * size;
+        float split = DM_SPLIT * r;
+        Path path = PATH;
+        // the half disc and the dot
+        path.rewind();
+        path.addCircle(x, y, split, Path.Direction.CW);
+        c.clipPath(path);
+        c.rotate(deg, x, y);
+        Glyphs.drawControl(c, glyph, x, y, size, color);
+        c.restoreToCount(save);
+        // the band on the filled side (the glyph's own right), pushed out
+        float k = 1.0f + DM_PUSH * b;
+        save = c.save();
+        c.rotate(deg, x, y);
+        c.clipRect(x, y - 2.0f * r, x + 2.0f * r, y + 2.0f * r);
+        path.rewind();
+        path.addCircle(x, y, split * k, Path.Direction.CW);
+        c.clipOutPath(path);
+        c.scale(k, k, x, y);
+        Glyphs.drawControl(c, glyph, x, y, size, color);
+        c.restoreToCount(save);
+        // the thick arc on the empty side, thinned
+        save = c.save();
+        c.rotate(deg, x, y);
+        c.clipRect(x - 2.0f * r, y - 2.0f * r, x, y + 2.0f * r);
+        path.rewind();
+        path.addCircle(x, y, r * (DM_SPLIT + DM_THIN * b), Path.Direction.CW);
+        c.clipOutPath(path);
+        Glyphs.drawControl(c, glyph, x, y, size, color);
+        c.restoreToCount(save);
+    }
+
+    /** 0 .. 1 .. 0: how far the outer band is apart, from the iPad (shows 0.16 s .. 0.46 s, most at 0.3 s). */
+    private static float bandBump(float e) {
+        float x = (e - DM_BAND_FROM) / DM_BAND_S;
+        if (x <= 0.0f || x >= 1.0f) {
+            return 0.0f;
+        }
+        float v = (float) Math.sin(Math.PI * x);
+        return v * v;
     }
 
     /** The state glyphs cross over in place: on the iPad neither changes size when the state flips. */

@@ -37,12 +37,16 @@
 
 .field tapNs:J
 
+.field want:Z
+
+.field wantNs:J
+
 
 # direct methods
 .method private constructor <init>()V
     .registers 1
 
-    .line 76
+    .line 96
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -51,7 +55,7 @@
 .method synthetic constructor <init>(Ldev/flexy/controlcenter/TileAnim$1;)V
     .registers 2
 
-    .line 76
+    .line 96
     invoke-direct {p0}, Ldev/flexy/controlcenter/TileAnim$St;-><init>()V
 
     return-void
