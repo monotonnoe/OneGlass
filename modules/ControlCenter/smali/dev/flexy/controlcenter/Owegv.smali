@@ -47,7 +47,7 @@
 
 # direct methods
 .method static constructor <clinit>()V
-    .registers 4
+    .registers 5
 
     .line 55
     const-string v0, "content://dev.flexy.controlcenter.settings/owegv"
@@ -68,11 +68,13 @@
 
     const-string v1, "Dark"
 
-    const-string v2, "Liquid"
+    const-string v2, "iOS"
 
-    const-string v3, "Clear"
+    const-string v3, "Liquid"
 
-    filled-new-array {v2, v3, v0, v1}, [Ljava/lang/String;
+    const-string v4, "Clear"
+
+    filled-new-array {v2, v3, v4, v0, v1}, [Ljava/lang/String;
 
     move-result-object v0
 
@@ -426,7 +428,7 @@
 .method private static chooseLicense(Landroid/app/Activity;)V
     .registers 4
 
-    .line 494
+    .line 495
     const-string v0, "\u0412\u044b\u0431\u0440\u0430\u0442\u044c \u0444\u0430\u0439\u043b"
 
     const-string v1, "Choose file"
@@ -447,12 +449,12 @@
 
     move-result-object v0
 
-    .line 495
+    .line 496
     new-instance v1, Landroid/app/AlertDialog$Builder;
 
     invoke-direct {v1, p0}, Landroid/app/AlertDialog$Builder;-><init>(Landroid/content/Context;)V
 
-    .line 496
+    .line 497
     const-string v2, "license.json"
 
     invoke-virtual {v1, v2}, Landroid/app/AlertDialog$Builder;->setTitle(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
@@ -463,15 +465,15 @@
 
     invoke-direct {v2, p0}, Ldev/flexy/controlcenter/Owegv$9;-><init>(Landroid/app/Activity;)V
 
-    .line 497
+    .line 498
     invoke-virtual {v1, v0, v2}, Landroid/app/AlertDialog$Builder;->setItems([Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
 
     move-result-object p0
 
-    .line 504
+    .line 505
     invoke-virtual {p0}, Landroid/app/AlertDialog$Builder;->show()Landroid/app/AlertDialog;
 
-    .line 505
+    .line 506
     return-void
 .end method
 
@@ -485,55 +487,66 @@
 
     invoke-static {v0, v1}, Ldev/flexy/controlcenter/Owegv;->tr(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
-    move-result-object v0
-
-    sget-object v1, Ldev/flexy/controlcenter/Owegv;->STYLES:[Ljava/lang/String;
-
-    const/4 v2, 0x0
-
-    aget-object v1, v1, v2
-
-    sget-object v3, Ldev/flexy/controlcenter/Owegv;->STYLES:[Ljava/lang/String;
-
-    const/4 v4, 0x1
-
-    aget-object v3, v3, v4
-
-    sget-object v5, Ldev/flexy/controlcenter/Owegv;->STYLES:[Ljava/lang/String;
-
-    const/4 v6, 0x2
-
-    aget-object v5, v5, v6
-
-    sget-object v6, Ldev/flexy/controlcenter/Owegv;->STYLES:[Ljava/lang/String;
-
-    const/4 v7, 0x3
-
-    aget-object v6, v6, v7
-
-    filled-new-array {v0, v1, v3, v5, v6}, [Ljava/lang/String;
-
-    move-result-object v0
+    move-result-object v2
 
     .line 400
-    const-string v1, "controlcenter"
+    const-string v0, "iOS (\u0437\u043d\u0430\u0447\u0435\u043d\u0438\u044f \u0441\u0442\u0440\u043e\u043a\u0438 \u043f\u043e\u0438\u0441\u043a\u0430)"
 
-    invoke-virtual {p0, v1, v2}, Landroid/app/Activity;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
+    const-string v1, "iOS (search field values)"
 
-    move-result-object v1
+    invoke-static {v0, v1}, Ldev/flexy/controlcenter/Owegv;->tr(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
-    const-string v3, "owegv_preset"
+    move-result-object v3
 
-    invoke-interface {v1, v3, v4}, Landroid/content/SharedPreferences;->getInt(Ljava/lang/String;I)I
+    sget-object v0, Ldev/flexy/controlcenter/Owegv;->STYLES:[Ljava/lang/String;
+
+    const/4 v1, 0x1
+
+    aget-object v4, v0, v1
+
+    sget-object v0, Ldev/flexy/controlcenter/Owegv;->STYLES:[Ljava/lang/String;
+
+    const/4 v5, 0x2
+
+    aget-object v5, v0, v5
+
+    sget-object v0, Ldev/flexy/controlcenter/Owegv;->STYLES:[Ljava/lang/String;
+
+    const/4 v6, 0x3
+
+    aget-object v6, v0, v6
+
+    sget-object v0, Ldev/flexy/controlcenter/Owegv;->STYLES:[Ljava/lang/String;
+
+    const/4 v7, 0x4
+
+    aget-object v7, v0, v7
+
+    filled-new-array/range {v2 .. v7}, [Ljava/lang/String;
+
+    move-result-object v0
+
+    .line 401
+    const-string v2, "controlcenter"
+
+    const/4 v3, 0x0
+
+    invoke-virtual {p0, v2, v3}, Landroid/app/Activity;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
+
+    move-result-object v2
+
+    const-string v4, "owegv_preset"
+
+    invoke-interface {v2, v4, v1}, Landroid/content/SharedPreferences;->getInt(Ljava/lang/String;I)I
 
     move-result v1
 
-    .line 401
-    new-instance v3, Landroid/app/AlertDialog$Builder;
-
-    invoke-direct {v3, p0}, Landroid/app/AlertDialog$Builder;-><init>(Landroid/content/Context;)V
-
     .line 402
+    new-instance v2, Landroid/app/AlertDialog$Builder;
+
+    invoke-direct {v2, p0}, Landroid/app/AlertDialog$Builder;-><init>(Landroid/content/Context;)V
+
+    .line 403
     const-string v4, "\u0421\u0442\u0435\u043a\u043b\u043e \u0441\u0442\u0440\u043e\u043a\u0438 \u043f\u043e\u0438\u0441\u043a\u0430"
 
     const-string v5, "Search field glass"
@@ -542,33 +555,33 @@
 
     move-result-object v4
 
-    invoke-virtual {v3, v4}, Landroid/app/AlertDialog$Builder;->setTitle(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
+    invoke-virtual {v2, v4}, Landroid/app/AlertDialog$Builder;->setTitle(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
 
-    move-result-object v3
+    move-result-object v2
 
-    .line 403
-    const/4 v4, 0x4
+    .line 404
+    const/4 v4, 0x5
 
     invoke-static {v4, v1}, Ljava/lang/Math;->min(II)I
 
     move-result v1
 
-    invoke-static {v2, v1}, Ljava/lang/Math;->max(II)I
+    invoke-static {v3, v1}, Ljava/lang/Math;->max(II)I
 
     move-result v1
 
-    new-instance v2, Ldev/flexy/controlcenter/Owegv$8;
+    new-instance v3, Ldev/flexy/controlcenter/Owegv$8;
 
-    invoke-direct {v2, p0, p1}, Ldev/flexy/controlcenter/Owegv$8;-><init>(Landroid/app/Activity;Landroid/widget/TextView;)V
+    invoke-direct {v3, p0, p1}, Ldev/flexy/controlcenter/Owegv$8;-><init>(Landroid/app/Activity;Landroid/widget/TextView;)V
 
-    invoke-virtual {v3, v0, v1, v2}, Landroid/app/AlertDialog$Builder;->setSingleChoiceItems([Ljava/lang/CharSequence;ILandroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
+    invoke-virtual {v2, v0, v1, v3}, Landroid/app/AlertDialog$Builder;->setSingleChoiceItems([Ljava/lang/CharSequence;ILandroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
 
     move-result-object p0
 
-    .line 413
+    .line 414
     invoke-virtual {p0}, Landroid/app/AlertDialog$Builder;->show()Landroid/app/AlertDialog;
 
-    .line 414
+    .line 415
     return-void
 .end method
 
@@ -1036,7 +1049,7 @@
 .method private static notifySystemUi(Landroid/content/Context;)V
     .registers 3
 
-    .line 418
+    .line 419
     :try_start_0
     invoke-virtual {p0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
 
@@ -1050,19 +1063,19 @@
     :try_end_a
     .catchall {:try_start_0 .. :try_end_a} :catchall_b
 
-    .line 421
+    .line 422
     goto :goto_11
 
-    .line 419
+    .line 420
     :catchall_b
     move-exception p0
 
-    .line 420
+    .line 421
     const-string v0, "owegv"
 
     invoke-static {v0, p0}, Ldev/flexy/controlcenter/XLog;->e(Ljava/lang/String;Ljava/lang/Throwable;)V
 
-    .line 422
+    .line 423
     :goto_11
     return-void
 .end method
@@ -1070,7 +1083,7 @@
 .method static onResult(Landroid/app/Activity;IILandroid/content/Intent;)Z
     .registers 9
 
-    .line 523
+    .line 524
     const/16 v0, 0x4f57
 
     const/4 v1, 0x0
@@ -1079,7 +1092,7 @@
 
     return v1
 
-    .line 524
+    .line 525
     :cond_6
     const/4 p1, -0x1
 
@@ -1097,11 +1110,11 @@
 
     goto :goto_73
 
-    .line 525
+    .line 526
     :cond_13
     nop
 
-    .line 527
+    .line 528
     const/4 p1, 0x0
 
     :try_start_15
@@ -1119,21 +1132,21 @@
     :try_end_21
     .catchall {:try_start_15 .. :try_end_21} :catchall_55
 
-    .line 528
+    .line 529
     if-eqz p2, :cond_54
 
-    .line 530
+    .line 531
     :try_start_23
     new-instance p3, Ljava/io/ByteArrayOutputStream;
 
     invoke-direct {p3}, Ljava/io/ByteArrayOutputStream;-><init>()V
 
-    .line 531
+    .line 532
     const/16 v2, 0x2000
 
     new-array v2, v2, [B
 
-    .line 533
+    .line 534
     :cond_2c
     invoke-virtual {p2, v2}, Ljava/io/InputStream;->read([B)I
 
@@ -1141,10 +1154,10 @@
 
     if-lez v3, :cond_3d
 
-    .line 534
+    .line 535
     invoke-virtual {p3, v2, v1, v3}, Ljava/io/ByteArrayOutputStream;->write([BII)V
 
-    .line 535
+    .line 536
     invoke-virtual {p3}, Ljava/io/ByteArrayOutputStream;->size()I
 
     move-result v3
@@ -1153,7 +1166,7 @@
 
     if-le v3, v4, :cond_2c
 
-    .line 537
+    .line 538
     :cond_3d
     new-instance v1, Ljava/lang/String;
 
@@ -1167,41 +1180,41 @@
     :try_end_48
     .catchall {:try_start_23 .. :try_end_48} :catchall_4f
 
-    .line 539
+    .line 540
     :try_start_48
     invoke-virtual {p2}, Ljava/io/InputStream;->close()V
     :try_end_4b
     .catchall {:try_start_48 .. :try_end_4b} :catchall_4d
 
-    .line 540
+    .line 541
     move-object p1, v1
 
     goto :goto_54
 
-    .line 542
+    .line 543
     :catchall_4d
     move-exception p1
 
     goto :goto_58
 
-    .line 539
+    .line 540
     :catchall_4f
     move-exception p3
 
     :try_start_50
     invoke-virtual {p2}, Ljava/io/InputStream;->close()V
 
-    .line 540
+    .line 541
     throw p3
     :try_end_54
     .catchall {:try_start_50 .. :try_end_54} :catchall_55
 
-    .line 544
+    .line 545
     :cond_54
     :goto_54
     goto :goto_5e
 
-    .line 542
+    .line 543
     :catchall_55
     move-exception p2
 
@@ -1209,7 +1222,7 @@
 
     move-object p1, p2
 
-    .line 543
+    .line 544
     :goto_58
     const-string p2, "owegv"
 
@@ -1217,7 +1230,7 @@
 
     move-object p1, v1
 
-    .line 545
+    .line 546
     :goto_5e
     if-nez p1, :cond_63
 
@@ -1230,7 +1243,7 @@
 
     move-result-object p1
 
-    .line 546
+    .line 547
     :goto_67
     const-string p2, "\u0412 \u0444\u0430\u0439\u043b\u0435 \u043d\u0435\u0442 \u043b\u0438\u0446\u0435\u043d\u0437\u0438\u0438: \u043d\u0443\u0436\u0435\u043d license.json \u043e\u0442 \u0432\u043b\u0430\u0434\u0435\u043b\u044c\u0446\u0430 SDK."
 
@@ -1240,13 +1253,13 @@
 
     move-result-object p2
 
-    .line 545
+    .line 546
     invoke-static {p0, p1, p2}, Ldev/flexy/controlcenter/Owegv;->saveLicense(Landroid/app/Activity;Ljava/lang/String;Ljava/lang/String;)Z
 
-    .line 548
+    .line 549
     return v0
 
-    .line 524
+    .line 525
     :cond_73
     :goto_73
     return v0
@@ -1493,7 +1506,7 @@
 .method private static pasteLicense(Landroid/app/Activity;)V
     .registers 4
 
-    .line 565
+    .line 566
     const-string v0, "clipboard"
 
     invoke-virtual {p0, v0}, Landroid/app/Activity;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
@@ -1502,10 +1515,10 @@
 
     check-cast v0, Landroid/content/ClipboardManager;
 
-    .line 566
+    .line 567
     nop
 
-    .line 568
+    .line 569
     const/4 v1, 0x0
 
     if-eqz v0, :cond_32
@@ -1527,7 +1540,7 @@
 
     if-lez v2, :cond_32
 
-    .line 569
+    .line 570
     invoke-virtual {v0}, Landroid/content/ClipboardManager;->getPrimaryClip()Landroid/content/ClipData;
 
     move-result-object v0
@@ -1548,23 +1561,23 @@
 
     goto :goto_32
 
-    .line 571
+    .line 572
     :catchall_2b
     move-exception v0
 
-    .line 572
+    .line 573
     const-string v2, "owegv"
 
     invoke-static {v2, v0}, Ldev/flexy/controlcenter/XLog;->e(Ljava/lang/String;Ljava/lang/Throwable;)V
 
     goto :goto_33
 
-    .line 573
+    .line 574
     :cond_32
     :goto_32
     nop
 
-    .line 574
+    .line 575
     :goto_33
     if-nez v1, :cond_38
 
@@ -1581,7 +1594,7 @@
 
     move-result-object v0
 
-    .line 575
+    .line 576
     :goto_40
     const-string v1, "\u0412 \u0431\u0443\u0444\u0435\u0440\u0435 \u043d\u0435\u0442 license.json: \u0441\u043a\u043e\u043f\u0438\u0440\u0443\u0439\u0442\u0435 \u0432\u0435\u0441\u044c \u0442\u0435\u043a\u0441\u0442 \u0444\u0430\u0439\u043b\u0430 \u043b\u0438\u0446\u0435\u043d\u0437\u0438\u0438."
 
@@ -1593,31 +1606,31 @@
 
     invoke-static {p0, v0, v1}, Ldev/flexy/controlcenter/Owegv;->saveLicense(Landroid/app/Activity;Ljava/lang/String;Ljava/lang/String;)Z
 
-    .line 577
+    .line 578
     return-void
 .end method
 
 .method private static pickFile(Landroid/app/Activity;)V
     .registers 6
 
-    .line 508
+    .line 509
     new-instance v0, Landroid/content/Intent;
 
     const-string v1, "android.intent.action.OPEN_DOCUMENT"
 
     invoke-direct {v0, v1}, Landroid/content/Intent;-><init>(Ljava/lang/String;)V
 
-    .line 509
+    .line 510
     const-string v1, "android.intent.category.OPENABLE"
 
     invoke-virtual {v0, v1}, Landroid/content/Intent;->addCategory(Ljava/lang/String;)Landroid/content/Intent;
 
-    .line 510
+    .line 511
     const-string v1, "*/*"
 
     invoke-virtual {v0, v1}, Landroid/content/Intent;->setType(Ljava/lang/String;)Landroid/content/Intent;
 
-    .line 511
+    .line 512
     const-string v1, "application/octet-stream"
 
     const-string v2, "text/*"
@@ -1634,7 +1647,7 @@
 
     invoke-virtual {v0, v2, v1}, Landroid/content/Intent;->putExtra(Ljava/lang/String;[Ljava/lang/String;)Landroid/content/Intent;
 
-    .line 514
+    .line 515
     const/16 v1, 0x4f57
 
     :try_start_24
@@ -1642,19 +1655,19 @@
     :try_end_27
     .catchall {:try_start_24 .. :try_end_27} :catchall_28
 
-    .line 518
+    .line 519
     goto :goto_39
 
-    .line 515
+    .line 516
     :catchall_28
     move-exception v0
 
-    .line 516
+    .line 517
     const-string v1, "owegv"
 
     invoke-static {v1, v0}, Ldev/flexy/controlcenter/XLog;->e(Ljava/lang/String;Ljava/lang/Throwable;)V
 
-    .line 517
+    .line 518
     const-string v0, "\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u043e\u0442\u043a\u0440\u044b\u0442\u044c \u00ab\u0424\u0430\u0439\u043b\u044b\u00bb"
 
     const-string v1, "Could not open Files"
@@ -1665,7 +1678,7 @@
 
     invoke-static {p0, v0}, Ldev/flexy/controlcenter/Owegv;->toast(Landroid/content/Context;Ljava/lang/String;)V
 
-    .line 519
+    .line 520
     :goto_39
     return-void
 .end method
@@ -1726,7 +1739,7 @@
 .method private static saveLicense(Landroid/app/Activity;Ljava/lang/String;Ljava/lang/String;)Z
     .registers 6
 
-    .line 552
+    .line 553
     const-string v0, "\ufeff"
 
     invoke-virtual {p1, v0}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
@@ -1741,7 +1754,7 @@
 
     move-result-object p1
 
-    .line 553
+    .line 554
     :cond_d
     const-string v0, "{"
 
@@ -1771,7 +1784,7 @@
 
     goto :goto_57
 
-    .line 557
+    .line 558
     :cond_27
     const-string p2, "controlcenter"
 
@@ -1789,7 +1802,7 @@
 
     move-result-object p1
 
-    .line 558
+    .line 559
     const-string p2, "owegv_status"
 
     const-string v0, ""
@@ -1806,10 +1819,10 @@
 
     invoke-interface {p1}, Landroid/content/SharedPreferences$Editor;->apply()V
 
-    .line 559
+    .line 560
     invoke-static {p0}, Ldev/flexy/controlcenter/Owegv;->notifySystemUi(Landroid/content/Context;)V
 
-    .line 560
+    .line 561
     const-string p1, "\u041b\u0438\u0446\u0435\u043d\u0437\u0438\u044f \u0441\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u0430. \u041e\u0442\u043a\u0440\u043e\u0439\u0442\u0435 \u041f\u0443\u043d\u043a\u0442 \u0443\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u0438\u044f."
 
     const-string p2, "Licence saved. Open Control Center."
@@ -1820,22 +1833,22 @@
 
     invoke-static {p0, p1}, Ldev/flexy/controlcenter/Owegv;->toast(Landroid/content/Context;Ljava/lang/String;)V
 
-    .line 561
+    .line 562
     return v1
 
-    .line 554
+    .line 555
     :cond_57
     :goto_57
     invoke-static {p0, p2}, Ldev/flexy/controlcenter/Owegv;->toast(Landroid/content/Context;Ljava/lang/String;)V
 
-    .line 555
+    .line 556
     return v2
 .end method
 
 .method private static saveToDownloads(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)Landroid/net/Uri;
     .registers 7
 
-    .line 471
+    .line 472
     const/4 v0, 0x0
 
     :try_start_1
@@ -1843,12 +1856,12 @@
 
     invoke-direct {v1}, Landroid/content/ContentValues;-><init>()V
 
-    .line 472
+    .line 473
     const-string v2, "_display_name"
 
     invoke-virtual {v1, v2, p1}, Landroid/content/ContentValues;->put(Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 473
+    .line 474
     const-string v2, "mime_type"
 
     const-string v3, ".json"
@@ -1869,14 +1882,14 @@
     :goto_1a
     invoke-virtual {v1, v2, p1}, Landroid/content/ContentValues;->put(Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 474
+    .line 475
     const-string p1, "relative_path"
 
     const-string v2, "Download/"
 
     invoke-virtual {v1, p1, v2}, Landroid/content/ContentValues;->put(Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 475
+    .line 476
     invoke-virtual {p0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
 
     move-result-object p1
@@ -1887,12 +1900,12 @@
 
     move-result-object p1
 
-    .line 476
+    .line 477
     if-nez p1, :cond_31
 
     return-object v0
 
-    .line 477
+    .line 478
     :cond_31
     invoke-virtual {p0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
 
@@ -1906,12 +1919,12 @@
     :try_end_3b
     .catchall {:try_start_1 .. :try_end_3b} :catchall_51
 
-    .line 478
+    .line 479
     if-nez p0, :cond_3e
 
     return-object v0
 
-    .line 480
+    .line 481
     :cond_3e
     :try_start_3e
     sget-object v1, Ljava/nio/charset/StandardCharsets;->UTF_8:Ljava/nio/charset/Charset;
@@ -1924,44 +1937,44 @@
     :try_end_47
     .catchall {:try_start_3e .. :try_end_47} :catchall_4c
 
-    .line 482
+    .line 483
     :try_start_47
     invoke-virtual {p0}, Ljava/io/OutputStream;->close()V
 
-    .line 483
+    .line 484
     nop
 
-    .line 484
+    .line 485
     return-object p1
 
-    .line 482
+    .line 483
     :catchall_4c
     move-exception p1
 
     invoke-virtual {p0}, Ljava/io/OutputStream;->close()V
 
-    .line 483
+    .line 484
     throw p1
     :try_end_51
     .catchall {:try_start_47 .. :try_end_51} :catchall_51
 
-    .line 485
+    .line 486
     :catchall_51
     move-exception p0
 
-    .line 486
+    .line 487
     const-string p1, "owegv"
 
     invoke-static {p1, p0}, Ldev/flexy/controlcenter/XLog;->e(Ljava/lang/String;Ljava/lang/Throwable;)V
 
-    .line 487
+    .line 488
     return-object v0
 .end method
 
 .method private static send(Landroid/app/Activity;)V
     .registers 6
 
-    .line 429
+    .line 430
     const-string v0, "controlcenter"
 
     const/4 v1, 0x0
@@ -1970,7 +1983,7 @@
 
     move-result-object v0
 
-    .line 430
+    .line 431
     const-string v1, "owegv_request"
 
     const-string v2, ""
@@ -1979,14 +1992,14 @@
 
     move-result-object v1
 
-    .line 431
+    .line 432
     const-string v3, "owegv_log"
 
     invoke-interface {v0, v3, v2}, Landroid/content/SharedPreferences;->getString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v3
 
-    .line 434
+    .line 435
     const-string v4, "owegv_status"
 
     invoke-interface {v0, v4, v2}, Landroid/content/SharedPreferences;->getString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
@@ -2007,17 +2020,17 @@
 
     if-lez v0, :cond_2e
 
-    .line 435
+    .line 436
     nop
 
-    .line 436
+    .line 437
     const-string v0, "owegv-error.txt"
 
     move-object v1, v3
 
     goto :goto_37
 
-    .line 437
+    .line 438
     :cond_2e
     invoke-virtual {v1}, Ljava/lang/String;->length()I
 
@@ -2025,13 +2038,13 @@
 
     if-lez v0, :cond_ca
 
-    .line 438
+    .line 439
     nop
 
-    .line 439
+    .line 440
     const-string v0, "request.json"
 
-    .line 445
+    .line 446
     :goto_37
     const-string v2, "clipboard"
 
@@ -2041,7 +2054,7 @@
 
     check-cast v2, Landroid/content/ClipboardManager;
 
-    .line 446
+    .line 447
     if-eqz v2, :cond_48
 
     invoke-static {v0, v1}, Landroid/content/ClipData;->newPlainText(Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Landroid/content/ClipData;
@@ -2050,25 +2063,25 @@
 
     invoke-virtual {v2, v3}, Landroid/content/ClipboardManager;->setPrimaryClip(Landroid/content/ClipData;)V
 
-    .line 448
+    .line 449
     :cond_48
     invoke-static {p0, v0, v1}, Ldev/flexy/controlcenter/Owegv;->saveToDownloads(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)Landroid/net/Uri;
 
     move-result-object v2
 
-    .line 449
+    .line 450
     new-instance v3, Landroid/content/Intent;
 
     const-string v4, "android.intent.action.SEND"
 
     invoke-direct {v3, v4}, Landroid/content/Intent;-><init>(Ljava/lang/String;)V
 
-    .line 450
+    .line 451
     const-string v4, "text/plain"
 
     if-eqz v2, :cond_ae
 
-    .line 451
+    .line 452
     const-string v1, ".json"
 
     invoke-virtual {v0, v1}, Ljava/lang/String;->endsWith(Ljava/lang/String;)Z
@@ -2082,24 +2095,24 @@
     :cond_61
     invoke-virtual {v3, v4}, Landroid/content/Intent;->setType(Ljava/lang/String;)Landroid/content/Intent;
 
-    .line 452
+    .line 453
     const-string v1, "android.intent.extra.STREAM"
 
     invoke-virtual {v3, v1, v2}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Landroid/os/Parcelable;)Landroid/content/Intent;
 
-    .line 453
+    .line 454
     const/4 v1, 0x1
 
     invoke-virtual {v3, v1}, Landroid/content/Intent;->addFlags(I)Landroid/content/Intent;
 
-    .line 454
+    .line 455
     invoke-static {v0, v2}, Landroid/content/ClipData;->newRawUri(Ljava/lang/CharSequence;Landroid/net/Uri;)Landroid/content/ClipData;
 
     move-result-object v1
 
     invoke-virtual {v3, v1}, Landroid/content/Intent;->setClipData(Landroid/content/ClipData;)V
 
-    .line 455
+    .line 456
     new-instance v1, Ljava/lang/StringBuilder;
 
     invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
@@ -2156,22 +2169,22 @@
 
     goto :goto_b6
 
-    .line 458
+    .line 459
     :cond_ae
     invoke-virtual {v3, v4}, Landroid/content/Intent;->setType(Ljava/lang/String;)Landroid/content/Intent;
 
-    .line 459
+    .line 460
     const-string v2, "android.intent.extra.TEXT"
 
     invoke-virtual {v3, v2, v1}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;
 
-    .line 461
+    .line 462
     :goto_b6
     const-string v1, "android.intent.extra.SUBJECT"
 
     invoke-virtual {v3, v1, v0}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;
 
-    .line 463
+    .line 464
     :try_start_bb
     invoke-static {v3, v0}, Landroid/content/Intent;->createChooser(Landroid/content/Intent;Ljava/lang/CharSequence;)Landroid/content/Intent;
 
@@ -2181,23 +2194,23 @@
     :try_end_c2
     .catchall {:try_start_bb .. :try_end_c2} :catchall_c3
 
-    .line 466
+    .line 467
     goto :goto_c9
 
-    .line 464
+    .line 465
     :catchall_c3
     move-exception p0
 
-    .line 465
+    .line 466
     const-string v0, "owegv"
 
     invoke-static {v0, p0}, Ldev/flexy/controlcenter/XLog;->e(Ljava/lang/String;Ljava/lang/Throwable;)V
 
-    .line 467
+    .line 468
     :goto_c9
     return-void
 
-    .line 441
+    .line 442
     :cond_ca
     const-string v0, "\u0417\u0430\u043f\u0440\u043e\u0441\u0430 \u0435\u0449\u0451 \u043d\u0435\u0442: \u0441\u043e\u0445\u0440\u0430\u043d\u0438\u0442\u0435 \u043a\u043e\u0434 \u0438 \u043e\u0442\u043a\u0440\u043e\u0439\u0442\u0435 \u041f\u0443\u043d\u043a\u0442 \u0443\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u0438\u044f."
 
@@ -2209,7 +2222,7 @@
 
     invoke-static {p0, v0}, Ldev/flexy/controlcenter/Owegv;->toast(Landroid/content/Context;Ljava/lang/String;)V
 
-    .line 443
+    .line 444
     return-void
 .end method
 
@@ -2504,7 +2517,7 @@
     .line 147
     if-ltz v2, :cond_45
 
-    const/4 v11, 0x4
+    const/4 v11, 0x5
 
     if-le v2, v11, :cond_44
 
@@ -2749,7 +2762,7 @@
 .method private static toast(Landroid/content/Context;Ljava/lang/String;)V
     .registers 3
 
-    .line 425
+    .line 426
     const/4 v0, 0x1
 
     invoke-static {p0, p1, v0}, Landroid/widget/Toast;->makeText(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;
@@ -2758,7 +2771,7 @@
 
     invoke-virtual {p0}, Landroid/widget/Toast;->show()V
 
-    .line 426
+    .line 427
     return-void
 .end method
 
