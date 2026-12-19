@@ -44,6 +44,7 @@ final class Owegv {
     static final String K_REQUEST_CODE = "owegv_request_code";
     static final String K_STATUS = "owegv_status";
     static final String K_LOG = "owegv_log";
+    static final String K_PRESET = "owegv_preset";
 
     static final String GET = "owegv_get";
     static final String PUT = "owegv_put";
@@ -71,6 +72,7 @@ final class Owegv {
             b.putString(K_LICENSE, sp.getString(K_LICENSE, ""));
             b.putString(K_REQUEST_CODE, sp.getString(K_REQUEST_CODE, ""));
             b.putString(K_STATUS, sp.getString(K_STATUS, ""));
+            b.putInt(K_PRESET, sp.getInt(K_PRESET, OwegvGlass.LIQUID));
             return b;
         }
         if (PUT.equals(method) && extras != null) {
@@ -98,6 +100,8 @@ final class Owegv {
     // ---------------------------------------------------------------- System UI
 
     private static Handler worker;
+    /** Glass style used by OwegvGlass in System UI (OwegvGlass.OFF .. DARK). */
+    static volatile int preset = OwegvGlass.LIQUID;
     private static String loaded;
 
     /** Called with every Control Center install; sets itself up once. */
@@ -139,6 +143,7 @@ final class Owegv {
         String license = b.getString(K_LICENSE, "").trim();
         String requestCode = b.getString(K_REQUEST_CODE, "");
         String status = b.getString(K_STATUS, "");
+        preset = b.getInt(K_PRESET, OwegvGlass.LIQUID);
         Bundle out = new Bundle();
 
         if (code.length() > 0 && !code.equals(requestCode)) {
@@ -290,6 +295,18 @@ final class Owegv {
         status.setText(longStatus(a));
         box.addView(status);
 
+        final TextView style = new TextView(a);
+        style.setTextSize(16);
+        style.setPadding(0, pad / 2, 0, pad / 4);
+        style.setText(styleLine(a));
+        style.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                chooseStyle(a, style);
+            }
+        });
+        box.addView(style);
+
         final EditText code = new EditText(a);
         code.setSingleLine(true);
         code.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
@@ -362,6 +379,36 @@ final class Owegv {
             }
         });
         d.show();
+    }
+
+    private static final String[] STYLES = {"Liquid", "Clear", "Frosted", "Dark"};
+
+    private static String styleName(Context c) {
+        int p = c.getSharedPreferences(PREFS, 0).getInt(K_PRESET, OwegvGlass.LIQUID);
+        if (p <= OwegvGlass.OFF || p > STYLES.length) return tr("Выкл. (штатное стекло)", "Off (stock glass)");
+        return STYLES[p - 1];
+    }
+
+    private static String styleLine(Context c) {
+        return tr("Стекло: ", "Glass: ") + styleName(c) + "  ›";
+    }
+
+    private static void chooseStyle(final Activity a, final TextView line) {
+        String[] items = {tr("Выкл. (штатное стекло)", "Off (stock glass)"), STYLES[0], STYLES[1], STYLES[2], STYLES[3]};
+        int cur = a.getSharedPreferences(PREFS, 0).getInt(K_PRESET, OwegvGlass.LIQUID);
+        new AlertDialog.Builder(a)
+                .setTitle(tr("Стекло Owegv", "Owegv glass"))
+                .setSingleChoiceItems(items, Math.max(0, Math.min(items.length - 1, cur)),
+                        new android.content.DialogInterface.OnClickListener() {
+                            @Override
+                            public void onClick(android.content.DialogInterface d, int which) {
+                                a.getSharedPreferences(PREFS, 0).edit().putInt(K_PRESET, which).apply();
+                                line.setText(styleLine(a));
+                                notifySystemUi(a);
+                                d.dismiss();
+                            }
+                        })
+                .show();
     }
 
     private static void notifySystemUi(Context c) {

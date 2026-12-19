@@ -3,12 +3,12 @@
 .source "Owegv.java"
 
 # interfaces
-.implements Landroid/content/DialogInterface$OnClickListener;
+.implements Landroid/content/DialogInterface$OnShowListener;
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Ldev/flexy/controlcenter/Owegv;->chooseLicense(Landroid/app/Activity;)V
+    value = Ldev/flexy/controlcenter/Owegv;->open(Landroid/app/Activity;Landroid/widget/TextView;)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -20,18 +20,30 @@
 # instance fields
 .field final synthetic val$a:Landroid/app/Activity;
 
+.field final synthetic val$code:Landroid/widget/EditText;
+
+.field final synthetic val$d:Landroid/app/AlertDialog;
+
+.field final synthetic val$sp:Landroid/content/SharedPreferences;
+
 
 # direct methods
-.method constructor <init>(Landroid/app/Activity;)V
-    .registers 2
+.method constructor <init>(Landroid/app/AlertDialog;Landroid/widget/EditText;Landroid/content/SharedPreferences;Landroid/app/Activity;)V
+    .registers 5
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "()V"
         }
     .end annotation
 
-    .line 448
-    iput-object p1, p0, Ldev/flexy/controlcenter/Owegv$7;->val$a:Landroid/app/Activity;
+    .line 350
+    iput-object p1, p0, Ldev/flexy/controlcenter/Owegv$7;->val$d:Landroid/app/AlertDialog;
+
+    iput-object p2, p0, Ldev/flexy/controlcenter/Owegv$7;->val$code:Landroid/widget/EditText;
+
+    iput-object p3, p0, Ldev/flexy/controlcenter/Owegv$7;->val$sp:Landroid/content/SharedPreferences;
+
+    iput-object p4, p0, Ldev/flexy/controlcenter/Owegv$7;->val$a:Landroid/app/Activity;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -40,27 +52,54 @@
 
 
 # virtual methods
-.method public onClick(Landroid/content/DialogInterface;I)V
+.method public onShow(Landroid/content/DialogInterface;)V
     .registers 3
 
-    .line 451
-    if-nez p2, :cond_8
+    .line 353
+    iget-object p1, p0, Ldev/flexy/controlcenter/Owegv$7;->val$d:Landroid/app/AlertDialog;
 
-    iget-object p1, p0, Ldev/flexy/controlcenter/Owegv$7;->val$a:Landroid/app/Activity;
+    const/4 v0, -0x1
 
-    # invokes: Ldev/flexy/controlcenter/Owegv;->pickFile(Landroid/app/Activity;)V
-    invoke-static {p1}, Ldev/flexy/controlcenter/Owegv;->access$600(Landroid/app/Activity;)V
+    invoke-virtual {p1, v0}, Landroid/app/AlertDialog;->getButton(I)Landroid/widget/Button;
 
-    goto :goto_d
+    move-result-object p1
 
-    .line 452
-    :cond_8
-    iget-object p1, p0, Ldev/flexy/controlcenter/Owegv$7;->val$a:Landroid/app/Activity;
+    new-instance v0, Ldev/flexy/controlcenter/Owegv$7$1;
 
-    # invokes: Ldev/flexy/controlcenter/Owegv;->pasteLicense(Landroid/app/Activity;)V
-    invoke-static {p1}, Ldev/flexy/controlcenter/Owegv;->access$700(Landroid/app/Activity;)V
+    invoke-direct {v0, p0}, Ldev/flexy/controlcenter/Owegv$7$1;-><init>(Ldev/flexy/controlcenter/Owegv$7;)V
 
-    .line 453
-    :goto_d
+    invoke-virtual {p1, v0}, Landroid/widget/Button;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+
+    .line 367
+    iget-object p1, p0, Ldev/flexy/controlcenter/Owegv$7;->val$d:Landroid/app/AlertDialog;
+
+    const/4 v0, -0x3
+
+    invoke-virtual {p1, v0}, Landroid/app/AlertDialog;->getButton(I)Landroid/widget/Button;
+
+    move-result-object p1
+
+    new-instance v0, Ldev/flexy/controlcenter/Owegv$7$2;
+
+    invoke-direct {v0, p0}, Ldev/flexy/controlcenter/Owegv$7$2;-><init>(Ldev/flexy/controlcenter/Owegv$7;)V
+
+    invoke-virtual {p1, v0}, Landroid/widget/Button;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+
+    .line 373
+    iget-object p1, p0, Ldev/flexy/controlcenter/Owegv$7;->val$d:Landroid/app/AlertDialog;
+
+    const/4 v0, -0x2
+
+    invoke-virtual {p1, v0}, Landroid/app/AlertDialog;->getButton(I)Landroid/widget/Button;
+
+    move-result-object p1
+
+    new-instance v0, Ldev/flexy/controlcenter/Owegv$7$3;
+
+    invoke-direct {v0, p0}, Ldev/flexy/controlcenter/Owegv$7$3;-><init>(Ldev/flexy/controlcenter/Owegv$7;)V
+
+    invoke-virtual {p1, v0}, Landroid/widget/Button;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+
+    .line 379
     return-void
 .end method

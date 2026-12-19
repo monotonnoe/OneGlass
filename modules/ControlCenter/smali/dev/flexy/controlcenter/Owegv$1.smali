@@ -22,7 +22,7 @@
 .method constructor <init>(Landroid/os/Handler;Landroid/content/Context;)V
     .registers 3
 
-    .line 112
+    .line 116
     iput-object p2, p0, Ldev/flexy/controlcenter/Owegv$1;->val$c:Landroid/content/Context;
 
     invoke-direct {p0, p1}, Landroid/database/ContentObserver;-><init>(Landroid/os/Handler;)V
@@ -35,11 +35,11 @@
 .method public onChange(Z)V
     .registers 2
 
-    .line 115
+    .line 119
     iget-object p1, p0, Ldev/flexy/controlcenter/Owegv$1;->val$c:Landroid/content/Context;
 
     invoke-static {p1}, Ldev/flexy/controlcenter/Owegv;->sync(Landroid/content/Context;)V
 
-    .line 116
+    .line 120
     return-void
 .end method

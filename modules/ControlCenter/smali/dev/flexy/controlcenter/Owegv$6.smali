@@ -3,7 +3,7 @@
 .source "Owegv.java"
 
 # interfaces
-.implements Landroid/content/DialogInterface$OnShowListener;
+.implements Landroid/content/DialogInterface$OnDismissListener;
 
 
 # annotations
@@ -18,32 +18,24 @@
 
 
 # instance fields
-.field final synthetic val$a:Landroid/app/Activity;
-
-.field final synthetic val$code:Landroid/widget/EditText;
-
-.field final synthetic val$d:Landroid/app/AlertDialog;
+.field final synthetic val$listener:Landroid/content/SharedPreferences$OnSharedPreferenceChangeListener;
 
 .field final synthetic val$sp:Landroid/content/SharedPreferences;
 
 
 # direct methods
-.method constructor <init>(Landroid/app/AlertDialog;Landroid/widget/EditText;Landroid/content/SharedPreferences;Landroid/app/Activity;)V
-    .registers 5
+.method constructor <init>(Landroid/content/SharedPreferences;Landroid/content/SharedPreferences$OnSharedPreferenceChangeListener;)V
+    .registers 3
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "()V"
         }
     .end annotation
 
-    .line 333
-    iput-object p1, p0, Ldev/flexy/controlcenter/Owegv$6;->val$d:Landroid/app/AlertDialog;
+    .line 343
+    iput-object p1, p0, Ldev/flexy/controlcenter/Owegv$6;->val$sp:Landroid/content/SharedPreferences;
 
-    iput-object p2, p0, Ldev/flexy/controlcenter/Owegv$6;->val$code:Landroid/widget/EditText;
-
-    iput-object p3, p0, Ldev/flexy/controlcenter/Owegv$6;->val$sp:Landroid/content/SharedPreferences;
-
-    iput-object p4, p0, Ldev/flexy/controlcenter/Owegv$6;->val$a:Landroid/app/Activity;
+    iput-object p2, p0, Ldev/flexy/controlcenter/Owegv$6;->val$listener:Landroid/content/SharedPreferences$OnSharedPreferenceChangeListener;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -52,54 +44,16 @@
 
 
 # virtual methods
-.method public onShow(Landroid/content/DialogInterface;)V
+.method public onDismiss(Landroid/content/DialogInterface;)V
     .registers 3
 
-    .line 336
-    iget-object p1, p0, Ldev/flexy/controlcenter/Owegv$6;->val$d:Landroid/app/AlertDialog;
+    .line 346
+    iget-object p1, p0, Ldev/flexy/controlcenter/Owegv$6;->val$sp:Landroid/content/SharedPreferences;
 
-    const/4 v0, -0x1
+    iget-object v0, p0, Ldev/flexy/controlcenter/Owegv$6;->val$listener:Landroid/content/SharedPreferences$OnSharedPreferenceChangeListener;
 
-    invoke-virtual {p1, v0}, Landroid/app/AlertDialog;->getButton(I)Landroid/widget/Button;
+    invoke-interface {p1, v0}, Landroid/content/SharedPreferences;->unregisterOnSharedPreferenceChangeListener(Landroid/content/SharedPreferences$OnSharedPreferenceChangeListener;)V
 
-    move-result-object p1
-
-    new-instance v0, Ldev/flexy/controlcenter/Owegv$6$1;
-
-    invoke-direct {v0, p0}, Ldev/flexy/controlcenter/Owegv$6$1;-><init>(Ldev/flexy/controlcenter/Owegv$6;)V
-
-    invoke-virtual {p1, v0}, Landroid/widget/Button;->setOnClickListener(Landroid/view/View$OnClickListener;)V
-
-    .line 350
-    iget-object p1, p0, Ldev/flexy/controlcenter/Owegv$6;->val$d:Landroid/app/AlertDialog;
-
-    const/4 v0, -0x3
-
-    invoke-virtual {p1, v0}, Landroid/app/AlertDialog;->getButton(I)Landroid/widget/Button;
-
-    move-result-object p1
-
-    new-instance v0, Ldev/flexy/controlcenter/Owegv$6$2;
-
-    invoke-direct {v0, p0}, Ldev/flexy/controlcenter/Owegv$6$2;-><init>(Ldev/flexy/controlcenter/Owegv$6;)V
-
-    invoke-virtual {p1, v0}, Landroid/widget/Button;->setOnClickListener(Landroid/view/View$OnClickListener;)V
-
-    .line 356
-    iget-object p1, p0, Ldev/flexy/controlcenter/Owegv$6;->val$d:Landroid/app/AlertDialog;
-
-    const/4 v0, -0x2
-
-    invoke-virtual {p1, v0}, Landroid/app/AlertDialog;->getButton(I)Landroid/widget/Button;
-
-    move-result-object p1
-
-    new-instance v0, Ldev/flexy/controlcenter/Owegv$6$3;
-
-    invoke-direct {v0, p0}, Ldev/flexy/controlcenter/Owegv$6$3;-><init>(Ldev/flexy/controlcenter/Owegv$6;)V
-
-    invoke-virtual {p1, v0}, Landroid/widget/Button;->setOnClickListener(Landroid/view/View$OnClickListener;)V
-
-    .line 362
+    .line 347
     return-void
 .end method
