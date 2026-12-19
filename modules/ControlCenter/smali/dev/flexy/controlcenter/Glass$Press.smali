@@ -29,6 +29,10 @@
 
 .field squeezeT:F
 
+.field grow:F
+
+.field bounce:Z
+
 .field squeezeTo:F
 
 .field private startX:F
@@ -76,6 +80,11 @@
 
     iput-object v0, p0, Ldev/flexy/controlcenter/Glass$Press;->dy:Ldev/flexy/controlcenter/Glass$Spring;
 
+    # 3.60: the grow in pt (TileAnim sets it for the 1x1 modules)
+    const/high16 v0, 0x40a00000    # 5.0f
+
+    iput v0, p0, Ldev/flexy/controlcenter/Glass$Press;->grow:F
+
     return-void
 .end method
 
@@ -105,7 +114,9 @@
     .line 3107
     const/high16 v5, 0x3f800000    # 1.0f
 
-    const/high16 v6, 0x40a00000    # 5.0f
+    move-object/from16 v6, p0
+
+    iget v6, v6, Ldev/flexy/controlcenter/Glass$Press;->grow:F
 
     mul-float v6, v6, p3
 
@@ -384,6 +395,8 @@
     iput v1, v0, Ldev/flexy/controlcenter/Glass$Spring;->target:F
 
     .line 3063
+    invoke-static {p0}, Ldev/flexy/controlcenter/TileAnim;->down(Ldev/flexy/controlcenter/Glass$Press;)V
+
     return-void
 .end method
 
@@ -535,5 +548,7 @@
     iput v1, v0, Ldev/flexy/controlcenter/Glass$Spring;->target:F
 
     .line 3075
+    invoke-static {p0}, Ldev/flexy/controlcenter/TileAnim;->up(Ldev/flexy/controlcenter/Glass$Press;)V
+
     return-void
 .end method

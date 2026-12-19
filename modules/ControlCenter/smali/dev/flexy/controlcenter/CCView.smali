@@ -5333,6 +5333,15 @@
 
     mul-float v13, v7, v6
 
+    # 3.60: the top row gives way to the state caption (Caption)
+    invoke-static {}, Ldev/flexy/controlcenter/Caption;->header()F
+
+    move-result v7
+
+    mul-float/2addr v11, v7
+
+    mul-float/2addr v13, v7
+
     .line 4382
     const v6, 0x3a83126f    # 0.001f
 
@@ -5478,6 +5487,17 @@
     .line 4404
     :cond_1ed
     :goto_1ed
+    # 3.60: the state caption on the status row's line (Caption)
+    move-object/from16 v0, p0
+
+    move-object/from16 v1, p1
+
+    move-object/from16 v2, v34
+
+    move/from16 v6, v30
+
+    invoke-static {v0, v1, v2, v6}, Ldev/flexy/controlcenter/Caption;->draw(Ldev/flexy/controlcenter/CCView;Landroid/graphics/Canvas;[Landroid/graphics/Canvas;F)V
+
     const v6, 0x3a83126f    # 0.001f
 
     cmpl-float v6, v30, v6
@@ -19418,6 +19438,9 @@
 
     .line 4799
     :cond_a
+    # 3.60: the 1x1 modules' press (TileAnim)
+    invoke-static {p0, p1}, Ldev/flexy/controlcenter/TileAnim;->press(Ldev/flexy/controlcenter/CCView;Ldev/flexy/controlcenter/Module;)V
+
     iget-object v0, p1, Ldev/flexy/controlcenter/Module;->press:Ldev/flexy/controlcenter/Glass$Press;
 
     iget-object v1, p1, Ldev/flexy/controlcenter/Module;->bounds:Landroid/graphics/RectF;

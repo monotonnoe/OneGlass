@@ -93,7 +93,8 @@
 
     move/from16 v8, p8
 
-    invoke-static/range {v0 .. v8}, Ldev/flexy/controlcenter/ToggleModule;->drawStates(Landroid/graphics/Canvas;Ljava/lang/String;Ljava/lang/String;FFFIFF)V
+    # 3.60: the dark mode turn and the recording dot (TileAnim); v9 is p0
+    invoke-static/range {v0 .. v9}, Ldev/flexy/controlcenter/TileAnim;->states(Landroid/graphics/Canvas;Ljava/lang/String;Ljava/lang/String;FFFIFFLdev/flexy/controlcenter/ToggleModule;)V
 
     .line 141
     return-void
@@ -825,9 +826,14 @@
     move-result v19
 
     .line 114
+    # 3.60: the glyph's own timing (TileAnim)
     move-object/from16 v0, p0
 
-    iget v9, v0, Ldev/flexy/controlcenter/ToggleModule;->stateT:F
+    move-object/from16 v1, p2
+
+    invoke-static {v0, v1}, Ldev/flexy/controlcenter/TileAnim;->glyph(Ldev/flexy/controlcenter/ToggleModule;Ldev/flexy/controlcenter/CCView;)F
+
+    move-result v9
 
     .line 115
     move-object/from16 v0, p0
@@ -1160,10 +1166,14 @@
     .registers 6
 
     .prologue
-    .line 88
+    # 3.60: the fill's own timing (TileAnim)
+    invoke-static {p0}, Ldev/flexy/controlcenter/TileAnim;->bg(Ldev/flexy/controlcenter/ToggleModule;)F
+
+    move-result v3
+
     iget-boolean v0, p0, Ldev/flexy/controlcenter/ToggleModule;->colorFill:Z
 
-    if-eqz v0, :cond_11
+    if-eqz v0, :cond_plain
 
     iget-object v0, p0, Ldev/flexy/controlcenter/ToggleModule;->mixed:Ldev/flexy/controlcenter/Glass$Look;
 
@@ -1171,22 +1181,24 @@
 
     iget-object v2, p0, Ldev/flexy/controlcenter/ToggleModule;->colorLook:Ldev/flexy/controlcenter/Glass$Look;
 
-    iget v3, p0, Ldev/flexy/controlcenter/ToggleModule;->stateT:F
+    invoke-virtual {v0, v1, v2, v3}, Ldev/flexy/controlcenter/Glass$Look;->lerp(Ldev/flexy/controlcenter/Glass$Look;Ldev/flexy/controlcenter/Glass$Look;F)Ldev/flexy/controlcenter/Glass$Look;
+
+    move-result-object v0
+
+    return-object v0
+
+    :cond_plain
+    iget-object v0, p0, Ldev/flexy/controlcenter/ToggleModule;->mixed:Ldev/flexy/controlcenter/Glass$Look;
+
+    sget-object v1, Ldev/flexy/controlcenter/CCView;->LOOK_MODULE:Ldev/flexy/controlcenter/Glass$Look;
+
+    sget-object v2, Ldev/flexy/controlcenter/CCView;->LOOK_SELECTED:Ldev/flexy/controlcenter/Glass$Look;
 
     invoke-virtual {v0, v1, v2, v3}, Ldev/flexy/controlcenter/Glass$Look;->lerp(Ldev/flexy/controlcenter/Glass$Look;Ldev/flexy/controlcenter/Glass$Look;F)Ldev/flexy/controlcenter/Glass$Look;
 
     move-result-object v0
 
-    .line 89
-    :goto_10
     return-object v0
-
-    :cond_11
-    invoke-super {p0, p1}, Ldev/flexy/controlcenter/Module;->look(Ldev/flexy/controlcenter/CCView;)Ldev/flexy/controlcenter/Glass$Look;
-
-    move-result-object v0
-
-    goto :goto_10
 .end method
 
 .method onHold(Ldev/flexy/controlcenter/Fn$ModuleAction;)Ldev/flexy/controlcenter/ToggleModule;
@@ -1237,6 +1249,9 @@
     .registers 5
 
     .prologue
+    # 3.60: the state change that follows gets the caption (TileAnim, Caption)
+    invoke-static {p0}, Ldev/flexy/controlcenter/TileAnim;->tapped(Ldev/flexy/controlcenter/ToggleModule;)V
+
     .line 247
     :try_start_0
     iget-object v0, p0, Ldev/flexy/controlcenter/ToggleModule;->tap:Ldev/flexy/controlcenter/Fn$ModuleAction;
