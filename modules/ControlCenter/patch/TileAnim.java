@@ -27,6 +27,9 @@ import java.util.WeakHashMap;
  *
  * Screen recording: while it records, the dot fades to pink and back once a second (the recorded curve).
  *
+ * 3.62: a held tile lightens (off: 36 → 86 of 255), the state glyphs cross over without shrinking, and the
+ * orientation lock turns its arrow ring and snaps its lock.
+ *
  * The caption at the top ("Тёмный режим: выкл.") is Caption.
  */
 final class TileAnim {
@@ -57,6 +60,18 @@ final class TileAnim {
         0.160f, 0.097f, 0.070f, 0.039f};
     private static final float PULSE_WHITE = 0.46f;
     private static final float DOT_R = 6.0f;
+
+    private static final float PRESS_WHITE = 0.2f;
+
+    /** The orientation lock symbol's ink box (Glyphs.controlInk) and its lock layer inside it (Glyphs' SF layer). */
+    private static final float LOCK_INK_W = 36.49f;
+    private static final float LOCK_INK_H = 32.59f;
+    private static final float LOCK_L = 0.275f - 0.5f;
+    private static final float LOCK_R = 0.64f - 0.5f;
+    private static final float LOCK_T = 0.22f - 0.5f;
+    private static final float LOCK_B = 0.765f - 0.5f;
+    private static final float LOCK_SQUEEZE = 0.14f;
+    private static final float LOCK_SQUEEZE_S = 0.3f;
 
     private static final class St {
         boolean on;
@@ -258,6 +273,11 @@ final class TileAnim {
             return;
         }
         try {
+            lighten(c, m);
+            if ("rotation".equals(off) && "rotation.locked".equals(onGlyph)) {
+                rotationLock(c, off, onGlyph, x, y, size, color, alpha, t, m);
+                return;
+            }
             if ("darkmode".equals(off)) {
                 St s = STATES.get(m);
                 float rot = s == null ? t : s.rot;
@@ -267,7 +287,7 @@ final class TileAnim {
                 c.restoreToCount(save);
                 return;
             }
-            ToggleModule.drawStates(c, off, onGlyph, x, y, size, color, alpha, t);
+            crossfade(c, off, onGlyph, x, y, size, color, alpha, t);
             if ("record.on".equals(onGlyph) && m.active()) {
                 St s = STATES.get(m);
                 if (s != null && s.bg >= 0.999f) {
@@ -286,6 +306,80 @@ final class TileAnim {
             XLog.e("tile glyph", th);
             ToggleModule.drawStates(c, off, onGlyph, x, y, size, color, alpha, t);
         }
+    }
+
+    /**
+     * While a round tile is held, it lightens: on the iPad the off fill goes from 36 to 86 (of 255) at the
+     * full press, about a fifth of white over the glass; nothing shows on a white (on) fill.
+     */
+    private static void lighten(Canvas c, ToggleModule m) {
+        Glass.Press p = m.press;
+        if (!p.bounce) {
+            return;
+        }
+        St s = STATES.get(m);
+        float bg = s == null ? m.stateT : s.bg;
+        float a = PRESS_WHITE * clamp(p.progress.value) * (1.0f - clamp(bg));
+        if (a < 0.003f) {
+            return;
+        }
+        DOT.setColor(Style.alpha(-1, a));
+        float r = Math.min(m.bounds.width(), m.bounds.height()) / 2.0f;
+        c.drawCircle(m.bounds.centerX(), m.bounds.centerY(), r, DOT);
+    }
+
+    /** The state glyphs cross over in place: on the iPad neither changes size when the state flips. */
+    private static void crossfade(Canvas c, String off, String onGlyph, float x, float y, float size, int color,
+            float alpha, float t) {
+        String a = off == null ? onGlyph : off;
+        String b = onGlyph == null ? a : onGlyph;
+        if (b == null) {
+            return;
+        }
+        if (b.equals(a) || t <= 0.0f || t >= 1.0f) {
+            Glyphs.drawControl(c, t >= 0.5f ? b : a, x, y, size, Style.alpha(color, alpha));
+            return;
+        }
+        Glyphs.drawControl(c, a, x, y, size, Style.alpha(color, alpha * (1.0f - t)));
+        Glyphs.drawControl(c, b, x, y, size, Style.alpha(color, alpha * t));
+    }
+
+    /**
+     * Orientation lock: the glyph comes apart into its two layers (the same split the symbol's colors use).
+     * The arrow ring turns a full round on the dark mode spring, clockwise when it locks and back when it
+     * unlocks; the lock in the middle closes (or opens) its shackle with a short squeeze.
+     */
+    private static void rotationLock(Canvas c, String off, String onGlyph, float x, float y, float size,
+            int color, float alpha, float t, ToggleModule m) {
+        St s = STATES.get(m);
+        float rot = s == null ? t : s.rot;
+        float e = s == null || s.flipNs == 0L ? -1.0f : (now() - s.flipNs) / 1.0e9f;
+        float w = LOCK_INK_W * size;
+        float h = LOCK_INK_H * size;
+        float l = x + LOCK_L * w;
+        float r = x + LOCK_R * w;
+        float top = y + LOCK_T * h;
+        float bottom = y + LOCK_B * h;
+        float px = (l + r) / 2.0f;
+        float py = (top + bottom) / 2.0f;
+        int ring = Style.alpha(color, alpha);
+        int save = c.save();
+        c.clipOutRect(l, top, r, bottom);
+        float deg = 360.0f * rot;
+        if (deg != 0.0f && deg != 360.0f) {
+            c.rotate(deg, px, py);
+            c.clipOutRect(l, top, r, bottom);
+        }
+        Glyphs.drawControl(c, t >= 0.5f ? onGlyph : off, x, y, size, ring);
+        c.restoreToCount(save);
+        save = c.save();
+        c.clipRect(l, top, r, bottom);
+        if (e >= 0.0f && e < LOCK_SQUEEZE_S) {
+            float k = 1.0f - LOCK_SQUEEZE * (float) Math.sin(Math.PI * e / LOCK_SQUEEZE_S);
+            c.scale(k, k, px, bottom);
+        }
+        crossfade(c, off, onGlyph, x, y, size, color, alpha, t);
+        c.restoreToCount(save);
     }
 
     private static float pulse(float t) {

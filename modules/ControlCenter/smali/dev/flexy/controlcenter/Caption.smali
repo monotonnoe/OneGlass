@@ -309,7 +309,7 @@
 
     sput-wide p0, Ldev/flexy/controlcenter/Caption;->lastDraw:J
     :try_end_15
-    .catchall {:try_start_3 .. :try_end_15} :catchall_9e
+    .catchall {:try_start_3 .. :try_end_15} :catchall_a1
 
     .line 200
     monitor-exit v0
@@ -327,7 +327,7 @@
     .line 204
     sget v3, Ldev/flexy/controlcenter/Caption;->phase:I
     :try_end_1e
-    .catchall {:try_start_17 .. :try_end_1e} :catchall_9e
+    .catchall {:try_start_17 .. :try_end_1e} :catchall_a1
 
     if-nez v3, :cond_22
 
@@ -374,9 +374,9 @@
     .line 210
     sget-boolean p3, Ldev/flexy/controlcenter/Caption;->land:Z
 
-    if-nez p3, :cond_9c
+    if-nez p3, :cond_9f
 
-    if-eqz v4, :cond_9c
+    if-eqz v4, :cond_9f
 
     const p3, 0x3b83126f    # 0.004f
 
@@ -384,7 +384,7 @@
 
     if-gez p3, :cond_4b
 
-    goto :goto_9c
+    goto :goto_9f
 
     .line 213
     :cond_4b
@@ -459,24 +459,26 @@
 
     sub-float v5, p2, v1
 
-    .line 222
+    .line 223
     invoke-virtual {p0}, Ldev/flexy/controlcenter/CCView;->statusRowY()F
 
     move-result p2
 
-    const/high16 p3, 0x41ac0000    # 21.5f
+    invoke-virtual {p0}, Ldev/flexy/controlcenter/CCView;->gridShift()F
+
+    move-result p3
 
     mul-float/2addr p3, p1
 
     add-float/2addr p2, p3
 
-    const/high16 p3, 0x40a00000    # 5.0f
+    const p3, 0x40a33333    # 5.1f
 
     mul-float/2addr p1, p3
 
     add-float v6, p2, p1
 
-    .line 223
+    .line 224
     const/16 v8, 0x1f4
 
     const/4 v11, 0x1
@@ -486,42 +488,42 @@
     move-object v2, p0
 
     invoke-virtual/range {v2 .. v11}, Ldev/flexy/controlcenter/CCView;->drawText(Landroid/graphics/Canvas;Ljava/lang/CharSequence;FFFIIFZ)F
-    :try_end_9b
-    .catchall {:try_start_22 .. :try_end_9b} :catchall_9e
+    :try_end_9e
+    .catchall {:try_start_22 .. :try_end_9e} :catchall_a1
 
-    .line 227
-    goto :goto_a7
+    .line 228
+    goto :goto_aa
 
     .line 211
-    :cond_9c
-    :goto_9c
+    :cond_9f
+    :goto_9f
     monitor-exit v0
 
     return-void
 
-    .line 224
-    :catchall_9e
+    .line 225
+    :catchall_a1
     move-exception p0
 
-    .line 225
-    :try_start_9f
+    .line 226
+    :try_start_a2
     const-string p1, "caption"
 
     invoke-static {p1, p0}, Ldev/flexy/controlcenter/XLog;->e(Ljava/lang/String;Ljava/lang/Throwable;)V
 
-    .line 226
+    .line 227
     invoke-static {}, Ldev/flexy/controlcenter/Caption;->reset()V
-    :try_end_a7
-    .catchall {:try_start_9f .. :try_end_a7} :catchall_a9
+    :try_end_aa
+    .catchall {:try_start_a2 .. :try_end_aa} :catchall_ac
 
-    .line 228
-    :goto_a7
+    .line 229
+    :goto_aa
     monitor-exit v0
 
     return-void
 
     .line 195
-    :catchall_a9
+    :catchall_ac
     move-exception p0
 
     monitor-exit v0

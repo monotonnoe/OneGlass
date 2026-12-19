@@ -219,7 +219,8 @@ final class Caption {
             TextPaint p = v.text(SIZE, WEIGHT, color);
             float w = Math.min(max, p.measureText(s));
             float x = (left + right) / 2.0f - w / 2.0f;
-            float y = v.statusRowY() + 21.5f * pt + 5.0f * pt;
+            // centered on the status row's last line, just above the grid (where the header was)
+            float y = v.statusRowY() + v.gridShift() * pt + 5.1f * pt;
             v.drawText(cc, s, x, y, SIZE, WEIGHT, color, max, true);
         } catch (Throwable th) {
             XLog.e("caption", th);

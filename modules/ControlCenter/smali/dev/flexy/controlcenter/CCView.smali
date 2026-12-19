@@ -13102,6 +13102,10 @@
         }
     .end annotation
 
+    # 3.62: no liquid joining between modules
+    return-void
+
+
     .prologue
     .line 4640
     iget v0, p0, Ldev/flexy/controlcenter/CCView;->groupsUsed:I
