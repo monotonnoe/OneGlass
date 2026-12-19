@@ -25,7 +25,10 @@ import com.owegv.glass.GlassParams;
  * backdrop input are set per draw, which gives each draw its own native shader instance.
  */
 final class OwegvGlass {
-    static final int OFF = 0, LIQUID = 1, CLEAR = 2, FROSTED = 3, DARK = 4;
+    /** IOS: the SDK shader with the module's own (iPad-measured) glass values. */
+    static final int OFF = 0, IOS = 1, LIQUID = 2, CLEAR = 3, FROSTED = 4, DARK = 5;
+    /** CCView's scrim (0x61000000) over the raw edge snapshot in the system blur mode. */
+    private static final float SCRIM = 1f - 0x61 / 255f;
 
     private static RuntimeShader shader;
     private static boolean broken;
@@ -130,7 +133,7 @@ final class OwegvGlass {
         float w = r.width(), h = r.height();
         float min = Math.min(w, h);
         float rad = Math.max(0f, Math.min(radius, min * 0.5f));
-        GlassParams p = params(rad, min, alpha, g, press);
+        GlassParams p = params(rad, min, alpha, g, look, press);
 
         if (shader == null) shader = com.owegv.glass.Glass.createRuntimeShader(r, p);
         else com.owegv.glass.Glass.updateShader(shader, r, p);
@@ -153,9 +156,50 @@ final class OwegvGlass {
         c.drawRoundRect(r, rad, rad, FILL);
     }
 
-    private static GlassParams params(float rad, float min, float alpha, Glass g, Glass.Press press) {
+    private static GlassParams params(float rad, float min, float alpha, Glass g, Glass.Look look,
+                                      Glass.Press press) {
+        float deg = (float) Math.toDegrees(Math.atan2(g.lightY, g.lightX));
+        if (!(deg == deg)) deg = 270f;
+        float pressed = press != null && press.progress != null ? clamp(press.progress.value, 0f, 1f) : 0f;
+        float dim = g.mode == 1 ? SCRIM : 1f;
+        float half = min * 0.5f;
+        float pt = g.pt > 0f ? g.pt : 1f;
+        int preset = Owegv.preset;
+
+        if (preset == IOS || look == null) {
+            // the stock look: a thin refracting rim, no extra tint, the backdrop's own blur
+            Glass.Look l = look;
+            float thick = l != null ? Math.min(l.refractionHeight * pt, l.heightShare * half) : 6f * pt;
+            float refr = l != null ? Math.min(l.refractionAmount * pt, l.amountShare * half) : 0.3f * half;
+            int tint = l != null ? l.tint : 0;
+            float gain = l != null ? l.gain : 1f;
+            GlassParams.Builder b = GlassParams.builder()
+                    .radius(rad)
+                    .thickness(Math.max(0f, thick))
+                    .refraction(Math.max(0f, refr))
+                    .refractionCurve(2f)
+                    .blur(2f)
+                    .blurMix(1f)
+                    .blurEdge(0f)
+                    .tint(tint)
+                    .tintMix((tint >>> 24) != 0 ? 0.75f : 0f)
+                    .saturation(clamp(l != null ? l.saturation : 1.2f, 0f, 3f))
+                    .contrast(clamp(l != null ? l.contrast : 1f, 0f, 3f))
+                    .brightness(clamp(gain * dim * (1f + 0.12f * pressed), 0f, 3f))
+                    .opacity(clamp(alpha, 0f, 1f))
+                    .lightAngle(deg)
+                    .highlightWidth(Math.max(1f, (l != null ? l.rimWidth : 0.67f) * pt * 2f))
+                    .highlightStrength(clamp((l != null ? l.rimAlpha : 0.6f) * 0.5f, 0f, 2f))
+                    .highlightFalloff(clamp(l != null ? l.rimFalloff : 3.5f, 0.05f, 10f))
+                    .shadowWidth(Math.max(0f, (l != null ? l.innerRadius : 0f) * pt))
+                    .shadowStrength(clamp(l != null ? l.innerAlpha : 0f, 0f, 2f))
+                    .borderWidth(Math.max(0f, (l != null ? l.ringWidth : 1f) * pt * 0.5f))
+                    .borderStrength(clamp(l != null ? l.ringAlpha : 0.35f, 0f, 1f));
+            return b.build();
+        }
+
         GlassParams base;
-        switch (Owegv.preset) {
+        switch (preset) {
             case CLEAR:
                 base = GlassParams.clear(rad);
                 break;
@@ -169,16 +213,18 @@ final class OwegvGlass {
                 base = GlassParams.liquid(rad);
                 break;
         }
-        float deg = (float) Math.toDegrees(Math.atan2(g.lightY, g.lightX));
-        if (!(deg == deg)) deg = 270f;
-        float pressed = press != null && press.progress != null ? Math.max(0f, Math.min(1f, press.progress.value)) : 0f;
-        GlassParams.Builder b = base.toBuilder()
+        // the presets are made for big panels: keep the refracting rim a rim on small buttons
+        return base.toBuilder()
                 .radius(rad)
-                .thickness(Math.min(base.thickness, min * 0.5f))
-                .refraction(Math.min(base.refraction, min * 0.35f))
-                .opacity(Math.max(0f, Math.min(1f, alpha * base.opacity)))
-                .lightAngle(deg);
-        if (pressed > 0f) b.brightness(base.brightness * (1f + 0.12f * pressed));
-        return b.build();
+                .thickness(Math.min(base.thickness, min * 0.25f))
+                .refraction(Math.min(base.refraction, min * 0.15f))
+                .brightness(clamp(base.brightness * dim * (1f + 0.12f * pressed), 0f, 3f))
+                .opacity(clamp(alpha * base.opacity, 0f, 1f))
+                .lightAngle(deg)
+                .build();
+    }
+
+    private static float clamp(float v, float lo, float hi) {
+        return v != v ? lo : Math.max(lo, Math.min(hi, v));
     }
 }

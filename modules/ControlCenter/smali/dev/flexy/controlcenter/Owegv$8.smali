@@ -32,7 +32,7 @@
         }
     .end annotation
 
-    .line 402
+    .line 403
     iput-object p1, p0, Ldev/flexy/controlcenter/Owegv$8;->val$a:Landroid/app/Activity;
 
     iput-object p2, p0, Ldev/flexy/controlcenter/Owegv$8;->val$line:Landroid/widget/TextView;
@@ -47,7 +47,7 @@
 .method public onClick(Landroid/content/DialogInterface;I)V
     .registers 6
 
-    .line 405
+    .line 406
     iget-object v0, p0, Ldev/flexy/controlcenter/Owegv$8;->val$a:Landroid/app/Activity;
 
     const-string v1, "controlcenter"
@@ -70,7 +70,7 @@
 
     invoke-interface {p2}, Landroid/content/SharedPreferences$Editor;->apply()V
 
-    .line 406
+    .line 407
     iget-object p2, p0, Ldev/flexy/controlcenter/Owegv$8;->val$line:Landroid/widget/TextView;
 
     iget-object v0, p0, Ldev/flexy/controlcenter/Owegv$8;->val$a:Landroid/app/Activity;
@@ -82,15 +82,15 @@
 
     invoke-virtual {p2, v0}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
-    .line 407
+    .line 408
     iget-object p2, p0, Ldev/flexy/controlcenter/Owegv$8;->val$a:Landroid/app/Activity;
 
     # invokes: Ldev/flexy/controlcenter/Owegv;->notifySystemUi(Landroid/content/Context;)V
     invoke-static {p2}, Ldev/flexy/controlcenter/Owegv;->access$400(Landroid/content/Context;)V
 
-    .line 408
+    .line 409
     invoke-interface {p1}, Landroid/content/DialogInterface;->dismiss()V
 
-    .line 409
+    .line 410
     return-void
 .end method

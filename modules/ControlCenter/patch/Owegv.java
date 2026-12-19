@@ -72,7 +72,7 @@ final class Owegv {
             b.putString(K_LICENSE, sp.getString(K_LICENSE, ""));
             b.putString(K_REQUEST_CODE, sp.getString(K_REQUEST_CODE, ""));
             b.putString(K_STATUS, sp.getString(K_STATUS, ""));
-            b.putInt(K_PRESET, sp.getInt(K_PRESET, OwegvGlass.LIQUID));
+            b.putInt(K_PRESET, sp.getInt(K_PRESET, OwegvGlass.IOS));
             return b;
         }
         if (PUT.equals(method) && extras != null) {
@@ -101,7 +101,7 @@ final class Owegv {
 
     private static Handler worker;
     /** Glass style used by OwegvGlass in System UI (OwegvGlass.OFF .. DARK). */
-    static volatile int preset = OwegvGlass.LIQUID;
+    static volatile int preset = OwegvGlass.IOS;
     private static String loaded;
 
     /** Called with every Control Center install; sets itself up once. */
@@ -143,7 +143,7 @@ final class Owegv {
         String license = b.getString(K_LICENSE, "").trim();
         String requestCode = b.getString(K_REQUEST_CODE, "");
         String status = b.getString(K_STATUS, "");
-        preset = b.getInt(K_PRESET, OwegvGlass.LIQUID);
+        preset = b.getInt(K_PRESET, OwegvGlass.IOS);
         Bundle out = new Bundle();
 
         if (code.length() > 0 && !code.equals(requestCode)) {
@@ -381,10 +381,10 @@ final class Owegv {
         d.show();
     }
 
-    private static final String[] STYLES = {"Liquid", "Clear", "Frosted", "Dark"};
+    private static final String[] STYLES = {"iOS", "Liquid", "Clear", "Frosted", "Dark"};
 
     private static String styleName(Context c) {
-        int p = c.getSharedPreferences(PREFS, 0).getInt(K_PRESET, OwegvGlass.LIQUID);
+        int p = c.getSharedPreferences(PREFS, 0).getInt(K_PRESET, OwegvGlass.IOS);
         if (p <= OwegvGlass.OFF || p > STYLES.length) return tr("Выкл. (штатное стекло)", "Off (stock glass)");
         return STYLES[p - 1];
     }
@@ -394,8 +394,9 @@ final class Owegv {
     }
 
     private static void chooseStyle(final Activity a, final TextView line) {
-        String[] items = {tr("Выкл. (штатное стекло)", "Off (stock glass)"), STYLES[0], STYLES[1], STYLES[2], STYLES[3]};
-        int cur = a.getSharedPreferences(PREFS, 0).getInt(K_PRESET, OwegvGlass.LIQUID);
+        String[] items = {tr("Выкл. (штатное стекло)", "Off (stock glass)"),
+                tr("iOS (параметры модуля)", "iOS (module values)"), STYLES[1], STYLES[2], STYLES[3], STYLES[4]};
+        int cur = a.getSharedPreferences(PREFS, 0).getInt(K_PRESET, OwegvGlass.IOS);
         new AlertDialog.Builder(a)
                 .setTitle(tr("Стекло Owegv", "Owegv glass"))
                 .setSingleChoiceItems(items, Math.max(0, Math.min(items.length - 1, cur)),
