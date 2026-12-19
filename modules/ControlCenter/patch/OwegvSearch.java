@@ -6,7 +6,6 @@ import android.graphics.RecordingCanvas;
 import android.graphics.RectF;
 import android.graphics.RenderEffect;
 import android.graphics.RenderNode;
-import android.graphics.Shader;
 import android.graphics.RuntimeShader;
 
 import com.owegv.glass.Glass;
@@ -22,7 +21,7 @@ import com.owegv.glass.GlassParams;
  * "off" or after any error the stock blurred capsule draws as before.
  */
 final class OwegvSearch {
-    /** IOS: the stock search field values (blur, ground, veil), only the refraction from the SDK. */
+    /** IOS (shown as "Owegv"): the SDK owner's own example settings from the integration guide. */
     static final int OFF = 0, IOS = 1, LIQUID = 2, CLEAR = 3, FROSTED = 4, DARK = 5;
 
     private static final RenderNode NODE = new RenderNode("owegv-search");
@@ -31,8 +30,6 @@ final class OwegvSearch {
     private static RuntimeShader shader;
     private static boolean broken;
     private static boolean drew;
-    private static RenderEffect frost;
-    private static float frostPx = -1f;
 
     /** True when the last capsule() was drawn by the SDK (EditGallery skips its own rim). */
     static boolean drew() {
@@ -52,8 +49,7 @@ final class OwegvSearch {
             GlassParams p = params(rad, r.width(), r.height(), blurPx, veil);
 
             // the node covers the field plus room for the refracted and blurred samples
-            boolean stockBlur = Owegv.preset == IOS && blurPx > 0f;
-            float m = p.refraction + p.blur * 2f + p.thickness * 0.25f + 4f + (stockBlur ? blurPx * 2f : 0f);
+            float m = p.refraction + p.blur * 2f + p.thickness * 0.25f + 4f;
             int left = (int) Math.floor(Math.max(0f, r.left - m));
             int top = (int) Math.floor(Math.max(0f, r.top - m));
             int right = (int) Math.ceil(Math.min(Math.max(1, w), r.right + m));
@@ -74,15 +70,6 @@ final class OwegvSearch {
                 NODE.endRecording();
             }
             RenderEffect glass = Glass.createEffect(shader);
-            if (stockBlur) {
-                // the stock field's 17 pt frost first, then the SDK glass over the frosted list:
-                // what scrolls under the field stays a soft blur, not readable doubled text
-                if (frost == null || frostPx != blurPx) {
-                    frost = RenderEffect.createBlurEffect(blurPx, blurPx, Shader.TileMode.CLAMP);
-                    frostPx = blurPx;
-                }
-                glass = RenderEffect.createChainEffect(glass, frost);
-            }
             NODE.setRenderEffect(glass);
 
             int save = c.save();
@@ -105,59 +92,47 @@ final class OwegvSearch {
     }
 
     private static GlassParams params(float rad, float w, float h, float blurPx, int veil) {
-        float min = Math.min(w, h);
-        float pt = blurPx / 17f; // GalleryGlass gets 17 pt of blur
         if (Owegv.preset == IOS) {
-            // everything from the SDK, with the stock field's values: its 17 pt blur, its grey
-            // veil as the glass colour, its 0.68 pt outline as the border, the lit top rim
-            // as the highlight; plus the SDK refraction and inner shadow
-            return GlassParams.builder()
+            // exactly the SDK owner's example ("Настройка внешнего вида" in the integration
+            // guide); only the corners are the field's own capsule radius
+            return GlassParams.liquid(rad).toBuilder()
                     .radius(rad)
-                    .thickness(min * 0.3f)
-                    .refraction(min * 0.14f)
-                    .refractionCurve(1.6f)
-                    .blur(2f)
-                    .blurMix(1f)
-                    .blurEdge(0.3f)
-                    .tint(veil != 0 ? veil : 0x66616161)
-                    .tintMix(0.6f)
-                    .saturation(1f)
-                    .brightness(1f)
+                    .thickness(42f)
+                    .refraction(22f)
+                    .refractionCurve(1f)
+                    .blur(10f)
+                    .blurMix(0.85f)
+                    .blurEdge(0.6f)
+                    .tint(0x331A2130)
+                    .tintMix(0.55f)
+                    .saturation(1.15f)
+                    .brightness(1.05f)
                     .contrast(1f)
-                    .opacity(1f)
+                    .opacity(0.95f)
                     .lightAngle(270f)
-                    .highlightWidth(Math.max(1f, 3f * pt))
+                    .highlightWidth(16f)
                     .highlightStrength(0.3f)
                     .highlightFalloff(2.6f)
                     .highlightColor(0xFFFFFFFF)
-                    .shadowWidth(Math.max(1f, 6f * pt))
+                    .shadowWidth(16f)
                     .shadowStrength(0.16f)
                     .shadowFalloff(2.2f)
                     .shadowColor(0xFF000000)
-                    .borderWidth(Math.max(1f, 0.68f * pt))
+                    .borderWidth(2f)
                     .borderStrength(0.35f)
                     .borderColors(0xFFFFFFFF, 0xFF737373)
                     .build();
         }
-        GlassParams base;
+        // the SDK presets as they come, only the corners are the field's
         switch (Owegv.preset) {
             case CLEAR:
-                base = GlassParams.clear(rad);
-                break;
+                return GlassParams.clear(rad);
             case FROSTED:
-                base = GlassParams.frosted(rad);
-                break;
+                return GlassParams.frosted(rad);
             case DARK:
-                base = GlassParams.dark(rad, android.content.res.Resources.getSystem().getDisplayMetrics().density);
-                break;
+                return GlassParams.dark(rad, android.content.res.Resources.getSystem().getDisplayMetrics().density);
             default:
-                base = GlassParams.liquid(rad);
-                break;
+                return GlassParams.liquid(rad);
         }
-        return base.toBuilder()
-                .radius(rad)
-                .thickness(Math.min(base.thickness, min * 0.3f))
-                .refraction(Math.min(base.refraction, min * 0.2f))
-                .build();
     }
 }

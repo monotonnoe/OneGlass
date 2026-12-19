@@ -382,7 +382,7 @@ final class Owegv {
         d.show();
     }
 
-    private static final String[] STYLES = {"iOS", "Liquid", "Clear", "Frosted", "Dark"};
+    private static final String[] STYLES = {"Owegv", "Liquid", "Clear", "Frosted", "Dark"};
 
     private static String styleName(Context c) {
         int p = c.getSharedPreferences(PREFS, 0).getInt(K_PRESET, OwegvSearch.IOS);
@@ -397,7 +397,7 @@ final class Owegv {
 
     private static void chooseStyle(final Activity a, final TextView line) {
         String[] items = {tr("Выкл. (штатное стекло)", "Off (stock glass)"),
-                tr("iOS (значения строки поиска)", "iOS (search field values)"), STYLES[1], STYLES[2], STYLES[3], STYLES[4]};
+                tr("Как у Owegv (пример из инструкции)", "As Owegv (guide example)"), STYLES[1], STYLES[2], STYLES[3], STYLES[4]};
         int cur = a.getSharedPreferences(PREFS, 0).getInt(K_PRESET, OwegvSearch.IOS);
         new AlertDialog.Builder(a)
                 .setTitle(tr("Стекло строки поиска", "Search field glass"))
