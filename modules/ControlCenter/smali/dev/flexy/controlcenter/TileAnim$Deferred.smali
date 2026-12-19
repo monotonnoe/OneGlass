@@ -31,22 +31,22 @@
 .method constructor <init>(Ldev/flexy/controlcenter/ToggleModule;Ldev/flexy/controlcenter/CCView;Ljava/lang/String;Ldev/flexy/controlcenter/Fn$ModuleAction;)V
     .registers 5
 
-    .line 125
+    .line 163
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    .line 126
+    .line 164
     iput-object p1, p0, Ldev/flexy/controlcenter/TileAnim$Deferred;->m:Ldev/flexy/controlcenter/ToggleModule;
 
-    .line 127
+    .line 165
     iput-object p2, p0, Ldev/flexy/controlcenter/TileAnim$Deferred;->v:Ldev/flexy/controlcenter/CCView;
 
-    .line 128
+    .line 166
     iput-object p3, p0, Ldev/flexy/controlcenter/TileAnim$Deferred;->part:Ljava/lang/String;
 
-    .line 129
+    .line 167
     iput-object p4, p0, Ldev/flexy/controlcenter/TileAnim$Deferred;->action:Ldev/flexy/controlcenter/Fn$ModuleAction;
 
-    .line 130
+    .line 168
     return-void
 .end method
 
@@ -55,7 +55,7 @@
 .method public run()V
     .registers 5
 
-    .line 134
+    .line 172
     # getter for: Ldev/flexy/controlcenter/TileAnim;->STATES:Ljava/util/WeakHashMap;
     invoke-static {}, Ldev/flexy/controlcenter/TileAnim;->access$000()Ljava/util/WeakHashMap;
 
@@ -69,19 +69,19 @@
 
     check-cast v0, Ldev/flexy/controlcenter/TileAnim$St;
 
-    .line 135
+    .line 173
     if-eqz v0, :cond_1b
 
     iget-object v1, v0, Ldev/flexy/controlcenter/TileAnim$St;->pending:Ldev/flexy/controlcenter/TileAnim$Deferred;
 
     if-ne v1, p0, :cond_1b
 
-    .line 136
+    .line 174
     const/4 v1, 0x0
 
     iput-object v1, v0, Ldev/flexy/controlcenter/TileAnim$St;->pending:Ldev/flexy/controlcenter/TileAnim$Deferred;
 
-    .line 138
+    .line 176
     # invokes: Ldev/flexy/controlcenter/TileAnim;->now()J
     invoke-static {}, Ldev/flexy/controlcenter/TileAnim;->access$100()J
 
@@ -89,7 +89,7 @@
 
     iput-wide v1, v0, Ldev/flexy/controlcenter/TileAnim$St;->wantNs:J
 
-    .line 141
+    .line 179
     :cond_1b
     :try_start_1b
     iget-object v0, p0, Ldev/flexy/controlcenter/TileAnim$Deferred;->action:Ldev/flexy/controlcenter/Fn$ModuleAction;
@@ -104,24 +104,24 @@
     :try_end_26
     .catchall {:try_start_1b .. :try_end_26} :catchall_27
 
-    .line 144
+    .line 182
     goto :goto_2d
 
-    .line 142
+    .line 180
     :catchall_27
     move-exception v0
 
-    .line 143
+    .line 181
     const-string v1, "tile deferred tap"
 
     invoke-static {v1, v0}, Ldev/flexy/controlcenter/XLog;->e(Ljava/lang/String;Ljava/lang/Throwable;)V
 
-    .line 145
+    .line 183
     :goto_2d
     iget-object v0, p0, Ldev/flexy/controlcenter/TileAnim$Deferred;->v:Ldev/flexy/controlcenter/CCView;
 
     invoke-virtual {v0}, Ldev/flexy/controlcenter/CCView;->invalidate()V
 
-    .line 146
+    .line 184
     return-void
 .end method

@@ -4543,3 +4543,12 @@
 
     goto :goto_6
 .end method
+
+# 3.67: the ink box of the last layered symbol drawn (TileAnim: the slash of bell.slash)
+.method static lastInk()Landroid/graphics/RectF;
+    .registers 1
+
+    sget-object v0, Ldev/flexy/controlcenter/Symbols;->LAST_INK:Landroid/graphics/RectF;
+
+    return-object v0
+.end method

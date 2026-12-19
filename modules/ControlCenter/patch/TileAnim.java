@@ -95,8 +95,46 @@ final class TileAnim {
     private static final float LOCK_R = 0.64f - 0.5f;
     private static final float LOCK_T = 0.22f - 0.5f;
     private static final float LOCK_B = 0.765f - 0.5f;
-    private static final float LOCK_SQUEEZE = 0.14f;
-    private static final float LOCK_SQUEEZE_S = 0.3f;
+
+    /** The bell's ink (Glyphs.controlInk): it swings from the middle of its top edge. */
+    private static final float BELL_INK_H = 28.67f;
+    /** bell.slash's ink, and its slash in it (from the iPad: ends, half width and the cut around it, of the width). */
+    private static final float SLASH_INK_W = 26.83f;
+    private static final float SLASH_INK_H = 28.67f;
+    private static final float SLASH_AX = 0.051f - 0.5f;
+    private static final float SLASH_AY = 0.043f - 0.5f;
+    private static final float SLASH_BX = 0.949f - 0.5f;
+    private static final float SLASH_BY = 0.957f - 0.5f;
+    private static final float SLASH_R = 0.043f;
+    private static final float SLASH_CUT = 0.096f;
+    private static final float SLASH_BAND = 0.07f;
+
+    private static final int PLAIN = 0;
+    private static final int BELL = 1;
+    private static final int LOCK = 2;
+
+    /*
+     * 3.67: the silent mode and orientation lock tiles, frame by frame from the iPad recording 15:34:57 (60 fps;
+     * one value per frame, read in between). Angles in degrees, clockwise.
+     *
+     * BELL_RING: sound back on: the bell rings, from the release (it is white on the still white tile for the
+     * first 11 frames, so that part is drawn in). BELL_NUDGE: silenced: the bell swings back once while the
+     * slash draws in (SLASH_DRAW, its length), from the moment the tile starts to fill.
+     * BG_ON / BG_OFF: the fill (0 off .. 1 on), BG_OFF from the release: the tile stays white for 10 frames.
+     * GLYPH_OFF: the symbol's color turning to the off one. LOCK_TILT_*: the lock's tilt. RING_TURN: unlocked,
+     * the arrow ring makes a full turn; RING_ALPHA / RING_TINT: its opacity and how much of the red is left.
+     */
+    private static final float[] BELL_RING = {0.00f, 0.00f, 0.00f, 0.00f, 0.00f, 0.00f, 4.15f, 8.06f, 11.53f, 14.33f, 16.33f, 17.42f, 16.50f, 12.00f, 3.50f, -6.25f, -15.00f, -21.00f, -23.00f, -21.25f, -16.50f, -9.50f, -1.75f, 4.75f, 8.75f, 10.00f, 8.75f, 5.75f, 1.75f, -2.50f, -6.00f, -7.75f, -7.75f, -6.50f, -4.25f, -1.25f, 1.75f, 4.00f, 5.00f, 4.75f, 3.50f, 1.50f, -0.50f, -2.25f, -3.25f, -3.75f, -3.50f, -2.50f, -1.00f, 0.50f, 1.25f, 2.00f, 2.50f, 2.00f, 1.50f, 1.00f, 0.00f, -0.75f, -1.25f, -1.50f, -1.50f, -1.00f, -0.50f, -0.25f, 0.25f, 0.50f, 0.75f, 1.00f, 0.75f, 0.50f, 0.50f, 0.00f, -0.50f, -0.25f, 0.00f, 0.00f, 0.00f, 0.00f};
+    private static final float[] BELL_NUDGE = {0.00f, -1.30f, -2.92f, -5.20f, -7.95f, -10.30f, -11.82f, -12.62f, -12.73f, -12.20f, -11.25f, -9.90f, -8.13f, -6.28f, -4.53f, -2.80f, -1.20f, 0.27f, 1.57f, 2.50f, 3.08f, 3.45f, 3.64f, 3.68f, 3.55f, 3.28f, 2.89f, 2.45f, 2.09f, 1.78f, 1.38f, 0.90f, 0.41f, 0.02f, -0.23f, -0.36f, -0.40f, -0.40f, -0.40f, -0.40f, -0.40f, -0.40f, -0.40f, -0.40f, -0.40f, -0.39f, -0.32f, -0.17f, 0.00f};
+    private static final float[] SLASH_DRAW = {0.000f, 0.000f, 0.062f, 0.172f, 0.286f, 0.416f, 0.564f, 0.792f, 1.000f};
+    private static final float[] BG_ON = {0.000f, 0.112f, 0.222f, 0.332f, 0.450f, 0.596f, 0.732f, 0.888f, 1.000f};
+    private static final float[] BG_OFF = {0.000f, 0.000f, 0.000f, 0.000f, 0.000f, 0.000f, 0.000f, 0.000f, 0.000f, 0.000f, 0.000f, 0.275f, 0.490f, 0.650f, 0.765f, 0.843f, 0.895f, 0.923f, 0.935f, 0.945f, 0.955f, 0.962f, 0.968f, 0.972f, 0.978f, 0.981f, 0.984f, 0.986f, 0.989f, 0.991f, 0.992f, 0.993f, 0.994f, 0.995f, 0.996f, 0.998f, 0.999f, 1.000f};
+    private static final float[] GLYPH_OFF = {0.000f, 0.265f, 0.315f, 0.490f, 0.782f, 0.972f, 1.000f};
+    private static final float[] LOCK_TILT_ON = {0.00f, 0.00f, 0.00f, 0.00f, 0.00f, 0.00f, 0.66f, 2.49f, 4.31f, 5.35f, 6.06f, 6.61f, 6.91f, 6.96f, 6.72f, 6.15f, 5.44f, 4.85f, 4.35f, 3.89f, 3.51f, 3.06f, 2.44f, 1.85f, 1.39f, 1.05f, 0.79f, 0.55f, 0.39f, 0.31f, 0.21f, 0.11f, 0.00f};
+    private static final float[] LOCK_TILT_OFF = {0.00f, -0.42f, -0.83f, -1.25f, -1.67f, -2.08f, -2.40f, -2.50f, -2.50f, -2.50f, -2.50f, -2.50f, -2.50f, -2.50f, -2.50f, -2.50f, -2.44f, -2.25f, -2.00f, -1.69f, -1.25f, -0.80f, -0.48f, -0.30f, -0.14f, 0.00f};
+    private static final float[] RING_TURN = {0.0f, 0.6f, 3.3f, 9.8f, 20.1f, 32.5f, 45.5f, 58.5f, 71.5f, 84.5f, 97.5f, 110.2f, 122.3f, 134.8f, 148.0f, 161.4f, 174.4f, 186.9f, 198.8f, 209.8f, 220.0f, 230.0f, 240.0f, 249.8f, 258.6f, 266.5f, 274.0f, 281.2f, 287.9f, 294.0f, 299.8f, 304.9f, 309.6f, 314.2f, 318.4f, 322.0f, 325.5f, 328.9f, 331.9f, 334.5f, 336.8f, 338.8f, 340.8f, 342.6f, 344.2f, 345.7f, 347.0f, 348.2f, 349.4f, 350.5f, 351.5f, 352.4f, 353.1f, 353.7f, 354.4f, 355.1f, 356.0f, 356.5f, 356.9f, 357.1f, 357.4f, 357.6f, 357.9f, 358.1f, 358.2f, 358.4f, 358.6f, 358.8f, 358.9f, 359.1f, 359.4f, 359.6f, 359.8f, 360.0f};
+    private static final float[] RING_ALPHA = {1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 0.995f, 0.985f, 0.890f, 0.735f, 0.630f, 0.565f, 0.520f, 0.490f, 0.470f, 0.450f, 0.432f, 0.417f, 0.407f, 0.403f, 0.397f, 0.391f, 0.385f, 0.379f, 0.374f, 0.371f, 0.368f, 0.365f, 0.364f, 0.363f, 0.362f, 0.360f, 0.359f, 0.358f, 0.357f, 0.356f, 0.355f};
+    private static final float[] RING_TINT = {0.000f, 0.000f, 0.000f, 0.000f, 0.000f, 0.000f, 0.000f, 0.000f, 0.000f, 0.000f, 0.000f, 0.090f, 0.245f, 0.320f, 0.325f, 0.310f, 0.275f, 0.220f, 0.185f, 0.167f, 0.143f, 0.122f, 0.108f, 0.095f, 0.085f, 0.076f, 0.069f, 0.061f, 0.054f, 0.050f, 0.050f, 0.050f, 0.047f, 0.042f, 0.036f, 0.031f, 0.025f, 0.019f, 0.014f, 0.008f, 0.003f, 0.000f};
 
     private static final class St {
         boolean on;
@@ -149,6 +187,18 @@ final class TileAnim {
     private static final WeakHashMap<Module, St> STATES = new WeakHashMap<>();
     private static final Paint DOT = new Paint(Paint.ANTI_ALIAS_FLAG);
     private static final Path PATH = new Path();
+    private static final Path PATH2 = new Path();
+    private static final Path PATH3 = new Path();
+    private static final android.graphics.Matrix MATRIX = new android.graphics.Matrix();
+    private static final android.graphics.RectF RECT = new android.graphics.RectF();
+    private static final Paint SLASH = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private static final android.graphics.Picture PICTURE = new android.graphics.Picture();
+    private static final android.graphics.RectF INK = new android.graphics.RectF();
+
+    static {
+        SLASH.setStyle(Paint.Style.STROKE);
+        SLASH.setStrokeCap(Paint.Cap.ROUND);
+    }
     private static final android.os.Handler MAIN = new android.os.Handler(android.os.Looper.getMainLooper());
     private static CCView lastView;
 
@@ -359,6 +409,18 @@ final class TileAnim {
         } else {
             b = easeOut((e - OFF_DELAY) / OFF_S);
         }
+        int kind = kind(m);
+        if (kind != PLAIN) {
+            // 3.67: the iPad's own curves for these two tiles (15:34:57)
+            float f = e * 60.0f;
+            if (on) {
+                b = tab(BG_ON, f);
+                g = kind == BELL ? expFrom(f, 5.6f, 4.8f) : expFrom(f, 5.95f, 3.6f);
+            } else {
+                b = tab(BG_OFF, f);
+                g = tab(GLYPH_OFF, f);
+            }
+        }
         s.glyph = s.glyphFrom + (target - s.glyphFrom) * g;
         s.bg = s.bgFrom + (target - s.bgFrom) * b;
         float r = 1.0f;
@@ -419,6 +481,10 @@ final class TileAnim {
         try {
             if ("rotation".equals(off) && "rotation.locked".equals(onGlyph)) {
                 rotationLock(c, off, onGlyph, x, y, size, color, alpha, t, m);
+                return;
+            }
+            if ("bell".equals(off) && "bell.slash".equals(onGlyph)) {
+                bell(c, x, y, size, color, alpha, t, m);
                 return;
             }
             if ("darkmode".equals(off)) {
@@ -522,16 +588,152 @@ final class TileAnim {
         Glyphs.drawControl(c, b, x, y, size, Style.alpha(color, alpha * t));
     }
 
+    /** Frames since the tile flipped, or -1 at rest. */
+    private static float frames(St s) {
+        if (s == null || s.flipNs == 0L) {
+            return -1.0f;
+        }
+        return (now() - s.flipNs) / 1.0e9f * 60.0f;
+    }
+
     /**
-     * Orientation lock: the glyph comes apart into its two layers (the same split the symbol's colors use).
-     * The arrow ring turns a full round on the dark mode spring, clockwise when it locks and back when it
-     * unlocks; the lock in the middle closes (or opens) its shackle with a short squeeze.
+     * Silent mode, as on the iPad. Silenced: the slash draws in from the top left end, cutting its gap into the
+     * bell as it goes, and the bell swings back once (on its top, 13° against the clock, then 4° over). Sound
+     * back: the slashed bell fades out in place while the plain one rings (23°, 10°, 8°, 5° … for 1.2 s).
+     */
+    private static void bell(Canvas c, float x, float y, float size, int color, float alpha, float t, ToggleModule m) {
+        St s = STATES.get(m);
+        float f = frames(s);
+        if (f < 0.0f) {
+            crossfade(c, "bell", "bell.slash", x, y, size, color, alpha, t);
+            return;
+        }
+        float py = y - BELL_INK_H * size / 2.0f;
+        int save = c.save();
+        if (s.on) {
+            c.rotate(tab(BELL_NUDGE, f), x, py);
+            int col = Style.alpha(color, alpha);
+            float q = f < 1.45f ? -1.0f : tab(SLASH_DRAW, f);
+            if (q < 0.0f) {
+                Glyphs.drawControl(c, "bell", x, y, size, col);
+            } else if (q >= 1.0f) {
+                Glyphs.drawControl(c, "bell.slash", x, y, size, col);
+            } else {
+                // the slash is a deep pink while it draws, paling as the tile turns white
+                float k = clamp(0.79f - 0.1f * (f - 1.8f));
+                int slash = Style.alpha(Style.mix(-1, m.glyphColor(1.0f), Math.max(k, 0.29f)), alpha);
+                slashIn(c, x, y, size, col, slash, q);
+            }
+        } else {
+            if (t > 0.0f) {
+                Glyphs.drawControl(c, "bell.slash", x, y, size, Style.alpha(color, alpha * t));
+            }
+            c.rotate(tab(BELL_RING, f), x, py);
+            Glyphs.drawControl(c, "bell", x, y, size, Style.alpha(color, alpha * (1.0f - t)));
+        }
+        c.restoreToCount(save);
+    }
+
+    /**
+     * bell.slash with its slash drawn up to q (0 .. 1 of its length): behind the slash's tip the slashed glyph
+     * (without its own slash), ahead of it the plain bell with the gap's round end cut out, and the slash on top.
+     */
+    private static void slashIn(Canvas c, float x, float y, float size, int col, int slashCol, float q) {
+        // where the glyph really puts its ink (a symbol is fitted to its box, it may come out a little larger)
+        float w = SLASH_INK_W * size;
+        float h = SLASH_INK_H * size;
+        float cx = x;
+        float cy = y;
+        android.graphics.RectF ink = slashInk(x, y, size);
+        if (ink != null) {
+            w = ink.width();
+            h = ink.height();
+            cx = ink.centerX();
+            cy = ink.centerY();
+        }
+        float ax = cx + SLASH_AX * w;
+        float ay = cy + SLASH_AY * h;
+        float bx = cx + SLASH_BX * w;
+        float by = cy + SLASH_BY * h;
+        float len = (float) Math.hypot(bx - ax, by - ay);
+        if (len < 0.5f) {
+            Glyphs.drawControl(c, "bell.slash", x, y, size, col);
+            return;
+        }
+        float deg = (float) Math.toDegrees(Math.atan2(by - ay, bx - ax));
+        float tip = q * len;
+        float tx = ax + (bx - ax) * q;
+        float ty = ay + (by - ay) * q;
+        float big = 4.0f * Math.max(w, h);
+        // behind the tip, in the slash's own frame (x along it from its top left end)
+        Path behind = PATH;
+        behind.rewind();
+        behind.addRect(-big, -big, tip, big, Path.Direction.CW);
+        MATRIX.setRotate(deg);
+        MATRIX.postTranslate(ax, ay);
+        behind.transform(MATRIX);
+        Path band = PATH2;
+        band.rewind();
+        float bw = SLASH_BAND * w;
+        RECT.set(-bw, -bw, len + bw, bw);
+        band.addRoundRect(RECT, bw, bw, Path.Direction.CW);
+        band.transform(MATRIX);
+        int save = c.save();
+        c.clipPath(behind);
+        c.clipOutPath(band);
+        Glyphs.drawControl(c, "bell.slash", x, y, size, col);
+        c.restoreToCount(save);
+        save = c.save();
+        c.clipOutPath(behind);
+        PATH3.rewind();
+        PATH3.addCircle(tx, ty, SLASH_CUT * w, Path.Direction.CW);
+        c.clipOutPath(PATH3);
+        Glyphs.drawControl(c, "bell", x, y, size, col);
+        c.restoreToCount(save);
+        SLASH.setStrokeWidth(2.0f * SLASH_R * w);
+        SLASH.setColor(slashCol);
+        c.drawLine(ax, ay, tx, ty, SLASH);
+    }
+
+    /** bell.slash's ink box at this place and size, as the glyph lays it out (recorded, not drawn). */
+    private static android.graphics.RectF slashInk(float x, float y, float size) {
+        try {
+            android.graphics.RectF sf = Symbols.lastInk();
+            android.graphics.RectF own = Glyphs.layerInk();
+            if (sf == null || own == null) {
+                return null;
+            }
+            sf.setEmpty();
+            own.setEmpty();
+            android.graphics.Picture pic = PICTURE;
+            Canvas rec = pic.beginRecording(1, 1);
+            Glyphs.drawControl(rec, "bell.slash", x, y, size, -1);
+            pic.endRecording();
+            android.graphics.RectF r = !sf.isEmpty() ? sf : (!own.isEmpty() ? own : null);
+            if (r == null || r.width() < 1.0f || r.height() < 1.0f) {
+                return null;
+            }
+            INK.set(r);
+            return INK;
+        } catch (Throwable th) {
+            return null;
+        }
+    }
+
+    /**
+     * Orientation lock, as on the iPad. Locking: the arrow ring stays white (gone on the white tile), the lock
+     * turns red, tilts 7° and snaps its shackle shut; 0.23 s in the red ring fades in. Unlocking: the lock
+     * opens and turns white with a 2.5° tilt the other way, and the ring, white, then pink, then grey, makes a
+     * full turn with the clock (fast, then easing out over 1.2 s).
      */
     private static void rotationLock(Canvas c, String off, String onGlyph, float x, float y, float size,
             int color, float alpha, float t, ToggleModule m) {
         St s = STATES.get(m);
-        float rot = s == null ? t : s.rot;
-        float e = s == null || s.flipNs == 0L ? -1.0f : (now() - s.flipNs) / 1.0e9f;
+        float f = frames(s);
+        if (f < 0.0f) {
+            crossfade(c, off, onGlyph, x, y, size, color, alpha, t);
+            return;
+        }
         float w = LOCK_INK_W * size;
         float h = LOCK_INK_H * size;
         float l = x + LOCK_L * w;
@@ -540,24 +742,87 @@ final class TileAnim {
         float bottom = y + LOCK_B * h;
         float px = (l + r) / 2.0f;
         float py = (top + bottom) / 2.0f;
-        int ring = Style.alpha(color, alpha);
+        int offCol = m.glyphColor(0.0f);
+        int onCol = m.glyphColor(1.0f);
+        // the ring
         int save = c.save();
         c.clipOutRect(l, top, r, bottom);
-        float deg = 360.0f * rot;
-        if (deg != 0.0f && deg != 360.0f) {
-            c.rotate(deg, px, py);
-            c.clipOutRect(l, top, r, bottom);
+        if (s.on) {
+            if (f < 14.0f) {
+                Glyphs.drawControl(c, off, x, y, size, Style.alpha(offCol, alpha));
+            } else {
+                float a = 1.0f - (float) Math.exp(-(f - 14.0f) / 6.0f);
+                Glyphs.drawControl(c, onGlyph, x, y, size, Style.alpha(onCol, alpha * a));
+            }
+        } else {
+            // round its own centre: the ink is the ring plus the arrow's tip to the right
+            float rx = x - (w - h) / 2.0f;
+            c.rotate(tab(RING_TURN, f), rx, y);
+            // the turned glyph's own lock: a point wider, its edge would show beside the still lock
+            float pad = size;
+            c.clipOutRect(l - pad, top - pad, r + pad, bottom + pad);
+            // the iPad's opacity, taken to ours (its grey ring is 0.355 over the tile, ours 0.45)
+            float a = 1.0f - (1.0f - tab(RING_ALPHA, f)) * (0.55f / 0.645f);
+            secondary(c, off, x, y, size, Style.mix(offCol, onCol, tab(RING_TINT, f)), a * alpha);
         }
-        Glyphs.drawControl(c, t >= 0.5f ? onGlyph : off, x, y, size, ring);
         c.restoreToCount(save);
+        // the lock
         save = c.save();
+        c.rotate(tab(s.on ? LOCK_TILT_ON : LOCK_TILT_OFF, f), px, py);
         c.clipRect(l, top, r, bottom);
-        if (e >= 0.0f && e < LOCK_SQUEEZE_S) {
-            float k = 1.0f - LOCK_SQUEEZE * (float) Math.sin(Math.PI * e / LOCK_SQUEEZE_S);
-            c.scale(k, k, px, bottom);
+        if (s.on) {
+            // the shackle shuts over one frame, 0.15 s in
+            float k = clamp(f - 8.7f);
+            if (k < 1.0f) {
+                Glyphs.drawControl(c, off, x, y, size, Style.alpha(color, alpha * (1.0f - k)));
+            }
+            if (k > 0.0f) {
+                Glyphs.drawControl(c, onGlyph, x, y, size, Style.alpha(color, alpha * k));
+            }
+        } else {
+            Glyphs.drawControl(c, f < 5.0f ? onGlyph : off, x, y, size, Style.alpha(color, alpha));
         }
-        crossfade(c, off, onGlyph, x, y, size, color, alpha, t);
         c.restoreToCount(save);
+    }
+
+    /**
+     * A symbol's secondary layer (drawn at 0.45 by the glyph itself) at opacity a, up to 1: drawn over itself
+     * as often as it takes.
+     */
+    private static void secondary(Canvas c, String glyph, float x, float y, float size, int color, float a) {
+        float acc = 0.0f;
+        for (int i = 0; i < 6 && a - acc > 0.004f; i++) {
+            float need = (a - acc) / (1.0f - acc);
+            float k = Math.min(1.0f, need / 0.45f);
+            Glyphs.drawControl(c, glyph, x, y, size, Style.alpha(color, k));
+            acc += (1.0f - acc) * 0.45f * k;
+        }
+    }
+
+    private static int kind(ToggleModule m) {
+        if ("bell".equals(m.glyphOff) && "bell.slash".equals(m.glyphOn)) {
+            return BELL;
+        }
+        if ("rotation".equals(m.glyphOff) && "rotation.locked".equals(m.glyphOn)) {
+            return LOCK;
+        }
+        return PLAIN;
+    }
+
+    /** One value per frame, read in between; past the end, the last. */
+    private static float tab(float[] a, float f) {
+        if (f <= 0.0f) {
+            return a[0];
+        }
+        int i = (int) f;
+        if (i >= a.length - 1) {
+            return a[a.length - 1];
+        }
+        return a[i] + (a[i + 1] - a[i]) * (f - i);
+    }
+
+    private static float expFrom(float f, float start, float tau) {
+        return f <= start ? 0.0f : 1.0f - (float) Math.exp(-(f - start) / tau);
     }
 
     private static float pulse(float t) {

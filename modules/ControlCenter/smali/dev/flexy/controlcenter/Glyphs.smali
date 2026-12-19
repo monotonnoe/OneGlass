@@ -7670,3 +7670,12 @@
     :cond_f
     return-void
 .end method
+
+# 3.67: the ink box of the last layered own glyph drawn (TileAnim: the slash of bell.slash)
+.method static layerInk()Landroid/graphics/RectF;
+    .registers 1
+
+    sget-object v0, Ldev/flexy/controlcenter/Glyphs;->LAYER_INK:Landroid/graphics/RectF;
+
+    return-object v0
+.end method
