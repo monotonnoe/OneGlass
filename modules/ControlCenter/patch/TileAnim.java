@@ -644,7 +644,7 @@ final class TileAnim {
         float h = SLASH_INK_H * size;
         float cx = x;
         float cy = y;
-        android.graphics.RectF ink = slashInk(x, y, size);
+        android.graphics.RectF ink = inkOf("bell.slash", x, y, size);
         if (ink != null) {
             w = ink.width();
             h = ink.height();
@@ -695,8 +695,12 @@ final class TileAnim {
         c.drawLine(ax, ay, tx, ty, SLASH);
     }
 
-    /** bell.slash's ink box at this place and size, as the glyph lays it out (recorded, not drawn). */
-    private static android.graphics.RectF slashInk(float x, float y, float size) {
+    /**
+     * A layered glyph's ink box at this place and size, as it lays it out (recorded, not drawn): a symbol from
+     * the font is placed by its advance, so its ink is not centred on (x, y). Null for a glyph of our own,
+     * which is centred on its ink.
+     */
+    private static android.graphics.RectF inkOf(String glyph, float x, float y, float size) {
         try {
             android.graphics.RectF sf = Symbols.lastInk();
             android.graphics.RectF own = Glyphs.layerInk();
@@ -707,7 +711,7 @@ final class TileAnim {
             own.setEmpty();
             android.graphics.Picture pic = PICTURE;
             Canvas rec = pic.beginRecording(1, 1);
-            Glyphs.drawControl(rec, "bell.slash", x, y, size, -1);
+            Glyphs.drawControl(rec, glyph, x, y, size, -1);
             pic.endRecording();
             android.graphics.RectF r = !sf.isEmpty() ? sf : (!own.isEmpty() ? own : null);
             if (r == null || r.width() < 1.0f || r.height() < 1.0f) {
@@ -734,12 +738,23 @@ final class TileAnim {
             crossfade(c, off, onGlyph, x, y, size, color, alpha, t);
             return;
         }
+        // 3.68: the real ink box: the font's symbol is not centred on (x, y), and the ring turned round the
+        // wrong point (on the S23 it swung round the lock instead of turning in place)
         float w = LOCK_INK_W * size;
         float h = LOCK_INK_H * size;
-        float l = x + LOCK_L * w;
-        float r = x + LOCK_R * w;
-        float top = y + LOCK_T * h;
-        float bottom = y + LOCK_B * h;
+        float cx = x;
+        float cy = y;
+        android.graphics.RectF ink = inkOf(off, x, y, size);
+        if (ink != null) {
+            w = ink.width();
+            h = ink.height();
+            cx = ink.centerX();
+            cy = ink.centerY();
+        }
+        float l = cx + LOCK_L * w;
+        float r = cx + LOCK_R * w;
+        float top = cy + LOCK_T * h;
+        float bottom = cy + LOCK_B * h;
         float px = (l + r) / 2.0f;
         float py = (top + bottom) / 2.0f;
         int offCol = m.glyphColor(0.0f);
@@ -756,8 +771,8 @@ final class TileAnim {
             }
         } else {
             // round its own centre: the ink is the ring plus the arrow's tip to the right
-            float rx = x - (w - h) / 2.0f;
-            c.rotate(tab(RING_TURN, f), rx, y);
+            float rx = cx - (w - h) / 2.0f;
+            c.rotate(tab(RING_TURN, f), rx, cy);
             // the turned glyph's own lock: a point wider, its edge would show beside the still lock
             float pad = size;
             c.clipOutRect(l - pad, top - pad, r + pad, bottom + pad);

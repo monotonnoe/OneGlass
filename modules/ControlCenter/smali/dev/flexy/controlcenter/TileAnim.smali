@@ -1410,7 +1410,7 @@
 .method private static clamp(F)F
     .registers 3
 
-    .line 840
+    .line 855
     const/4 v0, 0x0
 
     cmpg-float v1, p0, v0
@@ -1946,12 +1946,12 @@
 .method private static easeOut(F)F
     .registers 2
 
-    .line 844
+    .line 859
     invoke-static {p0}, Ldev/flexy/controlcenter/TileAnim;->clamp(F)F
 
     move-result p0
 
-    .line 845
+    .line 860
     const/high16 v0, 0x3f800000    # 1.0f
 
     sub-float p0, v0, p0
@@ -1966,7 +1966,7 @@
 .method private static expFrom(FFF)F
     .registers 4
 
-    .line 825
+    .line 840
     cmpg-float v0, p0, p1
 
     if-gtz v0, :cond_6
@@ -2088,10 +2088,144 @@
     return p0
 .end method
 
+.method private static inkOf(Ljava/lang/String;FFF)Landroid/graphics/RectF;
+    .registers 15
+
+    .line 705
+    const/4 v0, 0x0
+
+    :try_start_1
+    invoke-static {}, Ldev/flexy/controlcenter/Symbols;->lastInk()Landroid/graphics/RectF;
+
+    move-result-object v1
+
+    .line 706
+    invoke-static {}, Ldev/flexy/controlcenter/Glyphs;->layerInk()Landroid/graphics/RectF;
+
+    move-result-object v2
+
+    .line 707
+    if-eqz v1, :cond_54
+
+    if-nez v2, :cond_e
+
+    goto :goto_54
+
+    .line 710
+    :cond_e
+    invoke-virtual {v1}, Landroid/graphics/RectF;->setEmpty()V
+
+    .line 711
+    invoke-virtual {v2}, Landroid/graphics/RectF;->setEmpty()V
+
+    .line 712
+    sget-object v3, Ldev/flexy/controlcenter/TileAnim;->PICTURE:Landroid/graphics/Picture;
+
+    .line 713
+    const/4 v4, 0x1
+
+    invoke-virtual {v3, v4, v4}, Landroid/graphics/Picture;->beginRecording(II)Landroid/graphics/Canvas;
+
+    move-result-object v5
+
+    .line 714
+    const/4 v10, -0x1
+
+    move-object v6, p0
+
+    move v7, p1
+
+    move v8, p2
+
+    move v9, p3
+
+    invoke-static/range {v5 .. v10}, Ldev/flexy/controlcenter/Glyphs;->drawControl(Landroid/graphics/Canvas;Ljava/lang/String;FFFI)V
+
+    .line 715
+    invoke-virtual {v3}, Landroid/graphics/Picture;->endRecording()V
+
+    .line 716
+    invoke-virtual {v1}, Landroid/graphics/RectF;->isEmpty()Z
+
+    move-result p0
+
+    if-nez p0, :cond_2d
+
+    goto :goto_36
+
+    :cond_2d
+    invoke-virtual {v2}, Landroid/graphics/RectF;->isEmpty()Z
+
+    move-result p0
+
+    if-nez p0, :cond_35
+
+    move-object v1, v2
+
+    goto :goto_36
+
+    :cond_35
+    move-object v1, v0
+
+    .line 717
+    :goto_36
+    if-eqz v1, :cond_53
+
+    invoke-virtual {v1}, Landroid/graphics/RectF;->width()F
+
+    move-result p0
+
+    const/high16 p1, 0x3f800000    # 1.0f
+
+    cmpg-float p0, p0, p1
+
+    if-ltz p0, :cond_53
+
+    invoke-virtual {v1}, Landroid/graphics/RectF;->height()F
+
+    move-result p0
+
+    cmpg-float p0, p0, p1
+
+    if-gez p0, :cond_4b
+
+    goto :goto_53
+
+    .line 720
+    :cond_4b
+    sget-object p0, Ldev/flexy/controlcenter/TileAnim;->INK:Landroid/graphics/RectF;
+
+    invoke-virtual {p0, v1}, Landroid/graphics/RectF;->set(Landroid/graphics/RectF;)V
+
+    .line 721
+    sget-object p0, Ldev/flexy/controlcenter/TileAnim;->INK:Landroid/graphics/RectF;
+    :try_end_52
+    .catchall {:try_start_1 .. :try_end_52} :catchall_55
+
+    return-object p0
+
+    .line 718
+    :cond_53
+    :goto_53
+    return-object v0
+
+    .line 708
+    :cond_54
+    :goto_54
+    return-object v0
+
+    .line 722
+    :catchall_55
+    move-exception p0
+
+    .line 723
+    return-object v0
+.end method
+
 .method private static kind(Ldev/flexy/controlcenter/ToggleModule;)I
     .registers 3
 
-    .line 803
+    .line 818
     const-string v0, "bell"
 
     iget-object v1, p0, Ldev/flexy/controlcenter/ToggleModule;->glyphOff:Ljava/lang/String;
@@ -2112,12 +2246,12 @@
 
     if-eqz v0, :cond_16
 
-    .line 804
+    .line 819
     const/4 p0, 0x1
 
     return p0
 
-    .line 806
+    .line 821
     :cond_16
     const-string v0, "rotation"
 
@@ -2139,12 +2273,12 @@
 
     if-eqz p0, :cond_2c
 
-    .line 807
+    .line 822
     const/4 p0, 0x2
 
     return p0
 
-    .line 809
+    .line 824
     :cond_2c
     const/4 p0, 0x0
 
@@ -2327,17 +2461,17 @@
 .method private static pulse(F)F
     .registers 6
 
-    .line 829
+    .line 844
     const/4 v0, 0x0
 
     cmpg-float v1, p0, v0
 
     if-gez v1, :cond_6
 
-    .line 830
+    .line 845
     return v0
 
-    .line 832
+    .line 847
     :cond_6
     const/high16 v0, 0x3f800000    # 1.0f
 
@@ -2351,10 +2485,10 @@
 
     mul-float/2addr p0, v0
 
-    .line 833
+    .line 848
     float-to-int v0, p0
 
-    .line 834
+    .line 849
     sget-object v1, Ldev/flexy/controlcenter/TileAnim;->PULSE:[F
 
     sget-object v2, Ldev/flexy/controlcenter/TileAnim;->PULSE:[F
@@ -2365,7 +2499,7 @@
 
     aget v1, v1, v2
 
-    .line 835
+    .line 850
     sget-object v2, Ldev/flexy/controlcenter/TileAnim;->PULSE:[F
 
     add-int/lit8 v3, v0, 0x1
@@ -2378,7 +2512,7 @@
 
     aget v2, v2, v3
 
-    .line 836
+    .line 851
     sub-float/2addr v2, v1
 
     int-to-float v0, v0
@@ -2395,10 +2529,10 @@
 .method private static rotationLock(Landroid/graphics/Canvas;Ljava/lang/String;Ljava/lang/String;FFFIFFLdev/flexy/controlcenter/ToggleModule;)V
     .registers 30
 
-    .line 731
+    .line 735
     move-object/from16 v7, p0
 
-    move/from16 v8, p4
+    move/from16 v8, p5
 
     move/from16 v9, p6
 
@@ -2416,113 +2550,168 @@
 
     check-cast v11, Ldev/flexy/controlcenter/TileAnim$St;
 
-    .line 732
+    .line 736
     invoke-static {v11}, Ldev/flexy/controlcenter/TileAnim;->frames(Ldev/flexy/controlcenter/TileAnim$St;)F
 
     move-result v12
 
-    .line 733
+    .line 737
     const/4 v13, 0x0
 
     cmpg-float v1, v12, v13
 
     if-gez v1, :cond_20
 
-    .line 734
+    .line 738
     invoke-static/range {p0 .. p8}, Ldev/flexy/controlcenter/TileAnim;->crossfade(Landroid/graphics/Canvas;Ljava/lang/String;Ljava/lang/String;FFFIFF)V
 
-    .line 735
+    .line 739
     return-void
 
-    .line 737
+    .line 743
     :cond_20
     const v1, 0x4211f5c3    # 36.49f
 
-    mul-float v1, v1, p5
-
-    .line 738
-    const v2, 0x42025c29    # 32.59f
-
-    mul-float v2, v2, p5
-
-    .line 739
-    const v3, -0x4199999a    # -0.225f
-
-    mul-float/2addr v3, v1
-
-    add-float v14, p3, v3
-
-    .line 740
-    const v3, 0x3e0f5c28    # 0.13999999f
-
-    mul-float/2addr v3, v1
-
-    add-float v15, p3, v3
-
-    .line 741
-    const v3, -0x4170a3d7    # -0.28f
-
-    mul-float/2addr v3, v2
-
-    add-float v6, v8, v3
-
-    .line 742
-    const v3, 0x3e87ae14    # 0.265f
-
-    mul-float/2addr v3, v2
-
-    add-float v5, v8, v3
-
-    .line 743
-    add-float v3, v14, v15
-
-    const/high16 v4, 0x40000000    # 2.0f
-
-    div-float/2addr v3, v4
+    mul-float/2addr v1, v8
 
     .line 744
-    add-float v16, v6, v5
+    const v2, 0x42025c29    # 32.59f
 
-    div-float v9, v16, v4
+    mul-float/2addr v2, v8
 
     .line 745
-    invoke-virtual {v0, v13}, Ldev/flexy/controlcenter/ToggleModule;->glyphColor(F)I
+    nop
+
+    .line 746
+    nop
+
+    .line 747
+    move-object/from16 v14, p1
+
+    move/from16 v15, p3
+
+    move/from16 v6, p4
+
+    invoke-static {v14, v15, v6, v8}, Ldev/flexy/controlcenter/TileAnim;->inkOf(Ljava/lang/String;FFF)Landroid/graphics/RectF;
+
+    move-result-object v3
+
+    .line 748
+    if-eqz v3, :cond_47
+
+    .line 749
+    invoke-virtual {v3}, Landroid/graphics/RectF;->width()F
+
+    move-result v1
+
+    .line 750
+    invoke-virtual {v3}, Landroid/graphics/RectF;->height()F
+
+    move-result v2
+
+    .line 751
+    invoke-virtual {v3}, Landroid/graphics/RectF;->centerX()F
 
     move-result v4
 
-    .line 746
-    const/high16 v13, 0x3f800000    # 1.0f
+    .line 752
+    invoke-virtual {v3}, Landroid/graphics/RectF;->centerY()F
 
-    invoke-virtual {v0, v13}, Ldev/flexy/controlcenter/ToggleModule;->glyphColor(F)I
+    move-result v3
+
+    goto :goto_49
+
+    .line 748
+    :cond_47
+    move v3, v6
+
+    move v4, v15
+
+    .line 754
+    :goto_49
+    const v5, -0x4199999a    # -0.225f
+
+    mul-float/2addr v5, v1
+
+    add-float/2addr v5, v4
+
+    .line 755
+    const v16, 0x3e0f5c28    # 0.13999999f
+
+    mul-float v16, v16, v1
+
+    add-float v13, v4, v16
+
+    .line 756
+    const v16, -0x4170a3d7    # -0.28f
+
+    mul-float v16, v16, v2
+
+    add-float v14, v3, v16
+
+    .line 757
+    const v16, 0x3e87ae14    # 0.265f
+
+    mul-float v16, v16, v2
+
+    add-float v15, v3, v16
+
+    .line 758
+    add-float v16, v5, v13
+
+    const/high16 v17, 0x40000000    # 2.0f
+
+    div-float v9, v16, v17
+
+    .line 759
+    add-float v16, v14, v15
+
+    move/from16 p8, v9
+
+    div-float v9, v16, v17
+
+    .line 760
+    move/from16 v16, v9
+
+    const/4 v6, 0x0
+
+    invoke-virtual {v0, v6}, Ldev/flexy/controlcenter/ToggleModule;->glyphColor(F)I
+
+    move-result v9
+
+    .line 761
+    const/high16 v6, 0x3f800000    # 1.0f
+
+    invoke-virtual {v0, v6}, Ldev/flexy/controlcenter/ToggleModule;->glyphColor(F)I
 
     move-result v0
 
-    .line 748
+    .line 763
     invoke-virtual/range {p0 .. p0}, Landroid/graphics/Canvas;->save()I
 
-    move-result v13
+    move-result v6
 
-    .line 749
-    invoke-virtual {v7, v14, v6, v15, v5}, Landroid/graphics/Canvas;->clipOutRect(FFFF)Z
+    .line 764
+    invoke-virtual {v7, v5, v14, v13, v15}, Landroid/graphics/Canvas;->clipOutRect(FFFF)Z
 
-    .line 750
-    move/from16 v17, v3
+    .line 765
+    move/from16 v19, v5
 
-    iget-boolean v3, v11, Ldev/flexy/controlcenter/TileAnim$St;->on:Z
+    iget-boolean v5, v11, Ldev/flexy/controlcenter/TileAnim$St;->on:Z
 
-    if-eqz v3, :cond_ae
+    if-eqz v5, :cond_d1
 
-    .line 751
+    .line 766
     const/high16 v1, 0x41600000    # 14.0f
 
     cmpg-float v2, v12, v1
 
-    if-gez v2, :cond_85
+    if-gez v2, :cond_a8
 
-    .line 752
-    invoke-static {v4, v10}, Ldev/flexy/controlcenter/Style;->alpha(IF)I
+    .line 767
+    invoke-static {v9, v10}, Ldev/flexy/controlcenter/Style;->alpha(IF)I
 
-    move-result v18
+    move-result v5
 
     move-object/from16 v0, p0
 
@@ -2530,33 +2719,25 @@
 
     move/from16 v2, p3
 
-    move/from16 v4, v17
-
     move/from16 v3, p4
-
-    move/from16 v19, v4
 
     move/from16 v4, p5
 
-    move/from16 v17, v9
-
-    move v9, v5
-
-    move/from16 v5, v18
+    move/from16 v9, v19
 
     invoke-static/range {v0 .. v5}, Ldev/flexy/controlcenter/Glyphs;->drawControl(Landroid/graphics/Canvas;Ljava/lang/String;FFFI)V
 
-    move v8, v6
+    move v8, v9
 
-    goto/16 :goto_fa
+    const/high16 v17, 0x3f800000    # 1.0f
 
-    .line 754
-    :cond_85
-    move/from16 v19, v17
+    move v9, v6
 
-    move/from16 v17, v9
+    goto/16 :goto_11a
 
-    move v9, v5
+    .line 769
+    :cond_a8
+    move/from16 v9, v19
 
     sub-float v1, v12, v1
 
@@ -2578,7 +2759,7 @@
 
     sub-float v1, v2, v1
 
-    .line 755
+    .line 770
     mul-float/2addr v1, v10
 
     invoke-static {v0, v1}, Ldev/flexy/controlcenter/Style;->alpha(IF)I
@@ -2597,77 +2778,75 @@
 
     invoke-static/range {v0 .. v5}, Ldev/flexy/controlcenter/Glyphs;->drawControl(Landroid/graphics/Canvas;Ljava/lang/String;FFFI)V
 
-    .line 756
-    move v8, v6
+    .line 771
+    move v8, v9
 
-    goto :goto_fa
+    const/high16 v17, 0x3f800000    # 1.0f
 
-    .line 759
-    :cond_ae
-    move/from16 v19, v17
+    move v9, v6
 
-    move/from16 v17, v9
+    goto :goto_11a
 
-    move v9, v5
+    .line 774
+    :cond_d1
+    move/from16 v5, v19
 
     sub-float/2addr v1, v2
 
-    const/high16 v2, 0x40000000    # 2.0f
+    div-float v1, v1, v17
 
-    div-float/2addr v1, v2
+    sub-float/2addr v4, v1
 
-    sub-float v1, p3, v1
+    .line 775
+    sget-object v1, Ldev/flexy/controlcenter/TileAnim;->RING_TURN:[F
 
-    .line 760
-    sget-object v2, Ldev/flexy/controlcenter/TileAnim;->RING_TURN:[F
+    invoke-static {v1, v12}, Ldev/flexy/controlcenter/TileAnim;->tab([FF)F
 
-    invoke-static {v2, v12}, Ldev/flexy/controlcenter/TileAnim;->tab([FF)F
+    move-result v1
 
-    move-result v2
+    invoke-virtual {v7, v1, v4, v3}, Landroid/graphics/Canvas;->rotate(FFF)V
 
-    invoke-virtual {v7, v2, v1, v8}, Landroid/graphics/Canvas;->rotate(FFF)V
-
-    .line 762
+    .line 777
     nop
 
-    .line 763
-    sub-float v1, v14, p5
+    .line 778
+    sub-float v1, v5, v8
 
-    sub-float v2, v6, p5
+    sub-float v2, v14, v8
 
-    add-float v3, v15, p5
+    add-float v3, v13, v8
 
-    add-float v5, v9, p5
+    add-float v4, v15, v8
 
-    invoke-virtual {v7, v1, v2, v3, v5}, Landroid/graphics/Canvas;->clipOutRect(FFFF)Z
+    invoke-virtual {v7, v1, v2, v3, v4}, Landroid/graphics/Canvas;->clipOutRect(FFFF)Z
 
-    .line 765
+    .line 780
     sget-object v1, Ldev/flexy/controlcenter/TileAnim;->RING_ALPHA:[F
 
     invoke-static {v1, v12}, Ldev/flexy/controlcenter/TileAnim;->tab([FF)F
 
     move-result v1
 
-    const/high16 v2, 0x3f800000    # 1.0f
+    const/high16 v17, 0x3f800000    # 1.0f
 
-    sub-float v1, v2, v1
+    sub-float v1, v17, v1
 
-    const v3, 0x3f5a4b6a
+    const v2, 0x3f5a4b6a
 
-    mul-float/2addr v1, v3
+    mul-float/2addr v1, v2
 
-    sub-float v1, v2, v1
+    sub-float v1, v17, v1
 
-    .line 766
+    .line 781
     sget-object v2, Ldev/flexy/controlcenter/TileAnim;->RING_TINT:[F
 
     invoke-static {v2, v12}, Ldev/flexy/controlcenter/TileAnim;->tab([FF)F
 
     move-result v2
 
-    invoke-static {v4, v0, v2}, Ldev/flexy/controlcenter/Style;->mix(IIF)I
+    invoke-static {v9, v0, v2}, Ldev/flexy/controlcenter/Style;->mix(IIF)I
 
-    move-result v5
+    move-result v9
 
     mul-float v18, v1, v10
 
@@ -2681,53 +2860,57 @@
 
     move/from16 v4, p5
 
-    move v8, v6
+    move v8, v5
+
+    move v5, v9
+
+    move v9, v6
 
     move/from16 v6, v18
 
     invoke-static/range {v0 .. v6}, Ldev/flexy/controlcenter/TileAnim;->secondary(Landroid/graphics/Canvas;Ljava/lang/String;FFFIF)V
 
-    .line 768
-    :goto_fa
-    invoke-virtual {v7, v13}, Landroid/graphics/Canvas;->restoreToCount(I)V
+    .line 783
+    :goto_11a
+    invoke-virtual {v7, v9}, Landroid/graphics/Canvas;->restoreToCount(I)V
 
-    .line 770
+    .line 785
     invoke-virtual/range {p0 .. p0}, Landroid/graphics/Canvas;->save()I
 
     move-result v6
 
-    .line 771
+    .line 786
     iget-boolean v0, v11, Ldev/flexy/controlcenter/TileAnim$St;->on:Z
 
-    if-eqz v0, :cond_108
+    if-eqz v0, :cond_128
 
     sget-object v0, Ldev/flexy/controlcenter/TileAnim;->LOCK_TILT_ON:[F
 
-    goto :goto_10a
+    goto :goto_12a
 
-    :cond_108
+    :cond_128
     sget-object v0, Ldev/flexy/controlcenter/TileAnim;->LOCK_TILT_OFF:[F
 
-    :goto_10a
+    :goto_12a
     invoke-static {v0, v12}, Ldev/flexy/controlcenter/TileAnim;->tab([FF)F
 
     move-result v0
 
-    move/from16 v1, v17
+    move/from16 v1, p8
 
-    move/from16 v3, v19
+    move/from16 v2, v16
 
-    invoke-virtual {v7, v0, v3, v1}, Landroid/graphics/Canvas;->rotate(FFF)V
+    invoke-virtual {v7, v0, v1, v2}, Landroid/graphics/Canvas;->rotate(FFF)V
 
-    .line 772
-    invoke-virtual {v7, v14, v8, v15, v9}, Landroid/graphics/Canvas;->clipRect(FFFF)Z
+    .line 787
+    invoke-virtual {v7, v8, v14, v13, v15}, Landroid/graphics/Canvas;->clipRect(FFFF)Z
 
-    .line 773
+    .line 788
     iget-boolean v0, v11, Ldev/flexy/controlcenter/TileAnim$St;->on:Z
 
-    if-eqz v0, :cond_15d
+    if-eqz v0, :cond_17a
 
-    .line 775
+    .line 790
     const v0, 0x410b3333    # 8.7f
 
     sub-float/2addr v12, v0
@@ -2736,17 +2919,15 @@
 
     move-result v8
 
-    .line 776
-    const/high16 v0, 0x3f800000    # 1.0f
+    .line 791
+    cmpg-float v0, v8, v17
 
-    cmpg-float v1, v8, v0
+    if-gez v0, :cond_15f
 
-    if-gez v1, :cond_142
+    .line 792
+    sub-float v0, v17, v8
 
-    .line 777
-    sub-float v13, v0, v8
-
-    mul-float v0, v10, v13
+    mul-float/2addr v0, v10
 
     move/from16 v9, p6
 
@@ -2766,21 +2947,21 @@
 
     invoke-static/range {v0 .. v5}, Ldev/flexy/controlcenter/Glyphs;->drawControl(Landroid/graphics/Canvas;Ljava/lang/String;FFFI)V
 
-    goto :goto_144
+    goto :goto_161
 
-    .line 776
-    :cond_142
+    .line 791
+    :cond_15f
     move/from16 v9, p6
 
-    .line 779
-    :goto_144
+    .line 794
+    :goto_161
     const/4 v0, 0x0
 
     cmpl-float v0, v8, v0
 
-    if-lez v0, :cond_15c
+    if-lez v0, :cond_179
 
-    .line 780
+    .line 795
     mul-float v0, v10, v8
 
     invoke-static {v9, v0}, Ldev/flexy/controlcenter/Style;->alpha(IF)I
@@ -2799,28 +2980,28 @@
 
     invoke-static/range {v0 .. v5}, Ldev/flexy/controlcenter/Glyphs;->drawControl(Landroid/graphics/Canvas;Ljava/lang/String;FFFI)V
 
-    .line 782
-    :cond_15c
-    goto :goto_179
+    .line 797
+    :cond_179
+    goto :goto_196
 
-    .line 783
-    :cond_15d
+    .line 798
+    :cond_17a
     move/from16 v9, p6
 
     const/high16 v0, 0x40a00000    # 5.0f
 
     cmpg-float v0, v12, v0
 
-    if-gez v0, :cond_168
+    if-gez v0, :cond_185
 
     move-object/from16 v1, p2
 
-    goto :goto_16a
+    goto :goto_187
 
-    :cond_168
+    :cond_185
     move-object/from16 v1, p1
 
-    :goto_16a
+    :goto_187
     invoke-static/range {p6 .. p7}, Ldev/flexy/controlcenter/Style;->alpha(IF)I
 
     move-result v5
@@ -2835,21 +3016,21 @@
 
     invoke-static/range {v0 .. v5}, Ldev/flexy/controlcenter/Glyphs;->drawControl(Landroid/graphics/Canvas;Ljava/lang/String;FFFI)V
 
-    .line 785
-    :goto_179
+    .line 800
+    :goto_196
     invoke-virtual {v7, v6}, Landroid/graphics/Canvas;->restoreToCount(I)V
 
-    .line 786
+    .line 801
     return-void
 .end method
 
 .method private static secondary(Landroid/graphics/Canvas;Ljava/lang/String;FFFIF)V
     .registers 19
 
-    .line 793
+    .line 808
     nop
 
-    .line 794
+    .line 809
     const/4 v0, 0x0
 
     const/4 v1, 0x0
@@ -2867,14 +3048,14 @@
 
     if-lez v3, :cond_31
 
-    .line 795
+    .line 810
     const/high16 v3, 0x3f800000    # 1.0f
 
     sub-float v4, v3, v0
 
     div-float/2addr v2, v4
 
-    .line 796
+    .line 811
     const v5, 0x3ee66666    # 0.45f
 
     div-float/2addr v2, v5
@@ -2883,7 +3064,7 @@
 
     move-result v2
 
-    .line 797
+    .line 812
     move/from16 v3, p5
 
     invoke-static {v3, v2}, Ldev/flexy/controlcenter/Style;->alpha(IF)I
@@ -2902,37 +3083,39 @@
 
     invoke-static/range {v6 .. v11}, Ldev/flexy/controlcenter/Glyphs;->drawControl(Landroid/graphics/Canvas;Ljava/lang/String;FFFI)V
 
-    .line 798
+    .line 813
     mul-float/2addr v4, v5
 
     mul-float/2addr v4, v2
 
     add-float/2addr v0, v4
 
-    .line 794
+    .line 809
     add-int/lit8 v1, v1, 0x1
 
     goto :goto_3
 
-    .line 800
+    .line 815
     :cond_31
     return-void
 .end method
 
 .method private static slashIn(Landroid/graphics/Canvas;FFFIIF)V
-    .registers 23
+    .registers 26
 
     .line 643
     move-object/from16 v6, p0
 
+    move/from16 v7, p3
+
     const v0, 0x41d6a3d7    # 26.83f
 
-    mul-float v0, v0, p3
+    mul-float/2addr v0, v7
 
     .line 644
     const v1, 0x41e55c29    # 28.67f
 
-    mul-float v1, v1, p3
+    mul-float/2addr v1, v7
 
     .line 645
     nop
@@ -2941,12 +3124,18 @@
     nop
 
     .line 647
-    invoke-static/range {p1 .. p3}, Ldev/flexy/controlcenter/TileAnim;->slashInk(FFF)Landroid/graphics/RectF;
+    const-string v2, "bell.slash"
+
+    move/from16 v8, p1
+
+    move/from16 v9, p2
+
+    invoke-static {v2, v8, v9, v7}, Ldev/flexy/controlcenter/TileAnim;->inkOf(Ljava/lang/String;FFF)Landroid/graphics/RectF;
 
     move-result-object v2
 
     .line 648
-    if-eqz v2, :cond_26
+    if-eqz v2, :cond_2c
 
     .line 649
     invoke-virtual {v2}, Landroid/graphics/RectF;->width()F
@@ -2968,37 +3157,37 @@
 
     move-result v2
 
-    move v7, v0
+    move v10, v0
 
-    goto :goto_2b
+    goto :goto_2f
 
     .line 648
-    :cond_26
-    move/from16 v3, p1
+    :cond_2c
+    move v10, v0
 
-    move/from16 v2, p2
+    move v3, v8
 
-    move v7, v0
+    move v2, v9
 
     .line 654
-    :goto_2b
+    :goto_2f
     const v0, -0x411a1cac    # -0.449f
 
-    mul-float/2addr v0, v7
+    mul-float/2addr v0, v10
 
-    add-float v8, v3, v0
+    add-float v11, v3, v0
 
     .line 655
     const v0, -0x41160419    # -0.457f
 
     mul-float/2addr v0, v1
 
-    add-float v9, v2, v0
+    add-float v12, v2, v0
 
     .line 656
     const v0, 0x3ee5e354    # 0.449f
 
-    mul-float/2addr v0, v7
+    mul-float/2addr v0, v10
 
     add-float/2addr v3, v0
 
@@ -3010,26 +3199,26 @@
     add-float/2addr v2, v0
 
     .line 658
-    sub-float/2addr v3, v8
+    sub-float/2addr v3, v11
 
     float-to-double v4, v3
 
-    sub-float/2addr v2, v9
+    sub-float/2addr v2, v12
 
-    float-to-double v10, v2
+    float-to-double v13, v2
 
-    invoke-static {v4, v5, v10, v11}, Ljava/lang/Math;->hypot(DD)D
+    invoke-static {v4, v5, v13, v14}, Ljava/lang/Math;->hypot(DD)D
 
-    move-result-wide v12
+    move-result-wide v7
 
-    double-to-float v0, v12
+    double-to-float v0, v7
 
     .line 659
-    const/high16 v12, 0x3f000000    # 0.5f
+    const/high16 v7, 0x3f000000    # 0.5f
 
-    cmpg-float v12, v0, v12
+    cmpg-float v7, v0, v7
 
-    if-gez v12, :cond_60
+    if-gez v7, :cond_64
 
     .line 660
     const-string v1, "bell.slash"
@@ -3050,8 +3239,8 @@
     return-void
 
     .line 663
-    :cond_60
-    invoke-static {v10, v11, v4, v5}, Ljava/lang/Math;->atan2(DD)D
+    :cond_64
+    invoke-static {v13, v14, v4, v5}, Ljava/lang/Math;->atan2(DD)D
 
     move-result-wide v4
 
@@ -3062,43 +3251,45 @@
     double-to-float v4, v4
 
     .line 664
-    mul-float v13, p6, v0
+    mul-float v16, p6, v0
 
     .line 665
     mul-float v3, v3, p6
 
-    add-float v5, v8, v3
+    add-float v7, v11, v3
 
     .line 666
     mul-float v2, v2, p6
 
-    add-float v3, v9, v2
+    add-float v8, v12, v2
 
     .line 667
     const/high16 v2, 0x40800000    # 4.0f
 
-    invoke-static {v7, v1}, Ljava/lang/Math;->max(FF)F
+    invoke-static {v10, v1}, Ljava/lang/Math;->max(FF)F
 
     move-result v1
 
-    mul-float v14, v1, v2
+    mul-float/2addr v1, v2
 
     .line 669
-    sget-object v2, Ldev/flexy/controlcenter/TileAnim;->PATH:Landroid/graphics/Path;
+    sget-object v5, Ldev/flexy/controlcenter/TileAnim;->PATH:Landroid/graphics/Path;
 
     .line 670
-    invoke-virtual {v2}, Landroid/graphics/Path;->rewind()V
+    invoke-virtual {v5}, Landroid/graphics/Path;->rewind()V
 
     .line 671
-    neg-float v12, v14
+    neg-float v15, v1
 
-    sget-object v15, Landroid/graphics/Path$Direction;->CW:Landroid/graphics/Path$Direction;
+    sget-object v18, Landroid/graphics/Path$Direction;->CW:Landroid/graphics/Path$Direction;
 
-    move-object v10, v2
+    move-object v13, v5
 
-    move v11, v12
+    move v14, v15
 
-    invoke-virtual/range {v10 .. v15}, Landroid/graphics/Path;->addRect(FFFFLandroid/graphics/Path$Direction;)V
+    move/from16 v17, v1
+
+    invoke-virtual/range {v13 .. v18}, Landroid/graphics/Path;->addRect(FFFFLandroid/graphics/Path$Direction;)V
 
     .line 672
     sget-object v1, Ldev/flexy/controlcenter/TileAnim;->MATRIX:Landroid/graphics/Matrix;
@@ -3108,12 +3299,12 @@
     .line 673
     sget-object v1, Ldev/flexy/controlcenter/TileAnim;->MATRIX:Landroid/graphics/Matrix;
 
-    invoke-virtual {v1, v8, v9}, Landroid/graphics/Matrix;->postTranslate(FF)Z
+    invoke-virtual {v1, v11, v12}, Landroid/graphics/Matrix;->postTranslate(FF)Z
 
     .line 674
     sget-object v1, Ldev/flexy/controlcenter/TileAnim;->MATRIX:Landroid/graphics/Matrix;
 
-    invoke-virtual {v2, v1}, Landroid/graphics/Path;->transform(Landroid/graphics/Matrix;)V
+    invoke-virtual {v5, v1}, Landroid/graphics/Path;->transform(Landroid/graphics/Matrix;)V
 
     .line 675
     sget-object v1, Ldev/flexy/controlcenter/TileAnim;->PATH2:Landroid/graphics/Path;
@@ -3122,25 +3313,25 @@
     invoke-virtual {v1}, Landroid/graphics/Path;->rewind()V
 
     .line 677
-    const v4, 0x3d8f5c29    # 0.07f
+    const v2, 0x3d8f5c29    # 0.07f
 
-    mul-float/2addr v4, v7
+    mul-float/2addr v2, v10
 
     .line 678
-    sget-object v10, Ldev/flexy/controlcenter/TileAnim;->RECT:Landroid/graphics/RectF;
+    sget-object v3, Ldev/flexy/controlcenter/TileAnim;->RECT:Landroid/graphics/RectF;
 
-    neg-float v11, v4
+    neg-float v4, v2
 
-    add-float/2addr v0, v4
+    add-float/2addr v0, v2
 
-    invoke-virtual {v10, v11, v11, v0, v4}, Landroid/graphics/RectF;->set(FFFF)V
+    invoke-virtual {v3, v4, v4, v0, v2}, Landroid/graphics/RectF;->set(FFFF)V
 
     .line 679
     sget-object v0, Ldev/flexy/controlcenter/TileAnim;->RECT:Landroid/graphics/RectF;
 
-    sget-object v10, Landroid/graphics/Path$Direction;->CW:Landroid/graphics/Path$Direction;
+    sget-object v3, Landroid/graphics/Path$Direction;->CW:Landroid/graphics/Path$Direction;
 
-    invoke-virtual {v1, v0, v4, v4, v10}, Landroid/graphics/Path;->addRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Path$Direction;)V
+    invoke-virtual {v1, v0, v2, v2, v3}, Landroid/graphics/Path;->addRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Path$Direction;)V
 
     .line 680
     sget-object v0, Ldev/flexy/controlcenter/TileAnim;->MATRIX:Landroid/graphics/Matrix;
@@ -3150,10 +3341,10 @@
     .line 681
     invoke-virtual/range {p0 .. p0}, Landroid/graphics/Canvas;->save()I
 
-    move-result v10
+    move-result v13
 
     .line 682
-    invoke-virtual {v6, v2}, Landroid/graphics/Canvas;->clipPath(Landroid/graphics/Path;)Z
+    invoke-virtual {v6, v5}, Landroid/graphics/Canvas;->clipPath(Landroid/graphics/Path;)Z
 
     .line 683
     invoke-virtual {v6, v1}, Landroid/graphics/Canvas;->clipOutPath(Landroid/graphics/Path;)Z
@@ -3163,32 +3354,28 @@
 
     move-object/from16 v0, p0
 
-    move-object v11, v2
-
     move/from16 v2, p1
-
-    move v12, v3
 
     move/from16 v3, p2
 
     move/from16 v4, p3
 
-    move v13, v5
+    move-object v14, v5
 
     move/from16 v5, p4
 
     invoke-static/range {v0 .. v5}, Ldev/flexy/controlcenter/Glyphs;->drawControl(Landroid/graphics/Canvas;Ljava/lang/String;FFFI)V
 
     .line 685
-    invoke-virtual {v6, v10}, Landroid/graphics/Canvas;->restoreToCount(I)V
+    invoke-virtual {v6, v13}, Landroid/graphics/Canvas;->restoreToCount(I)V
 
     .line 686
     invoke-virtual/range {p0 .. p0}, Landroid/graphics/Canvas;->save()I
 
-    move-result v10
+    move-result v13
 
     .line 687
-    invoke-virtual {v6, v11}, Landroid/graphics/Canvas;->clipOutPath(Landroid/graphics/Path;)Z
+    invoke-virtual {v6, v14}, Landroid/graphics/Canvas;->clipOutPath(Landroid/graphics/Path;)Z
 
     .line 688
     sget-object v0, Ldev/flexy/controlcenter/TileAnim;->PATH3:Landroid/graphics/Path;
@@ -3200,11 +3387,11 @@
 
     const v1, 0x3dc49ba6    # 0.096f
 
-    mul-float/2addr v1, v7
+    mul-float/2addr v1, v10
 
     sget-object v2, Landroid/graphics/Path$Direction;->CW:Landroid/graphics/Path$Direction;
 
-    invoke-virtual {v0, v13, v12, v1, v2}, Landroid/graphics/Path;->addCircle(FFFLandroid/graphics/Path$Direction;)V
+    invoke-virtual {v0, v7, v8, v1, v2}, Landroid/graphics/Path;->addCircle(FFFLandroid/graphics/Path$Direction;)V
 
     .line 690
     sget-object v0, Ldev/flexy/controlcenter/TileAnim;->PATH3:Landroid/graphics/Path;
@@ -3221,16 +3408,16 @@
     invoke-static/range {v0 .. v5}, Ldev/flexy/controlcenter/Glyphs;->drawControl(Landroid/graphics/Canvas;Ljava/lang/String;FFFI)V
 
     .line 692
-    invoke-virtual {v6, v10}, Landroid/graphics/Canvas;->restoreToCount(I)V
+    invoke-virtual {v6, v13}, Landroid/graphics/Canvas;->restoreToCount(I)V
 
     .line 693
     sget-object v0, Ldev/flexy/controlcenter/TileAnim;->SLASH:Landroid/graphics/Paint;
 
     const v1, 0x3db020c5    # 0.086f
 
-    mul-float/2addr v7, v1
+    mul-float/2addr v10, v1
 
-    invoke-virtual {v0, v7}, Landroid/graphics/Paint;->setStrokeWidth(F)V
+    invoke-virtual {v0, v10}, Landroid/graphics/Paint;->setStrokeWidth(F)V
 
     .line 694
     sget-object v0, Ldev/flexy/controlcenter/TileAnim;->SLASH:Landroid/graphics/Paint;
@@ -3242,13 +3429,13 @@
     .line 695
     sget-object v0, Ldev/flexy/controlcenter/TileAnim;->SLASH:Landroid/graphics/Paint;
 
-    move/from16 p1, v8
+    move/from16 p1, v11
 
-    move/from16 p2, v9
+    move/from16 p2, v12
 
-    move/from16 p3, v13
+    move/from16 p3, v7
 
-    move/from16 p4, v12
+    move/from16 p4, v8
 
     move-object/from16 p5, v0
 
@@ -3256,140 +3443,6 @@
 
     .line 696
     return-void
-.end method
-
-.method private static slashInk(FFF)Landroid/graphics/RectF;
-    .registers 14
-
-    .line 701
-    const/4 v0, 0x0
-
-    :try_start_1
-    invoke-static {}, Ldev/flexy/controlcenter/Symbols;->lastInk()Landroid/graphics/RectF;
-
-    move-result-object v1
-
-    .line 702
-    invoke-static {}, Ldev/flexy/controlcenter/Glyphs;->layerInk()Landroid/graphics/RectF;
-
-    move-result-object v2
-
-    .line 703
-    if-eqz v1, :cond_55
-
-    if-nez v2, :cond_e
-
-    goto :goto_55
-
-    .line 706
-    :cond_e
-    invoke-virtual {v1}, Landroid/graphics/RectF;->setEmpty()V
-
-    .line 707
-    invoke-virtual {v2}, Landroid/graphics/RectF;->setEmpty()V
-
-    .line 708
-    sget-object v3, Ldev/flexy/controlcenter/TileAnim;->PICTURE:Landroid/graphics/Picture;
-
-    .line 709
-    const/4 v4, 0x1
-
-    invoke-virtual {v3, v4, v4}, Landroid/graphics/Picture;->beginRecording(II)Landroid/graphics/Canvas;
-
-    move-result-object v5
-
-    .line 710
-    const-string v6, "bell.slash"
-
-    const/4 v10, -0x1
-
-    move v7, p0
-
-    move v8, p1
-
-    move v9, p2
-
-    invoke-static/range {v5 .. v10}, Ldev/flexy/controlcenter/Glyphs;->drawControl(Landroid/graphics/Canvas;Ljava/lang/String;FFFI)V
-
-    .line 711
-    invoke-virtual {v3}, Landroid/graphics/Picture;->endRecording()V
-
-    .line 712
-    invoke-virtual {v1}, Landroid/graphics/RectF;->isEmpty()Z
-
-    move-result p0
-
-    if-nez p0, :cond_2e
-
-    goto :goto_37
-
-    :cond_2e
-    invoke-virtual {v2}, Landroid/graphics/RectF;->isEmpty()Z
-
-    move-result p0
-
-    if-nez p0, :cond_36
-
-    move-object v1, v2
-
-    goto :goto_37
-
-    :cond_36
-    move-object v1, v0
-
-    .line 713
-    :goto_37
-    if-eqz v1, :cond_54
-
-    invoke-virtual {v1}, Landroid/graphics/RectF;->width()F
-
-    move-result p0
-
-    const/high16 p1, 0x3f800000    # 1.0f
-
-    cmpg-float p0, p0, p1
-
-    if-ltz p0, :cond_54
-
-    invoke-virtual {v1}, Landroid/graphics/RectF;->height()F
-
-    move-result p0
-
-    cmpg-float p0, p0, p1
-
-    if-gez p0, :cond_4c
-
-    goto :goto_54
-
-    .line 716
-    :cond_4c
-    sget-object p0, Ldev/flexy/controlcenter/TileAnim;->INK:Landroid/graphics/RectF;
-
-    invoke-virtual {p0, v1}, Landroid/graphics/RectF;->set(Landroid/graphics/RectF;)V
-
-    .line 717
-    sget-object p0, Ldev/flexy/controlcenter/TileAnim;->INK:Landroid/graphics/RectF;
-    :try_end_53
-    .catchall {:try_start_1 .. :try_end_53} :catchall_56
-
-    return-object p0
-
-    .line 714
-    :cond_54
-    :goto_54
-    return-object v0
-
-    .line 704
-    :cond_55
-    :goto_55
-    return-object v0
-
-    .line 718
-    :catchall_56
-    move-exception p0
-
-    .line 719
-    return-object v0
 .end method
 
 .method private static st(Ldev/flexy/controlcenter/Module;)Ldev/flexy/controlcenter/TileAnim$St;
@@ -3759,32 +3812,32 @@
 .method private static tab([FF)F
     .registers 5
 
-    .line 814
+    .line 829
     const/4 v0, 0x0
 
     cmpg-float v0, p1, v0
 
     if-gtz v0, :cond_9
 
-    .line 815
+    .line 830
     const/4 p1, 0x0
 
     aget p0, p0, p1
 
     return p0
 
-    .line 817
+    .line 832
     :cond_9
     float-to-int v0, p1
 
-    .line 818
+    .line 833
     array-length v1, p0
 
     add-int/lit8 v1, v1, -0x1
 
     if-lt v0, v1, :cond_15
 
-    .line 819
+    .line 834
     array-length p1, p0
 
     add-int/lit8 p1, p1, -0x1
@@ -3793,7 +3846,7 @@
 
     return p0
 
-    .line 821
+    .line 836
     :cond_15
     aget v1, p0, v0
 
