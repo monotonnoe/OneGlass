@@ -5906,6 +5906,15 @@
 
     .line 4302
     :goto_31f
+    # 3.65: a held slider (or pressed tile) is drawn over its neighbours
+    move-object/from16 v7, v23
+
+    invoke-static {v6, v7}, Ldev/flexy/controlcenter/TileAnim;->top(Ljava/util/List;Ldev/flexy/controlcenter/Module;)Ldev/flexy/controlcenter/Module;
+
+    move-result-object v7
+
+    move-object/from16 v23, v7
+
     mul-float v7, p3, v12
 
     move-object/from16 v0, p0

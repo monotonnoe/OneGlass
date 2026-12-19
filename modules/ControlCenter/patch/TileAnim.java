@@ -153,6 +153,39 @@ final class TileAnim {
         }
     }
 
+    /**
+     * CCView.drawContent: the module drawn last, over all the others. The one being edited stays on top;
+     * otherwise a slider that is held or stretched, else the tile pressed hardest (a pressed module grows
+     * over its neighbours instead of under them).
+     */
+    static Module top(java.util.List<Module> list, Module cur) {
+        if (cur != null || list == null) {
+            return cur;
+        }
+        try {
+            Module best = null;
+            float bestK = 0.001f;
+            for (int i = 0; i < list.size(); i++) {
+                Module m = list.get(i);
+                if (m == null) {
+                    continue;
+                }
+                float k = m.press.progress.value;
+                if (m instanceof SliderModule && (k > 0.001f || Math.abs(m.stretchY - 1.0f) > 0.0005f)) {
+                    k += 2.0f;
+                }
+                if (k > bestK) {
+                    bestK = k;
+                    best = m;
+                }
+            }
+            return best;
+        } catch (Throwable th) {
+            XLog.e("tile top", th);
+            return null;
+        }
+    }
+
     /** Glass.Press.down: the spring toward the pressed size. */
     static void down(Glass.Press p) {
         if (p.bounce) {
