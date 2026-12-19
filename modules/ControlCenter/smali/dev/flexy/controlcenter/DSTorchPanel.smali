@@ -589,7 +589,7 @@
 
     const v5, 0x3f666666    # 0.9f
 
-    invoke-virtual {v2, v3, v4, v5}, Ldev/flexy/controlcenter/Glass$Spring;->animateTo(FFF)V
+    invoke-static {v2, v3, v4, v5}, Ldev/flexy/controlcenter/TorchLevels;->snap(Ldev/flexy/controlcenter/Glass$Spring;FFF)V
 
     .line 133
     invoke-static {}, Landroid/os/SystemClock;->uptimeMillis()J
@@ -757,209 +757,41 @@
     .registers 16
 
     .prologue
-    .line 194
-    iget-boolean v0, p0, Ldev/flexy/controlcenter/DSTorchPanel;->usable:Z
-
-    if-eqz v0, :cond_9b
-
-    .line 195
-    :goto_4
-    invoke-virtual {p3}, Landroid/graphics/RectF;->height()F
-
-    move-result v0
-
-    const/high16 v1, 0x40a00000    # 5.0f
-
-    div-float v7, v0, v1
-
-    .line 196
-    const/4 v0, 0x0
-
-    const/high16 v1, 0x40a00000    # 5.0f
-
-    iget-object v2, p0, Ldev/flexy/controlcenter/DSTorchPanel;->fill:Ldev/flexy/controlcenter/Glass$Spring;
-
-    iget v2, v2, Ldev/flexy/controlcenter/Glass$Spring;->value:F
-
-    invoke-static {v1, v2}, Ljava/lang/Math;->min(FF)F
-
-    move-result v1
-
-    invoke-static {v0, v1}, Ljava/lang/Math;->max(FF)F
-
-    move-result v0
-
-    .line 198
-    const v1, 0x3a83126f    # 0.001f
-
-    cmpl-float v1, p5, v1
-
-    if-lez v1, :cond_54
-
-    const v1, 0x3a83126f    # 0.001f
-
-    cmpl-float v1, v0, v1
-
-    if-lez v1, :cond_54
-
-    .line 199
-    iget v1, p3, Landroid/graphics/RectF;->bottom:F
-
-    const/high16 v2, 0x40a00000    # 5.0f
-
-    div-float/2addr v0, v2
-
-    invoke-virtual {p3}, Landroid/graphics/RectF;->height()F
-
-    move-result v2
-
-    mul-float/2addr v0, v2
-
-    sub-float v2, v1, v0
-
-    .line 200
-    iget v0, p3, Landroid/graphics/RectF;->left:F
-
-    const/high16 v1, 0x3f800000    # 1.0f
-
-    sub-float v1, v0, v1
-
-    iget v0, p3, Landroid/graphics/RectF;->right:F
-
-    const/high16 v3, 0x3f800000    # 1.0f
-
-    add-float/2addr v3, v0
-
-    iget v0, p3, Landroid/graphics/RectF;->bottom:F
-
-    const/high16 v4, 0x3f800000    # 1.0f
-
-    add-float/2addr v4, v0
-
-    const v0, 0x4d96cdff    # 3.1626032E8f
-
-    .line 201
-    invoke-static {v0, p5}, Ldev/flexy/controlcenter/Style;->alpha(IF)I
-
-    move-result v0
-
-    invoke-virtual {p2, v0}, Ldev/flexy/controlcenter/CCView;->flat(I)Landroid/graphics/Paint;
-
-    move-result-object v5
-
-    move-object v0, p1
-
-    .line 200
-    invoke-virtual/range {v0 .. v5}, Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V
-
-    .line 204
-    :cond_54
+    # 3.61: the segments as on the iPad (TorchLevels)
     invoke-virtual {p0}, Ldev/flexy/controlcenter/DSTorchPanel;->contentAlpha()F
 
-    move-result v0
+    move-result v6
 
-    mul-float/2addr v0, p5
+    iget v4, p0, Ldev/flexy/controlcenter/DSTorchPanel;->level:I
 
-    .line 205
-    const v1, 0x3a83126f    # 0.001f
-
-    cmpl-float v1, v0, v1
-
-    if-lez v1, :cond_a1
-
-    .line 206
-    const v1, 0x45ffffff    # 8191.9995f
-
-    invoke-static {v1, v0}, Ldev/flexy/controlcenter/Style;->alpha(IF)I
-
-    move-result v8
-
-    .line 207
-    const/high16 v0, 0x3f800000    # 1.0f
-
-    const v1, 0x3f333333    # 0.7f
-
-    iget v2, p0, Ldev/flexy/controlcenter/DSTorchPanel;->pt:F
-
-    mul-float/2addr v1, v2
-
-    invoke-static {v0, v1}, Ljava/lang/Math;->max(FF)F
-
-    move-result v0
-
-    const/high16 v1, 0x40000000    # 2.0f
-
-    div-float v9, v0, v1
-
-    .line 208
-    const/4 v0, 0x1
-
-    move v6, v0
-
-    :goto_79
-    const/4 v0, 0x5
-
-    if-ge v6, v0, :cond_a1
-
-    .line 209
-    iget v0, p3, Landroid/graphics/RectF;->bottom:F
-
-    int-to-float v1, v6
-
-    mul-float/2addr v1, v7
-
-    sub-float/2addr v0, v1
-
-    .line 210
-    iget v1, p3, Landroid/graphics/RectF;->left:F
-
-    const/high16 v2, 0x3f800000    # 1.0f
-
-    sub-float/2addr v1, v2
-
-    sub-float v2, v0, v9
-
-    iget v3, p3, Landroid/graphics/RectF;->right:F
-
-    const/high16 v4, 0x3f800000    # 1.0f
-
-    add-float/2addr v3, v4
-
-    add-float v4, v0, v9
-
-    invoke-virtual {p2, v8}, Ldev/flexy/controlcenter/CCView;->flat(I)Landroid/graphics/Paint;
-
-    move-result-object v5
+    iget-boolean v5, p0, Ldev/flexy/controlcenter/DSTorchPanel;->usable:Z
 
     move-object v0, p1
 
-    invoke-virtual/range {v0 .. v5}, Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V
+    move-object v1, p2
 
-    .line 208
-    add-int/lit8 v0, v6, 0x1
+    move-object v2, p3
 
-    move v6, v0
+    move v3, p5
 
-    goto :goto_79
+    invoke-static/range {v0 .. v6}, Ldev/flexy/controlcenter/TorchLevels;->draw(Landroid/graphics/Canvas;Ldev/flexy/controlcenter/CCView;Landroid/graphics/RectF;FIZF)V
 
-    .line 194
-    :cond_9b
-    const v0, 0x3ecccccd    # 0.4f
-
-    mul-float/2addr p5, v0
-
-    goto/16 :goto_4
-
-    .line 213
-    :cond_a1
     iget-boolean v0, p0, Ldev/flexy/controlcenter/DSTorchPanel;->titled:Z
 
-    if-eqz v0, :cond_a8
+    if-eqz v0, :cond_end
 
-    invoke-direct {p0, p1, p2, p3, p5}, Ldev/flexy/controlcenter/DSTorchPanel;->drawSourceTitles(Landroid/graphics/Canvas;Ldev/flexy/controlcenter/CCView;Landroid/graphics/RectF;F)V
+    move v3, p5
 
-    .line 214
-    :cond_a8
+    if-nez v5, :cond_titles
+
+    const v0, 0x3ecccccd    # 0.4f
+
+    mul-float/2addr v3, v0
+
+    :cond_titles
+    invoke-direct {p0, p1, p2, p3, v3}, Ldev/flexy/controlcenter/DSTorchPanel;->drawSourceTitles(Landroid/graphics/Canvas;Ldev/flexy/controlcenter/CCView;Landroid/graphics/RectF;F)V
+
+    :cond_end
     return-void
 .end method
 
@@ -1033,78 +865,21 @@
 .end method
 
 .method onTrackTap(Ldev/flexy/controlcenter/CCView;FF)V
-    .registers 9
+    .registers 6
 
     .prologue
-    const/4 v0, 0x0
+    # 3.61: the tapped segment; the bottom one is off (TorchLevels)
+    iget-object v0, p0, Ldev/flexy/controlcenter/DSTorchPanel;->track:Landroid/graphics/RectF;
 
-    const/4 v4, 0x1
+    invoke-static {v0, p3}, Ldev/flexy/controlcenter/TorchLevels;->fromTap(Landroid/graphics/RectF;F)I
 
-    .line 148
-    const/high16 v1, 0x3f800000    # 1.0f
+    move-result v0
 
-    iget-object v2, p0, Ldev/flexy/controlcenter/DSTorchPanel;->track:Landroid/graphics/RectF;
+    const/4 v1, 0x1
 
-    invoke-virtual {v2}, Landroid/graphics/RectF;->height()F
+    invoke-direct {p0, p1, v0, v1}, Ldev/flexy/controlcenter/DSTorchPanel;->set(Ldev/flexy/controlcenter/CCView;IZ)V
 
-    move-result v2
-
-    const/high16 v3, 0x40a00000    # 5.0f
-
-    div-float/2addr v2, v3
-
-    invoke-static {v1, v2}, Ljava/lang/Math;->max(FF)F
-
-    move-result v1
-
-    .line 149
-    iget-object v2, p0, Ldev/flexy/controlcenter/DSTorchPanel;->track:Landroid/graphics/RectF;
-
-    iget v2, v2, Landroid/graphics/RectF;->bottom:F
-
-    sub-float/2addr v2, p3
-
-    div-float v1, v2, v1
-
-    float-to-double v2, v1
-
-    invoke-static {v2, v3}, Ljava/lang/Math;->floor(D)D
-
-    move-result-wide v2
-
-    double-to-int v1, v2
-
-    .line 150
-    const/4 v2, 0x4
-
-    invoke-static {v2, v1}, Ljava/lang/Math;->min(II)I
-
-    move-result v1
-
-    invoke-static {v0, v1}, Ljava/lang/Math;->max(II)I
-
-    move-result v1
-
-    add-int/lit8 v1, v1, 0x1
-
-    .line 151
-    if-ne v1, v4, :cond_33
-
-    iget v2, p0, Ldev/flexy/controlcenter/DSTorchPanel;->level:I
-
-    if-ne v2, v4, :cond_33
-
-    .line 152
-    :goto_2f
-    invoke-direct {p0, p1, v0, v4}, Ldev/flexy/controlcenter/DSTorchPanel;->set(Ldev/flexy/controlcenter/CCView;IZ)V
-
-    .line 153
     return-void
-
-    :cond_33
-    move v0, v1
-
-    goto :goto_2f
 .end method
 
 .method onValue(Ldev/flexy/controlcenter/CCView;FZ)V
@@ -1112,11 +887,8 @@
 
     .prologue
     .line 140
-    const/high16 v0, 0x40a00000    # 5.0f
-
-    mul-float/2addr v0, p2
-
-    invoke-static {v0}, Ljava/lang/Math;->round(F)I
+    # 3.61: the step under the finger (TorchLevels)
+    invoke-static {p2}, Ldev/flexy/controlcenter/TorchLevels;->fromValue(F)I
 
     move-result v0
 
@@ -1398,7 +1170,7 @@
 
     const/4 v1, 0x0
 
-    invoke-virtual {v0, v1, v8, v9}, Ldev/flexy/controlcenter/Glass$Spring;->animateTo(FFF)V
+    invoke-static {v0, v1, v8, v9}, Ldev/flexy/controlcenter/TorchLevels;->snap(Ldev/flexy/controlcenter/Glass$Spring;FFF)V
 
     move v0, v2
 
@@ -1435,7 +1207,7 @@
 
     int-to-float v1, v1
 
-    invoke-virtual {v0, v1, v8, v9}, Ldev/flexy/controlcenter/Glass$Spring;->animateTo(FFF)V
+    invoke-static {v0, v1, v8, v9}, Ldev/flexy/controlcenter/TorchLevels;->snap(Ldev/flexy/controlcenter/Glass$Spring;FFF)V
 
     move v0, v2
 
@@ -1523,17 +1295,15 @@
 .end method
 
 .method value()F
-    .registers 3
+    .registers 2
 
     .prologue
-    .line 86
+    # 3.61: four steps above the "off" segment (TorchLevels)
     iget v0, p0, Ldev/flexy/controlcenter/DSTorchPanel;->level:I
 
-    int-to-float v0, v0
+    invoke-static {v0}, Ldev/flexy/controlcenter/TorchLevels;->value(I)F
 
-    const/high16 v1, 0x40a00000    # 5.0f
-
-    div-float/2addr v0, v1
+    move-result v0
 
     return v0
 .end method
