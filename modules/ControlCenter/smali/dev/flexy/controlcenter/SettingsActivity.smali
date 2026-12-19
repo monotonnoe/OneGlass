@@ -5268,6 +5268,17 @@
 
     :nc_icons_not_ours
 
+    # 3.70: Glass by Owegv licence picked in Files
+    invoke-static {p0, p1, p2, p3}, Ldev/flexy/controlcenter/Owegv;->onResult(Landroid/app/Activity;IILandroid/content/Intent;)Z
+
+    move-result v1
+
+    if-eqz v1, :owegv_not_ours
+
+    return-void
+
+    :owegv_not_ours
+
     .line 494
     const/4 v1, 0x1
 

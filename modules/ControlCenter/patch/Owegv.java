@@ -263,9 +263,9 @@ final class Owegv {
         }
         if (request.length() > 0) {
             return tr("Запрос готов. Нажмите «Отправить» и перешлите request.json владельцу SDK. "
-                            + "Когда он пришлёт license.json, скопируйте его текст и нажмите «Вставить лицензию».",
+                            + "Когда он пришлёт license.json, нажмите «Лицензия…» и выберите файл.",
                     "Request ready. Tap “Send” and forward request.json to the SDK owner. "
-                            + "When the licence arrives, copy its text and tap “Paste licence”.");
+                            + "When the licence arrives, tap “Licence…” and pick the file.");
         }
         if (code.length() > 0) {
             return tr("Код сохранён. Откройте Пункт управления один раз: System UI создаст запрос "
@@ -305,7 +305,7 @@ final class Owegv {
                 .setView(box)
                 .setPositiveButton(tr("Сохранить", "Save"), null)
                 .setNeutralButton(tr("Отправить", "Send"), null)
-                .setNegativeButton(tr("Вставить лицензию", "Paste licence"), null)
+                .setNegativeButton(tr("Лицензия…", "Licence…"), null)
                 .create();
 
         final SharedPreferences.OnSharedPreferenceChangeListener listener =
@@ -356,7 +356,7 @@ final class Owegv {
                 d.getButton(AlertDialog.BUTTON_NEGATIVE).setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
-                        pasteLicense(a);
+                        chooseLicense(a);
                     }
                 });
             }
@@ -439,6 +439,79 @@ final class Owegv {
         }
     }
 
+    static final int PICK_LICENSE = 0x4f57;
+
+    private static void chooseLicense(final Activity a) {
+        String[] items = {tr("Выбрать файл", "Choose file"), tr("Вставить из буфера", "Paste from clipboard")};
+        new AlertDialog.Builder(a)
+                .setTitle("license.json")
+                .setItems(items, new android.content.DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(android.content.DialogInterface d, int which) {
+                        if (which == 0) pickFile(a);
+                        else pasteLicense(a);
+                    }
+                })
+                .show();
+    }
+
+    private static void pickFile(Activity a) {
+        Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        i.addCategory(Intent.CATEGORY_OPENABLE);
+        i.setType("*/*");
+        i.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"application/json", "text/plain",
+                "application/octet-stream", "text/*"});
+        try {
+            a.startActivityForResult(i, PICK_LICENSE);
+        } catch (Throwable t) {
+            XLog.e("owegv", t);
+            toast(a, tr("Не удалось открыть «Файлы»", "Could not open Files"));
+        }
+    }
+
+    /** SettingsActivity.onActivityResult hook; true when the result was ours. */
+    static boolean onResult(Activity a, int request, int result, Intent data) {
+        if (request != PICK_LICENSE) return false;
+        if (result != Activity.RESULT_OK || data == null || data.getData() == null) return true;
+        String s = null;
+        try {
+            java.io.InputStream in = a.getContentResolver().openInputStream(data.getData());
+            if (in != null) {
+                try {
+                    java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+                    byte[] buf = new byte[8192];
+                    int n;
+                    while ((n = in.read(buf)) > 0) {
+                        bo.write(buf, 0, n);
+                        if (bo.size() > 1 << 20) break;
+                    }
+                    s = new String(bo.toByteArray(), StandardCharsets.UTF_8);
+                } finally {
+                    in.close();
+                }
+            }
+        } catch (Throwable t) {
+            XLog.e("owegv", t);
+        }
+        saveLicense(a, s == null ? "" : s.trim(),
+                tr("В файле нет лицензии: нужен license.json от владельца SDK.",
+                        "The file has no licence: pick the license.json from the SDK owner."));
+        return true;
+    }
+
+    private static boolean saveLicense(Activity a, String s, String bad) {
+        if (s.startsWith("\uFEFF")) s = s.substring(1);
+        if (!s.startsWith("{") || !s.contains("\"payload\"") || !s.contains("\"signature\"")) {
+            toast(a, bad);
+            return false;
+        }
+        a.getSharedPreferences(PREFS, 0).edit().putString(K_LICENSE, s)
+                .putString(K_STATUS, "").putString(K_LOG, "").apply();
+        notifySystemUi(a);
+        toast(a, tr("Лицензия сохранена. Откройте Пункт управления.", "Licence saved. Open Control Center."));
+        return true;
+    }
+
     private static void pasteLicense(Activity a) {
         ClipboardManager cm = (ClipboardManager) a.getSystemService(Context.CLIPBOARD_SERVICE);
         CharSequence text = null;
@@ -450,14 +523,7 @@ final class Owegv {
             XLog.e("owegv", t);
         }
         String s = text == null ? "" : text.toString().trim();
-        if (!s.startsWith("{") || !s.contains("\"payload\"") || !s.contains("\"signature\"")) {
-            toast(a, tr("В буфере нет license.json: скопируйте весь текст файла лицензии.",
-                    "The clipboard has no license.json: copy the whole licence file text."));
-            return;
-        }
-        a.getSharedPreferences(PREFS, 0).edit().putString(K_LICENSE, s)
-                .putString(K_STATUS, "").putString(K_LOG, "").apply();
-        notifySystemUi(a);
-        toast(a, tr("Лицензия сохранена", "Licence saved"));
+        saveLicense(a, s, tr("В буфере нет license.json: скопируйте весь текст файла лицензии.",
+                "The clipboard has no license.json: copy the whole licence file text."));
     }
 }

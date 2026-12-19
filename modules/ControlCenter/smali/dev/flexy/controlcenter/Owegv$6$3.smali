@@ -51,7 +51,7 @@
 
     iget-object p1, p1, Ldev/flexy/controlcenter/Owegv$6;->val$a:Landroid/app/Activity;
 
-    # invokes: Ldev/flexy/controlcenter/Owegv;->pasteLicense(Landroid/app/Activity;)V
+    # invokes: Ldev/flexy/controlcenter/Owegv;->chooseLicense(Landroid/app/Activity;)V
     invoke-static {p1}, Ldev/flexy/controlcenter/Owegv;->access$500(Landroid/app/Activity;)V
 
     .line 360

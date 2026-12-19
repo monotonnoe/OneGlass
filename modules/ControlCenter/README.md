@@ -1,6 +1,10 @@
-# Control Center 3.69
+# Control Center 3.70
 
 LSPosed-модуль `dev.flexy.controlcenter`: Пункт управления iOS вместо панели быстрых настроек System UI (One UI 8.5). Восстановлен из `ControlCenter_9.apk` (версия 2.41, versionCode 59).
+
+## Что нового в 3.70
+
+- **Лицензия Owegv из файла.** Кнопка в «Glass by Owegv» теперь называется «Лицензия…» и предлагает два способа: «Выбрать файл» или «Вставить из буфера». «Выбрать файл» открывает «Файлы», там можно выбрать `license.json` из «Загрузок», Telegram и т. п. Модуль читает файл и проверяет, что в нём есть `payload` и `signature`. Метка BOM в начале файла не мешает. Затем модуль сохраняет лицензию и передаёт её в System UI. Код: `Owegv.chooseLicense`, `Owegv.onResult` (вызывается из `SettingsActivity.onActivityResult`).
 
 ## Что нового в 3.69
 
