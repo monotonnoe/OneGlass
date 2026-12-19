@@ -104,8 +104,10 @@ final class Privacy {
      * 3.40: under the blurred Control Center, over what is behind its window (the app, blurred by
      * the system's own blur behind the shade, which this blur cannot reach): it showed through,
      * readable, where the iPad shows only the blurred controls on dark.
+     * 3.58: 65 % still let bright home-screen digits through (a quarter of their light passed both
+     * layers); now fully black under the blurred Control Center, as on the iPad.
      */
-    private static final int BEHIND = 0xa6000000;
+    private static final int BEHIND = 0xff000000;
     private static final long ANIM_MS = 260L;
 
     static final class Use {

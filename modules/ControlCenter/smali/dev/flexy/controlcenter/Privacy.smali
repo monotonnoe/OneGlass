@@ -14,7 +14,7 @@
 # static fields
 .field private static final ANIM_MS:J = 0x104L
 
-.field private static final BEHIND:I = -0x5a000000
+.field private static final BEHIND:I = -0x1000000
 
 .field private static final BLUR_PT:F = 22.0f
 
@@ -2717,7 +2717,7 @@
     invoke-virtual {v5, v1}, Landroid/graphics/RenderNode;->setRenderEffect(Landroid/graphics/RenderEffect;)Z
 
     .line 429
-    const/high16 v1, -0x5a000000
+    const/high16 v1, -0x1000000
 
     invoke-static {v1, v0}, Ldev/flexy/controlcenter/Style;->alpha(IF)I
 
