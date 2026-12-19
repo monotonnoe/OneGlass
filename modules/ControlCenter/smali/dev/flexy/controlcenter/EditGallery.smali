@@ -1824,6 +1824,14 @@
     .line 449
     invoke-virtual/range {v2 .. v11}, Ldev/flexy/controlcenter/GalleryGlass;->capsule(Landroid/graphics/Canvas;Landroid/graphics/RectF;FFIIFII)V
 
+    # 3.75: Glass by Owegv drew the whole field (rim, highlight, shadow): no stock glass
+    # or lit rim over it, straight to the icon and the text
+    invoke-static {}, Ldev/flexy/controlcenter/OwegvSearch;->drew()Z
+
+    move-result v2
+
+    if-nez v2, :goto_cf
+
     .line 451
     if-eqz v12, :cond_178
 

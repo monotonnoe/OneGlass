@@ -24,6 +24,8 @@
 
 .field private static broken:Z
 
+.field private static drew:Z
+
 .field private static shader:Landroid/graphics/RuntimeShader;
 
 
@@ -60,7 +62,7 @@
 .method private constructor <init>()V
     .registers 1
 
-    .line 32
+    .line 38
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -69,339 +71,344 @@
 .method static capsule(Ldev/flexy/controlcenter/GalleryGlass;Landroid/graphics/Canvas;Landroid/graphics/RectF;FFIIFII)Z
     .registers 26
 
-    .line 36
+    .line 42
     move-object/from16 v0, p0
 
     move-object/from16 v1, p1
 
     move-object/from16 v2, p2
 
-    move/from16 v3, p6
+    const/4 v3, 0x0
 
+    sput-boolean v3, Ldev/flexy/controlcenter/OwegvSearch;->drew:Z
+
+    .line 43
     sget-boolean v4, Ldev/flexy/controlcenter/OwegvSearch;->broken:Z
 
-    if-nez v4, :cond_179
+    if-nez v4, :cond_170
 
     sget v4, Ldev/flexy/controlcenter/Owegv;->preset:I
 
-    if-eqz v4, :cond_179
+    if-eqz v4, :cond_170
 
     invoke-static {}, Ldev/flexy/controlcenter/Owegv;->ready()Z
 
     move-result v4
 
-    if-nez v4, :cond_19
+    if-nez v4, :cond_1a
 
-    const/4 v1, 0x0
+    move v1, v3
 
-    goto/16 :goto_17a
+    goto/16 :goto_171
 
-    .line 37
-    :cond_19
+    .line 44
+    :cond_1a
     iget-object v4, v0, Ldev/flexy/controlcenter/GalleryGlass;->content:Landroid/graphics/RenderNode;
 
-    if-eqz v4, :cond_177
+    if-eqz v4, :cond_16e
 
     invoke-virtual/range {p2 .. p2}, Landroid/graphics/RectF;->width()F
 
     move-result v4
 
-    const/4 v6, 0x0
+    const/4 v5, 0x0
 
-    cmpg-float v4, v4, v6
+    cmpg-float v4, v4, v5
 
-    if-lez v4, :cond_177
+    if-lez v4, :cond_16e
 
     invoke-virtual/range {p2 .. p2}, Landroid/graphics/RectF;->height()F
 
     move-result v4
 
-    cmpg-float v4, v4, v6
+    cmpg-float v4, v4, v5
 
-    if-lez v4, :cond_177
+    if-lez v4, :cond_16e
 
     invoke-virtual/range {p1 .. p1}, Landroid/graphics/Canvas;->isHardwareAccelerated()Z
 
     move-result v4
 
-    if-nez v4, :cond_37
+    if-nez v4, :cond_38
 
-    const/4 v1, 0x0
+    move v1, v3
 
-    goto/16 :goto_178
+    goto/16 :goto_16f
 
-    .line 38
-    :cond_37
+    .line 45
+    :cond_38
     const v4, 0x3a83126f    # 0.001f
 
     cmpg-float v4, p7, v4
 
-    const/4 v7, 0x1
+    const/4 v6, 0x1
 
-    if-gtz v4, :cond_40
+    if-gtz v4, :cond_41
 
-    return v7
+    return v6
 
-    .line 40
-    :cond_40
-    :try_start_40
+    .line 47
+    :cond_41
+    :try_start_41
     invoke-virtual/range {p2 .. p2}, Landroid/graphics/RectF;->width()F
 
     move-result v4
 
     invoke-virtual/range {p2 .. p2}, Landroid/graphics/RectF;->height()F
 
-    move-result v8
+    move-result v7
 
-    invoke-static {v4, v8}, Ljava/lang/Math;->min(FF)F
-
-    move-result v4
-
-    const/high16 v8, 0x3f000000    # 0.5f
-
-    mul-float/2addr v4, v8
-
-    move/from16 v8, p3
-
-    invoke-static {v8, v4}, Ljava/lang/Math;->min(FF)F
+    invoke-static {v4, v7}, Ljava/lang/Math;->min(FF)F
 
     move-result v4
 
-    invoke-static {v6, v4}, Ljava/lang/Math;->max(FF)F
+    const/high16 v7, 0x3f000000    # 0.5f
+
+    mul-float/2addr v4, v7
+
+    move/from16 v7, p3
+
+    invoke-static {v7, v4}, Ljava/lang/Math;->min(FF)F
 
     move-result v4
 
-    .line 41
+    invoke-static {v5, v4}, Ljava/lang/Math;->max(FF)F
+
+    move-result v4
+
+    .line 48
     invoke-virtual/range {p2 .. p2}, Landroid/graphics/RectF;->width()F
 
-    move-result v8
+    move-result v7
 
     invoke-virtual/range {p2 .. p2}, Landroid/graphics/RectF;->height()F
+
+    move-result v8
+
+    move/from16 v9, p4
+
+    move/from16 v10, p6
+
+    invoke-static {v4, v7, v8, v9, v10}, Ldev/flexy/controlcenter/OwegvSearch;->params(FFFFI)Lcom/owegv/glass/GlassParams;
+
+    move-result-object v7
+
+    .line 51
+    iget v8, v7, Lcom/owegv/glass/GlassParams;->refraction:F
+
+    iget v9, v7, Lcom/owegv/glass/GlassParams;->blur:F
+
+    const/high16 v10, 0x40000000    # 2.0f
+
+    mul-float/2addr v9, v10
+
+    add-float/2addr v8, v9
+
+    iget v9, v7, Lcom/owegv/glass/GlassParams;->thickness:F
+
+    const/high16 v10, 0x3e800000    # 0.25f
+
+    mul-float/2addr v9, v10
+
+    add-float/2addr v8, v9
+
+    const/high16 v9, 0x40800000    # 4.0f
+
+    add-float/2addr v8, v9
+
+    .line 52
+    iget v9, v2, Landroid/graphics/RectF;->left:F
+
+    sub-float/2addr v9, v8
+
+    invoke-static {v5, v9}, Ljava/lang/Math;->max(FF)F
 
     move-result v9
 
-    move/from16 v10, p4
+    float-to-double v9, v9
 
-    invoke-static {v4, v8, v9, v10}, Ldev/flexy/controlcenter/OwegvSearch;->params(FFFF)Lcom/owegv/glass/GlassParams;
+    invoke-static {v9, v10}, Ljava/lang/Math;->floor(D)D
 
-    move-result-object v8
+    move-result-wide v9
 
-    .line 44
-    iget v9, v8, Lcom/owegv/glass/GlassParams;->refraction:F
+    double-to-int v9, v9
 
-    iget v10, v8, Lcom/owegv/glass/GlassParams;->blur:F
+    .line 53
+    iget v10, v2, Landroid/graphics/RectF;->top:F
 
-    const/high16 v11, 0x40000000    # 2.0f
+    sub-float/2addr v10, v8
 
-    mul-float/2addr v10, v11
+    invoke-static {v5, v10}, Ljava/lang/Math;->max(FF)F
 
-    add-float/2addr v9, v10
+    move-result v5
 
-    iget v10, v8, Lcom/owegv/glass/GlassParams;->thickness:F
-
-    const/high16 v11, 0x3e800000    # 0.25f
-
-    mul-float/2addr v10, v11
-
-    add-float/2addr v9, v10
-
-    const/high16 v10, 0x40800000    # 4.0f
-
-    add-float/2addr v9, v10
-
-    .line 45
-    iget v10, v2, Landroid/graphics/RectF;->left:F
-
-    sub-float/2addr v10, v9
-
-    invoke-static {v6, v10}, Ljava/lang/Math;->max(FF)F
-
-    move-result v10
-
-    float-to-double v10, v10
+    float-to-double v10, v5
 
     invoke-static {v10, v11}, Ljava/lang/Math;->floor(D)D
 
     move-result-wide v10
 
+    double-to-int v5, v10
+
+    .line 54
+    move/from16 v10, p8
+
+    invoke-static {v6, v10}, Ljava/lang/Math;->max(II)I
+
+    move-result v10
+
+    int-to-float v10, v10
+
+    iget v11, v2, Landroid/graphics/RectF;->right:F
+
+    add-float/2addr v11, v8
+
+    invoke-static {v10, v11}, Ljava/lang/Math;->min(FF)F
+
+    move-result v10
+
+    float-to-double v10, v10
+
+    invoke-static {v10, v11}, Ljava/lang/Math;->ceil(D)D
+
+    move-result-wide v10
+
     double-to-int v10, v10
 
-    .line 46
-    iget v11, v2, Landroid/graphics/RectF;->top:F
+    .line 55
+    move/from16 v11, p9
 
-    sub-float/2addr v11, v9
-
-    invoke-static {v6, v11}, Ljava/lang/Math;->max(FF)F
-
-    move-result v6
-
-    float-to-double v11, v6
-
-    invoke-static {v11, v12}, Ljava/lang/Math;->floor(D)D
-
-    move-result-wide v11
-
-    double-to-int v6, v11
-
-    .line 47
-    move/from16 v11, p8
-
-    invoke-static {v7, v11}, Ljava/lang/Math;->max(II)I
+    invoke-static {v6, v11}, Ljava/lang/Math;->max(II)I
 
     move-result v11
 
     int-to-float v11, v11
 
-    iget v12, v2, Landroid/graphics/RectF;->right:F
+    iget v12, v2, Landroid/graphics/RectF;->bottom:F
 
-    add-float/2addr v12, v9
+    add-float/2addr v12, v8
 
     invoke-static {v11, v12}, Ljava/lang/Math;->min(FF)F
 
-    move-result v11
+    move-result v8
 
-    float-to-double v11, v11
+    float-to-double v11, v8
 
     invoke-static {v11, v12}, Ljava/lang/Math;->ceil(D)D
 
     move-result-wide v11
 
-    double-to-int v11, v11
+    double-to-int v8, v11
 
-    .line 48
-    move/from16 v12, p9
+    .line 56
+    sub-int v11, v10, v9
 
-    invoke-static {v7, v12}, Ljava/lang/Math;->max(II)I
+    if-lt v11, v6, :cond_161
 
-    move-result v12
+    sub-int v12, v8, v5
 
-    int-to-float v12, v12
+    if-ge v12, v6, :cond_c7
 
-    iget v13, v2, Landroid/graphics/RectF;->bottom:F
+    goto/16 :goto_161
 
-    add-float/2addr v13, v9
+    .line 57
+    :cond_c7
+    sget-object v13, Ldev/flexy/controlcenter/OwegvSearch;->LOCAL:Landroid/graphics/RectF;
 
-    invoke-static {v12, v13}, Ljava/lang/Math;->min(FF)F
+    iget v14, v2, Landroid/graphics/RectF;->left:F
 
-    move-result v9
+    int-to-float v15, v9
 
-    float-to-double v12, v9
+    sub-float/2addr v14, v15
 
-    invoke-static {v12, v13}, Ljava/lang/Math;->ceil(D)D
+    iget v3, v2, Landroid/graphics/RectF;->top:F
 
-    move-result-wide v12
+    int-to-float v6, v5
 
-    double-to-int v9, v12
-
-    .line 49
-    sub-int v12, v11, v10
-
-    if-lt v12, v7, :cond_16a
-
-    sub-int v13, v9, v6
-
-    if-ge v13, v7, :cond_c4
-
-    goto/16 :goto_16a
-
-    .line 50
-    :cond_c4
-    sget-object v14, Ldev/flexy/controlcenter/OwegvSearch;->LOCAL:Landroid/graphics/RectF;
-
-    iget v15, v2, Landroid/graphics/RectF;->left:F
-
-    int-to-float v5, v10
-
-    sub-float/2addr v15, v5
-
-    iget v7, v2, Landroid/graphics/RectF;->top:F
-
-    int-to-float v3, v6
-
-    sub-float/2addr v7, v3
+    sub-float/2addr v3, v6
 
     iget v1, v2, Landroid/graphics/RectF;->right:F
 
-    sub-float/2addr v1, v5
+    sub-float/2addr v1, v15
 
-    iget v5, v2, Landroid/graphics/RectF;->bottom:F
+    iget v15, v2, Landroid/graphics/RectF;->bottom:F
 
-    sub-float/2addr v5, v3
+    sub-float/2addr v15, v6
 
-    invoke-virtual {v14, v15, v7, v1, v5}, Landroid/graphics/RectF;->set(FFFF)V
+    invoke-virtual {v13, v14, v3, v1, v15}, Landroid/graphics/RectF;->set(FFFF)V
 
-    .line 52
+    .line 59
     sget-object v1, Ldev/flexy/controlcenter/OwegvSearch;->shader:Landroid/graphics/RuntimeShader;
 
-    if-nez v1, :cond_e4
+    if-nez v1, :cond_e7
 
     sget-object v1, Ldev/flexy/controlcenter/OwegvSearch;->LOCAL:Landroid/graphics/RectF;
 
-    invoke-static {v1, v8}, Lcom/owegv/glass/Glass;->createRuntimeShader(Landroid/graphics/RectF;Lcom/owegv/glass/GlassParams;)Landroid/graphics/RuntimeShader;
+    invoke-static {v1, v7}, Lcom/owegv/glass/Glass;->createRuntimeShader(Landroid/graphics/RectF;Lcom/owegv/glass/GlassParams;)Landroid/graphics/RuntimeShader;
 
     move-result-object v1
 
     sput-object v1, Ldev/flexy/controlcenter/OwegvSearch;->shader:Landroid/graphics/RuntimeShader;
 
-    goto :goto_eb
+    goto :goto_ee
 
-    .line 53
-    :cond_e4
+    .line 60
+    :cond_e7
     sget-object v1, Ldev/flexy/controlcenter/OwegvSearch;->shader:Landroid/graphics/RuntimeShader;
 
     sget-object v3, Ldev/flexy/controlcenter/OwegvSearch;->LOCAL:Landroid/graphics/RectF;
 
-    invoke-static {v1, v3, v8}, Lcom/owegv/glass/Glass;->updateShader(Landroid/graphics/RuntimeShader;Landroid/graphics/RectF;Lcom/owegv/glass/GlassParams;)V
+    invoke-static {v1, v3, v7}, Lcom/owegv/glass/Glass;->updateShader(Landroid/graphics/RuntimeShader;Landroid/graphics/RectF;Lcom/owegv/glass/GlassParams;)V
 
-    .line 55
-    :goto_eb
+    .line 62
+    :goto_ee
     sget-object v1, Ldev/flexy/controlcenter/OwegvSearch;->NODE:Landroid/graphics/RenderNode;
 
-    invoke-virtual {v1, v10, v6, v11, v9}, Landroid/graphics/RenderNode;->setPosition(IIII)Z
+    invoke-virtual {v1, v9, v5, v10, v8}, Landroid/graphics/RenderNode;->setPosition(IIII)Z
 
-    .line 56
+    .line 63
     sget-object v1, Ldev/flexy/controlcenter/OwegvSearch;->NODE:Landroid/graphics/RenderNode;
 
-    invoke-virtual {v1, v12, v13}, Landroid/graphics/RenderNode;->beginRecording(II)Landroid/graphics/RecordingCanvas;
+    invoke-virtual {v1, v11, v12}, Landroid/graphics/RenderNode;->beginRecording(II)Landroid/graphics/RecordingCanvas;
 
     move-result-object v1
-    :try_end_f6
-    .catchall {:try_start_40 .. :try_end_f6} :catchall_16c
+    :try_end_f9
+    .catchall {:try_start_41 .. :try_end_f9} :catchall_163
 
-    .line 58
+    .line 65
     move/from16 v3, p5
 
-    :try_start_f8
+    :try_start_fb
     invoke-virtual {v1, v3}, Landroid/graphics/RecordingCanvas;->drawColor(I)V
 
-    .line 59
-    neg-int v3, v10
+    .line 66
+    neg-int v3, v9
 
     int-to-float v3, v3
 
-    neg-int v5, v6
+    neg-int v5, v5
 
     int-to-float v5, v5
 
     invoke-virtual {v1, v3, v5}, Landroid/graphics/RecordingCanvas;->translate(FF)V
 
-    .line 60
+    .line 67
     iget-object v0, v0, Ldev/flexy/controlcenter/GalleryGlass;->content:Landroid/graphics/RenderNode;
 
     invoke-virtual {v1, v0}, Landroid/graphics/RecordingCanvas;->drawRenderNode(Landroid/graphics/RenderNode;)V
-    :try_end_107
-    .catchall {:try_start_f8 .. :try_end_107} :catchall_163
+    :try_end_10a
+    .catchall {:try_start_fb .. :try_end_10a} :catchall_15a
 
-    .line 62
-    :try_start_107
+    .line 69
+    :try_start_10a
     sget-object v0, Ldev/flexy/controlcenter/OwegvSearch;->NODE:Landroid/graphics/RenderNode;
 
     invoke-virtual {v0}, Landroid/graphics/RenderNode;->endRecording()V
 
-    .line 63
+    .line 70
     nop
 
-    .line 64
+    .line 71
     sget-object v0, Ldev/flexy/controlcenter/OwegvSearch;->NODE:Landroid/graphics/RenderNode;
 
     sget-object v1, Ldev/flexy/controlcenter/OwegvSearch;->shader:Landroid/graphics/RuntimeShader;
@@ -412,42 +419,42 @@
 
     invoke-virtual {v0, v1}, Landroid/graphics/RenderNode;->setRenderEffect(Landroid/graphics/RenderEffect;)Z
 
-    .line 66
+    .line 73
     invoke-virtual/range {p1 .. p1}, Landroid/graphics/Canvas;->save()I
 
     move-result v1
-    :try_end_11c
-    .catchall {:try_start_107 .. :try_end_11c} :catchall_16c
+    :try_end_11f
+    .catchall {:try_start_10a .. :try_end_11f} :catchall_163
 
-    .line 68
-    :try_start_11c
+    .line 75
+    :try_start_11f
     sget-object v0, Ldev/flexy/controlcenter/OwegvSearch;->CLIP:Landroid/graphics/Path;
 
     invoke-virtual {v0}, Landroid/graphics/Path;->rewind()V
 
-    .line 69
+    .line 76
     sget-object v0, Ldev/flexy/controlcenter/OwegvSearch;->CLIP:Landroid/graphics/Path;
 
     sget-object v3, Landroid/graphics/Path$Direction;->CW:Landroid/graphics/Path$Direction;
 
     invoke-virtual {v0, v2, v4, v4, v3}, Landroid/graphics/Path;->addRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Path$Direction;)V
 
-    .line 70
+    .line 77
     sget-object v0, Ldev/flexy/controlcenter/OwegvSearch;->CLIP:Landroid/graphics/Path;
-    :try_end_12a
-    .catchall {:try_start_11c .. :try_end_12a} :catchall_15c
+    :try_end_12d
+    .catchall {:try_start_11f .. :try_end_12d} :catchall_153
 
     move-object/from16 v3, p1
 
-    :try_start_12c
+    :try_start_12f
     invoke-virtual {v3, v0}, Landroid/graphics/Canvas;->clipPath(Landroid/graphics/Path;)Z
 
-    .line 71
+    .line 78
     const v0, 0x3f7fbe77    # 0.999f
 
     cmpg-float v0, p7, v0
 
-    if-gez v0, :cond_141
+    if-gez v0, :cond_144
 
     const/high16 v0, 0x437f0000    # 255.0f
 
@@ -459,159 +466,158 @@
 
     invoke-virtual {v3, v2, v0}, Landroid/graphics/Canvas;->saveLayerAlpha(Landroid/graphics/RectF;I)I
 
-    .line 72
-    :cond_141
+    .line 79
+    :cond_144
     sget-object v0, Ldev/flexy/controlcenter/OwegvSearch;->NODE:Landroid/graphics/RenderNode;
 
     invoke-virtual {v3, v0}, Landroid/graphics/Canvas;->drawRenderNode(Landroid/graphics/RenderNode;)V
+    :try_end_149
+    .catchall {:try_start_12f .. :try_end_149} :catchall_151
 
-    .line 74
-    sget v0, Ldev/flexy/controlcenter/Owegv;->preset:I
-
-    const/4 v2, 0x1
-
-    if-ne v0, v2, :cond_154
-
-    move/from16 v0, p6
-
-    ushr-int/lit8 v2, v0, 0x18
-
-    if-eqz v2, :cond_154
-
-    invoke-virtual {v3, v0}, Landroid/graphics/Canvas;->drawColor(I)V
-    :try_end_154
-    .catchall {:try_start_12c .. :try_end_154} :catchall_15a
-
-    .line 76
-    :cond_154
-    :try_start_154
+    .line 81
+    :try_start_149
     invoke-virtual {v3, v1}, Landroid/graphics/Canvas;->restoreToCount(I)V
 
-    .line 77
+    .line 82
     nop
 
-    .line 78
+    .line 83
     const/4 v1, 0x1
 
+    sput-boolean v1, Ldev/flexy/controlcenter/OwegvSearch;->drew:Z
+
+    .line 84
     return v1
 
-    .line 76
-    :catchall_15a
+    .line 81
+    :catchall_151
     move-exception v0
 
-    goto :goto_15f
+    goto :goto_156
 
-    :catchall_15c
+    :catchall_153
     move-exception v0
 
     move-object/from16 v3, p1
 
-    :goto_15f
+    :goto_156
     invoke-virtual {v3, v1}, Landroid/graphics/Canvas;->restoreToCount(I)V
 
-    .line 77
+    .line 82
     throw v0
 
-    .line 62
-    :catchall_163
+    .line 69
+    :catchall_15a
     move-exception v0
 
     sget-object v1, Ldev/flexy/controlcenter/OwegvSearch;->NODE:Landroid/graphics/RenderNode;
 
     invoke-virtual {v1}, Landroid/graphics/RenderNode;->endRecording()V
 
-    .line 63
+    .line 70
     throw v0
-    :try_end_16a
-    .catchall {:try_start_154 .. :try_end_16a} :catchall_16c
+    :try_end_161
+    .catchall {:try_start_149 .. :try_end_161} :catchall_163
 
-    .line 49
-    :cond_16a
-    :goto_16a
+    .line 56
+    :cond_161
+    :goto_161
     const/4 v1, 0x0
 
     return v1
 
-    .line 79
-    :catchall_16c
+    .line 85
+    :catchall_163
     move-exception v0
 
-    .line 80
+    .line 86
     const/4 v1, 0x1
 
     sput-boolean v1, Ldev/flexy/controlcenter/OwegvSearch;->broken:Z
 
-    .line 81
+    .line 87
     const-string v1, "owegv search"
 
     invoke-static {v1, v0}, Ldev/flexy/controlcenter/XLog;->e(Ljava/lang/String;Ljava/lang/Throwable;)V
 
-    .line 82
+    .line 88
     const/4 v1, 0x0
 
     return v1
 
-    .line 37
-    :cond_177
-    const/4 v1, 0x0
+    .line 44
+    :cond_16e
+    move v1, v3
 
-    :goto_178
+    :goto_16f
     return v1
 
-    .line 36
-    :cond_179
-    const/4 v1, 0x0
+    .line 43
+    :cond_170
+    move v1, v3
 
-    :goto_17a
+    :goto_171
     return v1
 .end method
 
-.method private static params(FFFF)Lcom/owegv/glass/GlassParams;
-    .registers 7
+.method static drew()Z
+    .registers 1
 
-    .line 87
+    .line 35
+    sget-boolean v0, Ldev/flexy/controlcenter/OwegvSearch;->drew:Z
+
+    return v0
+.end method
+
+.method private static params(FFFFI)Lcom/owegv/glass/GlassParams;
+    .registers 8
+
+    .line 93
     invoke-static {p1, p2}, Ljava/lang/Math;->min(FF)F
 
     move-result p1
 
-    .line 88
-    sget p2, Ldev/flexy/controlcenter/Owegv;->preset:I
+    .line 94
+    const/high16 p2, 0x41880000    # 17.0f
 
-    const/4 v0, 0x1
+    div-float p2, p3, p2
 
-    const v1, 0x3e99999a    # 0.3f
+    .line 95
+    sget v0, Ldev/flexy/controlcenter/Owegv;->preset:I
 
-    const/4 v2, 0x0
+    const/4 v1, 0x1
 
-    if-ne p2, v0, :cond_6d
+    const v2, 0x3e99999a    # 0.3f
 
-    .line 91
+    if-ne v0, v1, :cond_c3
+
+    .line 99
     invoke-static {}, Lcom/owegv/glass/GlassParams;->builder()Lcom/owegv/glass/GlassParams$Builder;
 
-    move-result-object p2
+    move-result-object v0
 
-    .line 92
-    invoke-virtual {p2, p0}, Lcom/owegv/glass/GlassParams$Builder;->radius(F)Lcom/owegv/glass/GlassParams$Builder;
-
-    move-result-object p0
-
-    mul-float p2, p1, v1
-
-    .line 93
-    invoke-virtual {p0, p2}, Lcom/owegv/glass/GlassParams$Builder;->thickness(F)Lcom/owegv/glass/GlassParams$Builder;
+    .line 100
+    invoke-virtual {v0, p0}, Lcom/owegv/glass/GlassParams$Builder;->radius(F)Lcom/owegv/glass/GlassParams$Builder;
 
     move-result-object p0
 
-    const p2, 0x3e0f5c29    # 0.14f
+    mul-float v0, p1, v2
 
-    mul-float/2addr p1, p2
+    .line 101
+    invoke-virtual {p0, v0}, Lcom/owegv/glass/GlassParams$Builder;->thickness(F)Lcom/owegv/glass/GlassParams$Builder;
 
-    .line 94
+    move-result-object p0
+
+    const v0, 0x3e0f5c29    # 0.14f
+
+    mul-float/2addr p1, v0
+
+    .line 102
     invoke-virtual {p0, p1}, Lcom/owegv/glass/GlassParams$Builder;->refraction(F)Lcom/owegv/glass/GlassParams$Builder;
 
     move-result-object p0
 
-    .line 95
+    .line 103
     const p1, 0x3fcccccd    # 1.6f
 
     invoke-virtual {p0, p1}, Lcom/owegv/glass/GlassParams$Builder;->refractionCurve(F)Lcom/owegv/glass/GlassParams$Builder;
@@ -622,8 +628,10 @@
 
     mul-float/2addr p3, p1
 
-    .line 96
-    invoke-static {v2, p3}, Ljava/lang/Math;->max(FF)F
+    .line 104
+    const/4 p1, 0x0
+
+    invoke-static {p1, p3}, Ljava/lang/Math;->max(FF)F
 
     move-result p1
 
@@ -631,93 +639,181 @@
 
     move-result-object p0
 
-    .line 97
+    .line 105
     const/high16 p1, 0x3f800000    # 1.0f
 
     invoke-virtual {p0, p1}, Lcom/owegv/glass/GlassParams$Builder;->blurMix(F)Lcom/owegv/glass/GlassParams$Builder;
 
     move-result-object p0
 
-    .line 98
-    invoke-virtual {p0, v1}, Lcom/owegv/glass/GlassParams$Builder;->blurEdge(F)Lcom/owegv/glass/GlassParams$Builder;
-
-    move-result-object p0
-
-    .line 99
-    const/4 p2, 0x0
-
-    invoke-virtual {p0, p2}, Lcom/owegv/glass/GlassParams$Builder;->tint(I)Lcom/owegv/glass/GlassParams$Builder;
-
-    move-result-object p0
-
-    .line 100
-    invoke-virtual {p0, v2}, Lcom/owegv/glass/GlassParams$Builder;->tintMix(F)Lcom/owegv/glass/GlassParams$Builder;
-
-    move-result-object p0
-
-    .line 101
-    invoke-virtual {p0, p1}, Lcom/owegv/glass/GlassParams$Builder;->saturation(F)Lcom/owegv/glass/GlassParams$Builder;
-
-    move-result-object p0
-
-    .line 102
-    invoke-virtual {p0, p1}, Lcom/owegv/glass/GlassParams$Builder;->brightness(F)Lcom/owegv/glass/GlassParams$Builder;
-
-    move-result-object p0
-
-    .line 103
-    invoke-virtual {p0, p1}, Lcom/owegv/glass/GlassParams$Builder;->contrast(F)Lcom/owegv/glass/GlassParams$Builder;
-
-    move-result-object p0
-
-    .line 104
-    invoke-virtual {p0, p1}, Lcom/owegv/glass/GlassParams$Builder;->opacity(F)Lcom/owegv/glass/GlassParams$Builder;
-
-    move-result-object p0
-
-    .line 105
-    invoke-virtual {p0, v2}, Lcom/owegv/glass/GlassParams$Builder;->highlightStrength(F)Lcom/owegv/glass/GlassParams$Builder;
-
-    move-result-object p0
-
     .line 106
-    invoke-virtual {p0, v2}, Lcom/owegv/glass/GlassParams$Builder;->shadowStrength(F)Lcom/owegv/glass/GlassParams$Builder;
+    invoke-virtual {p0, v2}, Lcom/owegv/glass/GlassParams$Builder;->blurEdge(F)Lcom/owegv/glass/GlassParams$Builder;
 
     move-result-object p0
 
     .line 107
-    invoke-virtual {p0, v2}, Lcom/owegv/glass/GlassParams$Builder;->borderWidth(F)Lcom/owegv/glass/GlassParams$Builder;
+    if-eqz p4, :cond_46
+
+    goto :goto_49
+
+    :cond_46
+    const p4, 0x66616161
+
+    :goto_49
+    invoke-virtual {p0, p4}, Lcom/owegv/glass/GlassParams$Builder;->tint(I)Lcom/owegv/glass/GlassParams$Builder;
 
     move-result-object p0
 
     .line 108
-    invoke-virtual {p0, v2}, Lcom/owegv/glass/GlassParams$Builder;->borderStrength(F)Lcom/owegv/glass/GlassParams$Builder;
+    const p3, 0x3f19999a    # 0.6f
+
+    invoke-virtual {p0, p3}, Lcom/owegv/glass/GlassParams$Builder;->tintMix(F)Lcom/owegv/glass/GlassParams$Builder;
 
     move-result-object p0
 
     .line 109
+    invoke-virtual {p0, p1}, Lcom/owegv/glass/GlassParams$Builder;->saturation(F)Lcom/owegv/glass/GlassParams$Builder;
+
+    move-result-object p0
+
+    .line 110
+    invoke-virtual {p0, p1}, Lcom/owegv/glass/GlassParams$Builder;->brightness(F)Lcom/owegv/glass/GlassParams$Builder;
+
+    move-result-object p0
+
+    .line 111
+    invoke-virtual {p0, p1}, Lcom/owegv/glass/GlassParams$Builder;->contrast(F)Lcom/owegv/glass/GlassParams$Builder;
+
+    move-result-object p0
+
+    .line 112
+    invoke-virtual {p0, p1}, Lcom/owegv/glass/GlassParams$Builder;->opacity(F)Lcom/owegv/glass/GlassParams$Builder;
+
+    move-result-object p0
+
+    .line 113
+    const/high16 p3, 0x43870000    # 270.0f
+
+    invoke-virtual {p0, p3}, Lcom/owegv/glass/GlassParams$Builder;->lightAngle(F)Lcom/owegv/glass/GlassParams$Builder;
+
+    move-result-object p0
+
+    const/high16 p3, 0x40400000    # 3.0f
+
+    mul-float/2addr p3, p2
+
+    .line 114
+    invoke-static {p1, p3}, Ljava/lang/Math;->max(FF)F
+
+    move-result p3
+
+    invoke-virtual {p0, p3}, Lcom/owegv/glass/GlassParams$Builder;->highlightWidth(F)Lcom/owegv/glass/GlassParams$Builder;
+
+    move-result-object p0
+
+    .line 115
+    invoke-virtual {p0, v2}, Lcom/owegv/glass/GlassParams$Builder;->highlightStrength(F)Lcom/owegv/glass/GlassParams$Builder;
+
+    move-result-object p0
+
+    .line 116
+    const p3, 0x40266666    # 2.6f
+
+    invoke-virtual {p0, p3}, Lcom/owegv/glass/GlassParams$Builder;->highlightFalloff(F)Lcom/owegv/glass/GlassParams$Builder;
+
+    move-result-object p0
+
+    .line 117
+    const/4 p3, -0x1
+
+    invoke-virtual {p0, p3}, Lcom/owegv/glass/GlassParams$Builder;->highlightColor(I)Lcom/owegv/glass/GlassParams$Builder;
+
+    move-result-object p0
+
+    const/high16 p4, 0x40c00000    # 6.0f
+
+    mul-float/2addr p4, p2
+
+    .line 118
+    invoke-static {p1, p4}, Ljava/lang/Math;->max(FF)F
+
+    move-result p4
+
+    invoke-virtual {p0, p4}, Lcom/owegv/glass/GlassParams$Builder;->shadowWidth(F)Lcom/owegv/glass/GlassParams$Builder;
+
+    move-result-object p0
+
+    .line 119
+    const p4, 0x3e23d70a    # 0.16f
+
+    invoke-virtual {p0, p4}, Lcom/owegv/glass/GlassParams$Builder;->shadowStrength(F)Lcom/owegv/glass/GlassParams$Builder;
+
+    move-result-object p0
+
+    .line 120
+    const p4, 0x400ccccd    # 2.2f
+
+    invoke-virtual {p0, p4}, Lcom/owegv/glass/GlassParams$Builder;->shadowFalloff(F)Lcom/owegv/glass/GlassParams$Builder;
+
+    move-result-object p0
+
+    .line 121
+    const/high16 p4, -0x1000000
+
+    invoke-virtual {p0, p4}, Lcom/owegv/glass/GlassParams$Builder;->shadowColor(I)Lcom/owegv/glass/GlassParams$Builder;
+
+    move-result-object p0
+
+    const p4, 0x3f2e147b    # 0.68f
+
+    mul-float/2addr p2, p4
+
+    .line 122
+    invoke-static {p1, p2}, Ljava/lang/Math;->max(FF)F
+
+    move-result p1
+
+    invoke-virtual {p0, p1}, Lcom/owegv/glass/GlassParams$Builder;->borderWidth(F)Lcom/owegv/glass/GlassParams$Builder;
+
+    move-result-object p0
+
+    .line 123
+    const p1, 0x3eb33333    # 0.35f
+
+    invoke-virtual {p0, p1}, Lcom/owegv/glass/GlassParams$Builder;->borderStrength(F)Lcom/owegv/glass/GlassParams$Builder;
+
+    move-result-object p0
+
+    .line 124
+    const p1, -0x8c8c8d
+
+    invoke-virtual {p0, p3, p1}, Lcom/owegv/glass/GlassParams$Builder;->borderColors(II)Lcom/owegv/glass/GlassParams$Builder;
+
+    move-result-object p0
+
+    .line 125
     invoke-virtual {p0}, Lcom/owegv/glass/GlassParams$Builder;->build()Lcom/owegv/glass/GlassParams;
 
     move-result-object p0
 
-    .line 91
+    .line 99
     return-object p0
 
-    .line 112
-    :cond_6d
+    .line 128
+    :cond_c3
     sget p2, Ldev/flexy/controlcenter/Owegv;->preset:I
 
-    packed-switch p2, :pswitch_data_be
+    packed-switch p2, :pswitch_data_10c
 
-    .line 123
+    .line 139
     invoke-static {p0}, Lcom/owegv/glass/GlassParams;->liquid(F)Lcom/owegv/glass/GlassParams;
 
     move-result-object p2
 
-    goto :goto_90
+    goto :goto_e6
 
-    .line 120
-    :pswitch_77
+    .line 136
+    :pswitch_cd
     invoke-static {}, Landroid/content/res/Resources;->getSystem()Landroid/content/res/Resources;
 
     move-result-object p2
@@ -732,44 +828,44 @@
 
     move-result-object p2
 
-    .line 121
-    goto :goto_90
+    .line 137
+    goto :goto_e6
 
-    .line 117
-    :pswitch_86
+    .line 133
+    :pswitch_dc
     invoke-static {p0}, Lcom/owegv/glass/GlassParams;->frosted(F)Lcom/owegv/glass/GlassParams;
 
     move-result-object p2
 
-    .line 118
-    goto :goto_90
+    .line 134
+    goto :goto_e6
 
-    .line 114
-    :pswitch_8b
+    .line 130
+    :pswitch_e1
     invoke-static {p0}, Lcom/owegv/glass/GlassParams;->clear(F)Lcom/owegv/glass/GlassParams;
 
     move-result-object p2
 
-    .line 115
+    .line 131
     nop
 
-    .line 127
-    :goto_90
+    .line 142
+    :goto_e6
     invoke-virtual {p2}, Lcom/owegv/glass/GlassParams;->toBuilder()Lcom/owegv/glass/GlassParams$Builder;
 
     move-result-object p3
 
-    .line 128
+    .line 143
     invoke-virtual {p3, p0}, Lcom/owegv/glass/GlassParams$Builder;->radius(F)Lcom/owegv/glass/GlassParams$Builder;
 
     move-result-object p0
 
     iget p3, p2, Lcom/owegv/glass/GlassParams;->thickness:F
 
-    mul-float/2addr v1, p1
+    mul-float/2addr v2, p1
 
-    .line 129
-    invoke-static {p3, v1}, Ljava/lang/Math;->min(FF)F
+    .line 144
+    invoke-static {p3, v2}, Ljava/lang/Math;->min(FF)F
 
     move-result p3
 
@@ -783,7 +879,7 @@
 
     mul-float/2addr p1, p3
 
-    .line 130
+    .line 145
     invoke-static {p2, p1}, Ljava/lang/Math;->min(FF)F
 
     move-result p1
@@ -792,28 +888,18 @@
 
     move-result-object p0
 
-    .line 131
-    invoke-virtual {p0, v2}, Lcom/owegv/glass/GlassParams$Builder;->borderWidth(F)Lcom/owegv/glass/GlassParams$Builder;
-
-    move-result-object p0
-
-    .line 132
-    invoke-virtual {p0, v2}, Lcom/owegv/glass/GlassParams$Builder;->borderStrength(F)Lcom/owegv/glass/GlassParams$Builder;
-
-    move-result-object p0
-
-    .line 133
+    .line 146
     invoke-virtual {p0}, Lcom/owegv/glass/GlassParams$Builder;->build()Lcom/owegv/glass/GlassParams;
 
     move-result-object p0
 
-    .line 127
+    .line 142
     return-object p0
 
-    :pswitch_data_be
+    :pswitch_data_10c
     .packed-switch 0x3
-        :pswitch_8b
-        :pswitch_86
-        :pswitch_77
+        :pswitch_e1
+        :pswitch_dc
+        :pswitch_cd
     .end packed-switch
 .end method

@@ -28,17 +28,24 @@ final class OwegvSearch {
     private static final RectF LOCAL = new RectF();
     private static RuntimeShader shader;
     private static boolean broken;
+    private static boolean drew;
+
+    /** True when the last capsule() was drawn by the SDK (EditGallery skips its own rim). */
+    static boolean drew() {
+        return drew;
+    }
 
     private OwegvSearch() {}
 
     static boolean capsule(GalleryGlass g, Canvas c, RectF r, float radius, float blurPx, int ground,
                            int veil, float alpha, int w, int h) {
+        drew = false;
         if (broken || Owegv.preset == OFF || !Owegv.ready()) return false;
         if (g.content == null || r.width() <= 0f || r.height() <= 0f || !c.isHardwareAccelerated()) return false;
         if (alpha <= 0.001f) return true;
         try {
             float rad = Math.max(0f, Math.min(radius, Math.min(r.width(), r.height()) * 0.5f));
-            GlassParams p = params(rad, r.width(), r.height(), blurPx);
+            GlassParams p = params(rad, r.width(), r.height(), blurPx, veil);
 
             // the node covers the field plus room for the refracted and blurred samples
             float m = p.refraction + p.blur * 2f + p.thickness * 0.25f + 4f;
@@ -70,11 +77,10 @@ final class OwegvSearch {
                 c.clipPath(CLIP);
                 if (alpha < 0.999f) c.saveLayerAlpha(r, Math.round(255f * alpha));
                 c.drawRenderNode(NODE);
-                // the stock veil over the glass, as GalleryGlass draws it over its blur
-                if (Owegv.preset == IOS && (veil >>> 24) != 0) c.drawColor(veil);
             } finally {
                 c.restoreToCount(save);
             }
+            drew = true;
             return true;
         } catch (Throwable t) {
             broken = true;
@@ -83,11 +89,13 @@ final class OwegvSearch {
         }
     }
 
-    private static GlassParams params(float rad, float w, float h, float blurPx) {
+    private static GlassParams params(float rad, float w, float h, float blurPx, int veil) {
         float min = Math.min(w, h);
+        float pt = blurPx / 17f; // GalleryGlass gets 17 pt of blur
         if (Owegv.preset == IOS) {
-            // EditGallery.drawSearch draws its own 0.68 pt outline and lit rim on top, so the
-            // SDK adds no border, highlight or shadow: only its refraction and blur
+            // everything from the SDK, with the stock field's values: its 17 pt blur, its grey
+            // veil as the glass colour, its 0.68 pt outline as the border, the lit top rim
+            // as the highlight; plus the SDK refraction and inner shadow
             return GlassParams.builder()
                     .radius(rad)
                     .thickness(min * 0.3f)
@@ -96,16 +104,24 @@ final class OwegvSearch {
                     .blur(Math.max(0f, blurPx * 0.5f))
                     .blurMix(1f)
                     .blurEdge(0.3f)
-                    .tint(0)
-                    .tintMix(0f)
+                    .tint(veil != 0 ? veil : 0x66616161)
+                    .tintMix(0.6f)
                     .saturation(1f)
                     .brightness(1f)
                     .contrast(1f)
                     .opacity(1f)
-                    .highlightStrength(0f)
-                    .shadowStrength(0f)
-                    .borderWidth(0f)
-                    .borderStrength(0f)
+                    .lightAngle(270f)
+                    .highlightWidth(Math.max(1f, 3f * pt))
+                    .highlightStrength(0.3f)
+                    .highlightFalloff(2.6f)
+                    .highlightColor(0xFFFFFFFF)
+                    .shadowWidth(Math.max(1f, 6f * pt))
+                    .shadowStrength(0.16f)
+                    .shadowFalloff(2.2f)
+                    .shadowColor(0xFF000000)
+                    .borderWidth(Math.max(1f, 0.68f * pt))
+                    .borderStrength(0.35f)
+                    .borderColors(0xFFFFFFFF, 0xFF737373)
                     .build();
         }
         GlassParams base;
@@ -123,13 +139,10 @@ final class OwegvSearch {
                 base = GlassParams.liquid(rad);
                 break;
         }
-        // the field draws its own outline: no second border from the preset
         return base.toBuilder()
                 .radius(rad)
                 .thickness(Math.min(base.thickness, min * 0.3f))
                 .refraction(Math.min(base.refraction, min * 0.2f))
-                .borderWidth(0f)
-                .borderStrength(0f)
                 .build();
     }
 }
