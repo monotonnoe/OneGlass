@@ -23,7 +23,8 @@ import android.view.Choreographer;
  *   цель s = min(0.0812, 0.1952 · max(0, v − 0.0478));
  *   нарастание τ 46 мс, спад τ 64 мс;
  *   ширина ×(1 − s), высота ×(1 + s) — на пике ×0.918 / ×1.083.
- * Время vsync и сглаживание убирают дрожание при протяжке пальцем (3.57).
+ * Время vsync и сглаживание убирают дрожание при протяжке пальцем (3.57);
+ * пока палец ведёт страницы, скорость сглаживается сильнее — τ 100 мс (3.59).
  */
 final class PageFlex {
     private PageFlex() {}
@@ -34,6 +35,8 @@ final class PageFlex {
     static final float TAU_UP = 0.0462f;
     static final float TAU_DOWN = 0.0644f;
     static final float TAU_V = 0.025f;
+    /** 3.59: while the finger drags the pages its speed comes in bursts; heavier smoothing keeps the width steady. */
+    static final float TAU_V_DRAG = 0.10f;
 
     private static float s;
     private static float vf;
@@ -63,7 +66,8 @@ final class PageFlex {
                 if (dt < 0.1f) {
                     vel = Math.abs(y - lastY) / pageH / dt;
                     if (vel > 20f) vel = 0f;
-                    vf += (vel - vf) * (float) (1.0 - Math.exp(-dt / TAU_V));
+                    float tv = v.paging ? TAU_V_DRAG : TAU_V;
+                    vf += (vel - vf) * (float) (1.0 - Math.exp(-dt / tv));
                 } else {
                     vf = 0f;
                 }

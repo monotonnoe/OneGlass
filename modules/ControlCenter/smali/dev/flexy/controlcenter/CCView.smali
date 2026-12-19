@@ -806,7 +806,9 @@
     .end annotation
 .end field
 
-.field private paging:Z
+.field paging:Z
+
+.field private pageFresh:Z
 
 .field private final panels:Ljava/util/List;
     .annotation system Ldalvik/annotation/Signature;
@@ -19193,6 +19195,21 @@
     .registers 8
 
     .prologue
+    iget-boolean v0, p0, Ldev/flexy/controlcenter/CCView;->pageFresh:Z
+
+    if-eqz v0, :cond_page_go
+
+    iget v0, p0, Ldev/flexy/controlcenter/CCView;->pageStart:F
+
+    add-float/2addr v0, p1
+
+    iput v0, p0, Ldev/flexy/controlcenter/CCView;->pageStart:F
+
+    const/4 v0, 0x0
+
+    iput-boolean v0, p0, Ldev/flexy/controlcenter/CCView;->pageFresh:Z
+
+    :cond_page_go
     const/high16 v5, 0x3f000000    # 0.5f
 
     const/4 v1, 0x0
@@ -22610,6 +22627,21 @@
     :cond_63
     move v2, v3
 
+    const/high16 v5, 0x43960000    # 300.0f
+
+    iget v6, p0, Ldev/flexy/controlcenter/CCView;->density:F
+
+    mul-float/2addr v5, v6
+
+    cmpl-float v5, v0, v5
+
+    if-lez v5, :cond_flick_down
+
+    goto :goto_29
+
+    :cond_flick_down
+    const/4 v2, 0x1
+
     .line 6589
     goto :goto_29
 
@@ -22777,6 +22809,8 @@
     const/4 v0, 0x1
 
     iput-boolean v0, p0, Ldev/flexy/controlcenter/CCView;->paging:Z
+
+    iput-boolean v0, p0, Ldev/flexy/controlcenter/CCView;->pageFresh:Z
 
     .line 6560
     iget-object v0, p0, Ldev/flexy/controlcenter/CCView;->scroll:Ldev/flexy/controlcenter/Glass$Spring;
