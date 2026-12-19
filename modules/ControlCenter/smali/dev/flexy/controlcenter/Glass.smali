@@ -218,9 +218,9 @@
 
 
 # instance fields
-.field backdrop:Landroid/graphics/Bitmap;
+.field private backdrop:Landroid/graphics/Bitmap;
 
-.field final backdropOnScreen:Landroid/graphics/RectF;
+.field private final backdropOnScreen:Landroid/graphics/RectF;
 
 .field private bdShader:Landroid/graphics/BitmapShader;
 
@@ -314,9 +314,9 @@
 
 .field private final level:Landroid/graphics/Path;
 
-.field lightX:F
+.field private lightX:F
 
-.field lightY:F
+.field private lightY:F
 
 .field private final lites:Ljava/util/ArrayList;
     .annotation system Ldalvik/annotation/Signature;
@@ -331,13 +331,13 @@
 
 .field private final loc:[I
 
-.field localScaleX:F
+.field private localScaleX:F
 
-.field localScaleY:F
+.field private localScaleY:F
 
-.field localTx:F
+.field private localTx:F
 
-.field localTy:F
+.field private localTy:F
 
 .field private luma:Ldev/flexy/controlcenter/Glass$Luma;
 
@@ -345,7 +345,7 @@
 
 .field private mixT:F
 
-.field mode:I
+.field private mode:I
 
 .field private nativeOk:Z
 
@@ -359,9 +359,9 @@
 
 .field private final pagePaint:Landroid/graphics/Paint;
 
-.field pt:F
+.field private pt:F
 
-.field real:Z
+.field private real:Z
 
 .field private final slots:Ljava/util/ArrayList;
     .annotation system Ldalvik/annotation/Signature;
@@ -388,9 +388,9 @@
 
 .field private underSy:F
 
-.field viewX:F
+.field private viewX:F
 
-.field viewY:F
+.field private viewY:F
 
 
 # direct methods
@@ -6624,9 +6624,6 @@
 .method clearEdgeBackdrop()V
     .registers 2
 
-    # 3.71
-    invoke-static {p0}, Ldev/flexy/controlcenter/OwegvGlass;->clearEdge(Ldev/flexy/controlcenter/Glass;)V
-
     .prologue
     .line 1729
     iget-object v0, p0, Ldev/flexy/controlcenter/Glass;->edgeShader:Landroid/graphics/BitmapShader;
@@ -6665,17 +6662,6 @@
     invoke-static {p2}, Ldev/flexy/controlcenter/GlassLook;->adjust(Ldev/flexy/controlcenter/Glass$Look;)Ldev/flexy/controlcenter/Glass$Look;
 
     move-result-object p2
-
-    # 3.71: Glass by Owegv draws the material when it is active
-    invoke-static/range {p0 .. p7}, Ldev/flexy/controlcenter/OwegvGlass;->draw(Ldev/flexy/controlcenter/Glass;Landroid/graphics/Canvas;Ldev/flexy/controlcenter/Glass$Look;Landroid/graphics/RectF;FZFLdev/flexy/controlcenter/Glass$Press;)Z
-
-    move-result v0
-
-    if-eqz v0, :owegv_off
-
-    return-void
-
-    :owegv_off
 
     .prologue
     .line 1875
@@ -7655,23 +7641,12 @@
 .end method
 
 .method drawMerged(Landroid/graphics/Canvas;Ldev/flexy/controlcenter/Glass$Look;Landroid/graphics/RectF;FZLandroid/graphics/RectF;FZFFLdev/flexy/controlcenter/Glass$Press;)V
-    .registers 13
+    .registers 12
 
     # 2.94: glass transparency and the iOS 27 edge (GlassLook)
     invoke-static {p2}, Ldev/flexy/controlcenter/GlassLook;->adjust(Ldev/flexy/controlcenter/Glass$Look;)Ldev/flexy/controlcenter/Glass$Look;
 
     move-result-object p2
-
-    # 3.71: Glass by Owegv draws the material when it is active
-    invoke-static/range {p0 .. p11}, Ldev/flexy/controlcenter/OwegvGlass;->drawMerged(Ldev/flexy/controlcenter/Glass;Landroid/graphics/Canvas;Ldev/flexy/controlcenter/Glass$Look;Landroid/graphics/RectF;FZLandroid/graphics/RectF;FZFFLdev/flexy/controlcenter/Glass$Press;)Z
-
-    move-result v0
-
-    if-eqz v0, :owegv_off
-
-    return-void
-
-    :owegv_off
 
     .prologue
     .line 1889
@@ -8070,19 +8045,6 @@
 
 .method groupAdd(Ldev/flexy/controlcenter/Glass$Look;Landroid/graphics/RectF;FZFFLdev/flexy/controlcenter/Glass$Press;Z)Z
     .registers 17
-
-    # 3.71: no batched group while Glass by Owegv draws; the caller draws each shape
-    invoke-static {p0}, Ldev/flexy/controlcenter/OwegvGlass;->active(Ldev/flexy/controlcenter/Glass;)Z
-
-    move-result v0
-
-    if-eqz v0, :owegv_off
-
-    const/4 v0, 0x0
-
-    return v0
-
-    :owegv_off
 
     # 2.94: glass transparency and the iOS 27 edge (GlassLook)
     invoke-static {p1}, Ldev/flexy/controlcenter/GlassLook;->adjust(Ldev/flexy/controlcenter/Glass$Look;)Ldev/flexy/controlcenter/Glass$Look;
@@ -9043,9 +9005,6 @@
 
 .method setEdgeBackdrop(Landroid/graphics/Bitmap;Landroid/graphics/RectF;)V
     .registers 4
-
-    # 3.71: OwegvGlass keeps the edge bitmap
-    invoke-static {p0, p1, p2}, Ldev/flexy/controlcenter/OwegvGlass;->edge(Ldev/flexy/controlcenter/Glass;Landroid/graphics/Bitmap;Landroid/graphics/RectF;)V
 
     .prologue
     .line 1716

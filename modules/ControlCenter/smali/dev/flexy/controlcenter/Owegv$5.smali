@@ -34,7 +34,7 @@
         }
     .end annotation
 
-    .line 329
+    .line 330
     iput-object p1, p0, Ldev/flexy/controlcenter/Owegv$5;->val$status:Landroid/widget/TextView;
 
     iput-object p2, p0, Ldev/flexy/controlcenter/Owegv$5;->val$a:Landroid/app/Activity;
@@ -51,7 +51,7 @@
 .method public onSharedPreferenceChanged(Landroid/content/SharedPreferences;Ljava/lang/String;)V
     .registers 3
 
-    .line 332
+    .line 333
     if-eqz p2, :cond_16
 
     const-string p1, "owegv_"
@@ -64,7 +64,7 @@
 
     goto :goto_16
 
-    .line 333
+    .line 334
     :cond_b
     iget-object p1, p0, Ldev/flexy/controlcenter/Owegv$5;->val$status:Landroid/widget/TextView;
 
@@ -74,10 +74,10 @@
 
     invoke-virtual {p1, p2}, Landroid/widget/TextView;->post(Ljava/lang/Runnable;)Z
 
-    .line 340
+    .line 341
     return-void
 
-    .line 332
+    .line 333
     :cond_16
     :goto_16
     return-void

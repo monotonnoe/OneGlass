@@ -32,7 +32,7 @@
         }
     .end annotation
 
-    .line 302
+    .line 303
     iput-object p1, p0, Ldev/flexy/controlcenter/Owegv$4;->val$a:Landroid/app/Activity;
 
     iput-object p2, p0, Ldev/flexy/controlcenter/Owegv$4;->val$style:Landroid/widget/TextView;
@@ -47,7 +47,7 @@
 .method public onClick(Landroid/view/View;)V
     .registers 3
 
-    .line 305
+    .line 306
     iget-object p1, p0, Ldev/flexy/controlcenter/Owegv$4;->val$a:Landroid/app/Activity;
 
     iget-object v0, p0, Ldev/flexy/controlcenter/Owegv$4;->val$style:Landroid/widget/TextView;
@@ -55,6 +55,6 @@
     # invokes: Ldev/flexy/controlcenter/Owegv;->chooseStyle(Landroid/app/Activity;Landroid/widget/TextView;)V
     invoke-static {p1, v0}, Ldev/flexy/controlcenter/Owegv;->access$000(Landroid/app/Activity;Landroid/widget/TextView;)V
 
-    .line 306
+    .line 307
     return-void
 .end method

@@ -10,7 +10,7 @@
 
 .field private final clip:Landroid/graphics/Path;
 
-.field private final content:Landroid/graphics/RenderNode;
+.field final content:Landroid/graphics/RenderNode;
 
 .field private recording:Z
 
@@ -139,6 +139,17 @@
 
 .method capsule(Landroid/graphics/Canvas;Landroid/graphics/RectF;FFIIFII)V
     .registers 15
+
+    # 3.73: the search field is Glass by Owegv glass when its licence is loaded
+    invoke-static/range {p0 .. p9}, Ldev/flexy/controlcenter/OwegvSearch;->capsule(Ldev/flexy/controlcenter/GalleryGlass;Landroid/graphics/Canvas;Landroid/graphics/RectF;FFIIFII)Z
+
+    move-result v0
+
+    if-eqz v0, :owegv_off
+
+    return-void
+
+    :owegv_off
 
     .prologue
     const/4 v4, 0x0

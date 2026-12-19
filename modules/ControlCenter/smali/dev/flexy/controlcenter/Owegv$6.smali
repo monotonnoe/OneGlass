@@ -32,7 +32,7 @@
         }
     .end annotation
 
-    .line 343
+    .line 344
     iput-object p1, p0, Ldev/flexy/controlcenter/Owegv$6;->val$sp:Landroid/content/SharedPreferences;
 
     iput-object p2, p0, Ldev/flexy/controlcenter/Owegv$6;->val$listener:Landroid/content/SharedPreferences$OnSharedPreferenceChangeListener;
@@ -47,13 +47,13 @@
 .method public onDismiss(Landroid/content/DialogInterface;)V
     .registers 3
 
-    .line 346
+    .line 347
     iget-object p1, p0, Ldev/flexy/controlcenter/Owegv$6;->val$sp:Landroid/content/SharedPreferences;
 
     iget-object v0, p0, Ldev/flexy/controlcenter/Owegv$6;->val$listener:Landroid/content/SharedPreferences$OnSharedPreferenceChangeListener;
 
     invoke-interface {p1, v0}, Landroid/content/SharedPreferences;->unregisterOnSharedPreferenceChangeListener(Landroid/content/SharedPreferences$OnSharedPreferenceChangeListener;)V
 
-    .line 347
+    .line 348
     return-void
 .end method

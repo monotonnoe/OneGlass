@@ -33,7 +33,7 @@
         }
     .end annotation
 
-    .line 333
+    .line 334
     iput-object p1, p0, Ldev/flexy/controlcenter/Owegv$5$1;->this$0:Ldev/flexy/controlcenter/Owegv$5;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -46,7 +46,7 @@
 .method public run()V
     .registers 3
 
-    .line 336
+    .line 337
     iget-object v0, p0, Ldev/flexy/controlcenter/Owegv$5$1;->this$0:Ldev/flexy/controlcenter/Owegv$5;
 
     iget-object v0, v0, Ldev/flexy/controlcenter/Owegv$5;->val$status:Landroid/widget/TextView;
@@ -62,7 +62,7 @@
 
     invoke-virtual {v0, v1}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
-    .line 337
+    .line 338
     iget-object v0, p0, Ldev/flexy/controlcenter/Owegv$5$1;->this$0:Ldev/flexy/controlcenter/Owegv$5;
 
     iget-object v0, v0, Ldev/flexy/controlcenter/Owegv$5;->val$rowValue:Landroid/widget/TextView;
@@ -84,7 +84,7 @@
 
     invoke-virtual {v0, v1}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
-    .line 338
+    .line 339
     :cond_24
     return-void
 .end method

@@ -33,7 +33,7 @@
         }
     .end annotation
 
-    .line 373
+    .line 374
     iput-object p1, p0, Ldev/flexy/controlcenter/Owegv$7$3;->this$0:Ldev/flexy/controlcenter/Owegv$7;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -46,7 +46,7 @@
 .method public onClick(Landroid/view/View;)V
     .registers 2
 
-    .line 376
+    .line 377
     iget-object p1, p0, Ldev/flexy/controlcenter/Owegv$7$3;->this$0:Ldev/flexy/controlcenter/Owegv$7;
 
     iget-object p1, p1, Ldev/flexy/controlcenter/Owegv$7;->val$a:Landroid/app/Activity;
@@ -54,6 +54,6 @@
     # invokes: Ldev/flexy/controlcenter/Owegv;->chooseLicense(Landroid/app/Activity;)V
     invoke-static {p1}, Ldev/flexy/controlcenter/Owegv;->access$600(Landroid/app/Activity;)V
 
-    .line 377
+    .line 378
     return-void
 .end method

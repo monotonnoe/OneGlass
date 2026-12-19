@@ -33,7 +33,7 @@
         }
     .end annotation
 
-    .line 353
+    .line 354
     iput-object p1, p0, Ldev/flexy/controlcenter/Owegv$7$1;->this$0:Ldev/flexy/controlcenter/Owegv$7;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -46,7 +46,7 @@
 .method public onClick(Landroid/view/View;)V
     .registers 4
 
-    .line 356
+    .line 357
     iget-object p1, p0, Ldev/flexy/controlcenter/Owegv$7$1;->this$0:Ldev/flexy/controlcenter/Owegv$7;
 
     iget-object p1, p1, Ldev/flexy/controlcenter/Owegv$7;->val$code:Landroid/widget/EditText;
@@ -63,7 +63,7 @@
 
     move-result-object p1
 
-    .line 357
+    .line 358
     const-string v0, "[a-f0-9]{24}(\\.[A-Za-z0-9_-]{43})?"
 
     invoke-virtual {p1, v0}, Ljava/lang/String;->matches(Ljava/lang/String;)Z
@@ -72,7 +72,7 @@
 
     if-nez v0, :cond_28
 
-    .line 358
+    .line 359
     iget-object p1, p0, Ldev/flexy/controlcenter/Owegv$7$1;->this$0:Ldev/flexy/controlcenter/Owegv$7;
 
     iget-object p1, p1, Ldev/flexy/controlcenter/Owegv$7;->val$code:Landroid/widget/EditText;
@@ -88,10 +88,10 @@
 
     invoke-virtual {p1, v0}, Landroid/widget/EditText;->setError(Ljava/lang/CharSequence;)V
 
-    .line 359
+    .line 360
     return-void
 
-    .line 361
+    .line 362
     :cond_28
     iget-object v0, p0, Ldev/flexy/controlcenter/Owegv$7$1;->this$0:Ldev/flexy/controlcenter/Owegv$7;
 
@@ -115,7 +115,7 @@
 
     move-result-object p1
 
-    .line 362
+    .line 363
     const-string v0, "owegv_request"
 
     invoke-interface {p1, v0, v1}, Landroid/content/SharedPreferences$Editor;->putString(Ljava/lang/String;Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
@@ -128,7 +128,7 @@
 
     move-result-object p1
 
-    .line 363
+    .line 364
     const-string v0, "owegv_log"
 
     invoke-interface {p1, v0, v1}, Landroid/content/SharedPreferences$Editor;->putString(Ljava/lang/String;Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
@@ -137,7 +137,7 @@
 
     invoke-interface {p1}, Landroid/content/SharedPreferences$Editor;->apply()V
 
-    .line 364
+    .line 365
     iget-object p1, p0, Ldev/flexy/controlcenter/Owegv$7$1;->this$0:Ldev/flexy/controlcenter/Owegv$7;
 
     iget-object p1, p1, Ldev/flexy/controlcenter/Owegv$7;->val$a:Landroid/app/Activity;
@@ -145,6 +145,6 @@
     # invokes: Ldev/flexy/controlcenter/Owegv;->notifySystemUi(Landroid/content/Context;)V
     invoke-static {p1}, Ldev/flexy/controlcenter/Owegv;->access$400(Landroid/content/Context;)V
 
-    .line 365
+    .line 366
     return-void
 .end method
