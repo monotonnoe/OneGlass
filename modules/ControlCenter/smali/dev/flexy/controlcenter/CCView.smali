@@ -5751,6 +5751,14 @@
 
     .line 4278
     :cond_2c8
+    move-object/from16 v6, p0
+
+    move-object/from16 v9, p1
+
+    move-object/from16 v14, v34
+
+    invoke-static {v6, v9, v14}, Ldev/flexy/controlcenter/PageFlex;->page(Ldev/flexy/controlcenter/CCView;Landroid/graphics/Canvas;[Landroid/graphics/Canvas;)V
+
     mul-float v6, p3, v21
 
     const/high16 v9, 0x3f800000    # 1.0f
@@ -5784,6 +5792,22 @@
     add-float/2addr v11, v15
 
     move-object/from16 v0, p0
+
+    invoke-static {v0, v6, v9}, Ldev/flexy/controlcenter/PageFlex;->gx(Ldev/flexy/controlcenter/CCView;FF)F
+
+    move-result v9
+
+    invoke-static {v0, v7, v11}, Ldev/flexy/controlcenter/PageFlex;->gy(Ldev/flexy/controlcenter/CCView;FF)F
+
+    move-result v11
+
+    invoke-static {v6}, Ldev/flexy/controlcenter/PageFlex;->sx(F)F
+
+    move-result v6
+
+    invoke-static {v7}, Ldev/flexy/controlcenter/PageFlex;->sy(F)F
+
+    move-result v7
 
     invoke-direct {v0, v6, v7, v9, v11}, Ldev/flexy/controlcenter/CCView;->setGlassTransform(FFFF)V
 

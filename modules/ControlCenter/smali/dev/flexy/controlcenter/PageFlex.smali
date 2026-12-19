@@ -4,13 +4,15 @@
 
 
 # static fields
-.field static final KV:F = 0.16f
+.field static final KV:F = 0.3844f
 
-.field static final MAX:F = 0.082f
+.field static final MAX:F = 0.0825f
 
-.field static final TAU_DOWN:F = 0.085f
+.field static final TAU_DOWN:F = 0.0808f
 
-.field static final TAU_UP:F = 0.066f
+.field static final TAU_UP:F = 0.0504f
+
+.field static final V0:F = 0.0774f
 
 .field private static have:Z
 
@@ -25,322 +27,480 @@
 .method private constructor <init>()V
     .registers 1
 
-    .line 20
+    .line 26
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
 .end method
 
 .method static apply(Ldev/flexy/controlcenter/CCView;Landroid/graphics/RenderNode;FF)V
-    .registers 15
+    .registers 14
 
-    .line 34
-    const/4 v0, 0x0
+    .line 42
+    const/4 p1, 0x0
 
     :try_start_1
     invoke-virtual {p0}, Ldev/flexy/controlcenter/CCView;->getWidth()I
 
-    move-result v1
+    move-result v0
 
     invoke-virtual {p0}, Ldev/flexy/controlcenter/CCView;->getHeight()I
 
-    move-result v2
+    move-result v1
 
-    if-gt v1, v2, :cond_a5
+    if-gt v0, v1, :cond_a1
 
-    const/high16 v1, 0x3f800000    # 1.0f
+    const/high16 v0, 0x3f800000    # 1.0f
 
-    cmpg-float v2, p3, v1
+    cmpg-float v1, p3, v0
 
-    if-gez v2, :cond_13
+    if-gez v1, :cond_13
 
-    goto/16 :goto_a5
+    goto/16 :goto_a1
 
-    .line 39
+    .line 47
     :cond_13
     invoke-static {}, Ljava/lang/System;->nanoTime()J
 
-    move-result-wide v2
-
-    .line 40
-    sget-boolean v4, Ldev/flexy/controlcenter/PageFlex;->have:Z
-
-    if-eqz v4, :cond_8f
-
-    .line 41
-    sget-wide v4, Ldev/flexy/controlcenter/PageFlex;->lastNs:J
-
-    sub-long v4, v2, v4
-
-    long-to-float v4, v4
-
-    const v5, 0x4e6e6b28    # 1.0E9f
-
-    div-float/2addr v4, v5
-
-    .line 42
-    const v5, 0x3b03126f    # 0.002f
-
-    cmpg-float v5, v4, v5
-
-    if-gez v5, :cond_35
-
-    .line 43
-    sget p2, Ldev/flexy/controlcenter/PageFlex;->s:F
-
-    cmpl-float p2, p2, v0
-
-    if-eqz p2, :cond_34
-
-    invoke-static {p0, p1}, Ldev/flexy/controlcenter/PageFlex;->set(Ldev/flexy/controlcenter/CCView;Landroid/graphics/RenderNode;)V
-
-    .line 44
-    :cond_34
-    return-void
-
-    .line 46
-    :cond_35
-    nop
-
-    .line 47
-    const v5, 0x3dcccccd    # 0.1f
-
-    cmpg-float v5, v4, v5
-
-    if-gez v5, :cond_4f
+    move-result-wide v1
 
     .line 48
-    sget v6, Ldev/flexy/controlcenter/PageFlex;->lastY:F
+    sget-boolean v3, Ldev/flexy/controlcenter/PageFlex;->have:Z
 
-    sub-float v6, p2, v6
-
-    invoke-static {v6}, Ljava/lang/Math;->abs(F)F
-
-    move-result v6
-
-    div-float/2addr v6, p3
-
-    div-float/2addr v6, v4
+    if-eqz v3, :cond_8e
 
     .line 49
-    const/high16 p3, 0x41a00000    # 20.0f
+    sget-wide v3, Ldev/flexy/controlcenter/PageFlex;->lastNs:J
 
-    cmpl-float p3, v6, p3
+    sub-long v3, v1, v3
 
-    if-lez p3, :cond_50
+    long-to-float v3, v3
 
-    move v6, v0
+    const v4, 0x4e6e6b28    # 1.0E9f
 
-    goto :goto_50
+    div-float/2addr v3, v4
 
-    .line 47
-    :cond_4f
-    move v6, v0
+    .line 50
+    const v4, 0x3b03126f    # 0.002f
+
+    cmpg-float v4, v3, v4
+
+    if-gez v4, :cond_2c
+
+    return-void
 
     .line 51
-    :cond_50
-    :goto_50
-    const p3, 0x3e23d70a    # 0.16f
+    :cond_2c
+    nop
 
-    mul-float/2addr v6, p3
+    .line 52
+    const v4, 0x3dcccccd    # 0.1f
 
-    const p3, 0x3da7ef9e    # 0.082f
+    cmpg-float v4, v3, v4
 
-    invoke-static {p3, v6}, Ljava/lang/Math;->min(FF)F
+    if-gez v4, :cond_46
+
+    .line 53
+    sget v5, Ldev/flexy/controlcenter/PageFlex;->lastY:F
+
+    sub-float v5, p2, v5
+
+    invoke-static {v5}, Ljava/lang/Math;->abs(F)F
+
+    move-result v5
+
+    div-float/2addr v5, p3
+
+    div-float/2addr v5, v3
+
+    .line 54
+    const/high16 p3, 0x41a00000    # 20.0f
+
+    cmpl-float p3, v5, p3
+
+    if-lez p3, :cond_47
+
+    move v5, p1
+
+    goto :goto_47
+
+    .line 52
+    :cond_46
+    move v5, p1
+
+    .line 56
+    :cond_47
+    :goto_47
+    const p3, 0x3d9e83e4    # 0.0774f
+
+    sub-float/2addr v5, p3
+
+    invoke-static {p1, v5}, Ljava/lang/Math;->max(FF)F
 
     move-result p3
 
-    .line 52
+    const v5, 0x3ec4d014    # 0.3844f
+
+    mul-float/2addr p3, v5
+
+    const v5, 0x3da8f5c3    # 0.0825f
+
+    invoke-static {v5, p3}, Ljava/lang/Math;->min(FF)F
+
+    move-result p3
+
+    .line 57
+    sget v5, Ldev/flexy/controlcenter/PageFlex;->s:F
+
+    cmpl-float v5, p3, v5
+
+    if-lez v5, :cond_64
+
+    const v5, 0x3d4e703b    # 0.0504f
+
+    goto :goto_67
+
+    :cond_64
+    const v5, 0x3da57a78    # 0.0808f
+
+    .line 58
+    :goto_67
     sget v6, Ldev/flexy/controlcenter/PageFlex;->s:F
 
-    cmpl-float v6, p3, v6
-
-    if-lez v6, :cond_65
-
-    const v6, 0x3d872b02    # 0.066f
-
-    goto :goto_68
-
-    :cond_65
-    const v6, 0x3dae147b    # 0.085f
-
-    .line 53
-    :goto_68
     sget v7, Ldev/flexy/controlcenter/PageFlex;->s:F
 
-    sget v8, Ldev/flexy/controlcenter/PageFlex;->s:F
+    sub-float v7, p3, v7
 
-    sub-float v8, p3, v8
+    if-gez v4, :cond_7a
 
-    if-gez v5, :cond_7b
+    neg-float v0, v3
 
-    neg-float v1, v4
+    div-float/2addr v0, v5
 
-    div-float/2addr v1, v6
+    float-to-double v3, v0
 
-    float-to-double v4, v1
+    invoke-static {v3, v4}, Ljava/lang/Math;->exp(D)D
 
-    invoke-static {v4, v5}, Ljava/lang/Math;->exp(D)D
+    move-result-wide v3
 
-    move-result-wide v4
+    const-wide/high16 v8, 0x3ff0000000000000L    # 1.0
 
-    const-wide/high16 v9, 0x3ff0000000000000L    # 1.0
+    sub-double/2addr v8, v3
 
-    sub-double/2addr v9, v4
+    double-to-float v0, v8
 
-    double-to-float v1, v9
+    :cond_7a
+    mul-float/2addr v7, v0
 
-    :cond_7b
-    mul-float/2addr v8, v1
+    add-float/2addr v6, v7
 
-    add-float/2addr v7, v8
+    sput v6, Ldev/flexy/controlcenter/PageFlex;->s:F
 
-    sput v7, Ldev/flexy/controlcenter/PageFlex;->s:F
+    .line 59
+    cmpl-float p3, p3, p1
 
-    .line 54
-    cmpl-float p3, p3, v0
-
-    if-nez p3, :cond_8e
+    if-nez p3, :cond_8d
 
     sget p3, Ldev/flexy/controlcenter/PageFlex;->s:F
 
-    const v1, 0x399d4952    # 3.0E-4f
+    const v0, 0x399d4952    # 3.0E-4f
 
-    cmpg-float p3, p3, v1
+    cmpg-float p3, p3, v0
 
-    if-gez p3, :cond_8e
+    if-gez p3, :cond_8d
 
-    sput v0, Ldev/flexy/controlcenter/PageFlex;->s:F
+    sput p1, Ldev/flexy/controlcenter/PageFlex;->s:F
 
-    .line 55
+    .line 60
+    :cond_8d
+    goto :goto_90
+
+    .line 61
     :cond_8e
-    goto :goto_91
+    sput p1, Ldev/flexy/controlcenter/PageFlex;->s:F
 
-    .line 56
-    :cond_8f
-    sput v0, Ldev/flexy/controlcenter/PageFlex;->s:F
-
-    .line 58
-    :goto_91
+    .line 63
+    :goto_90
     const/4 p3, 0x1
 
     sput-boolean p3, Ldev/flexy/controlcenter/PageFlex;->have:Z
 
-    .line 59
+    .line 64
     sput p2, Ldev/flexy/controlcenter/PageFlex;->lastY:F
 
-    .line 60
-    sput-wide v2, Ldev/flexy/controlcenter/PageFlex;->lastNs:J
+    .line 65
+    sput-wide v1, Ldev/flexy/controlcenter/PageFlex;->lastNs:J
 
-    .line 61
+    .line 66
     sget p2, Ldev/flexy/controlcenter/PageFlex;->s:F
 
-    cmpl-float p2, p2, v0
+    cmpl-float p2, p2, p1
 
-    if-eqz p2, :cond_a4
+    if-eqz p2, :cond_a0
 
-    .line 62
-    invoke-static {p0, p1}, Ldev/flexy/controlcenter/PageFlex;->set(Ldev/flexy/controlcenter/CCView;Landroid/graphics/RenderNode;)V
-
-    .line 63
     invoke-virtual {p0}, Ldev/flexy/controlcenter/CCView;->postInvalidateOnAnimation()V
 
-    .line 67
-    :cond_a4
-    goto :goto_ae
+    .line 69
+    :cond_a0
+    goto :goto_aa
 
-    .line 35
-    :cond_a5
-    :goto_a5
-    sput v0, Ldev/flexy/controlcenter/PageFlex;->s:F
+    .line 43
+    :cond_a1
+    :goto_a1
+    sput p1, Ldev/flexy/controlcenter/PageFlex;->s:F
 
-    .line 36
+    .line 44
     const/4 p0, 0x0
 
     sput-boolean p0, Ldev/flexy/controlcenter/PageFlex;->have:Z
-    :try_end_aa
-    .catchall {:try_start_1 .. :try_end_aa} :catchall_ab
+    :try_end_a6
+    .catchall {:try_start_1 .. :try_end_a6} :catchall_a7
 
-    .line 37
+    .line 45
     return-void
 
-    .line 65
-    :catchall_ab
+    .line 67
+    :catchall_a7
     move-exception p0
 
-    .line 66
-    sput v0, Ldev/flexy/controlcenter/PageFlex;->s:F
-
     .line 68
-    :goto_ae
+    sput p1, Ldev/flexy/controlcenter/PageFlex;->s:F
+
+    .line 70
+    :goto_aa
     return-void
 .end method
 
-.method private static set(Ldev/flexy/controlcenter/CCView;Landroid/graphics/RenderNode;)V
-    .registers 6
+.method static gx(Ldev/flexy/controlcenter/CCView;FF)F
+    .registers 5
 
-    .line 71
-    invoke-virtual {p1}, Landroid/graphics/RenderNode;->getScaleX()F
+    .line 91
+    sget v0, Ldev/flexy/controlcenter/PageFlex;->s:F
+
+    const/4 v1, 0x0
+
+    cmpl-float v0, v0, v1
+
+    if-nez v0, :cond_8
+
+    return p2
+
+    .line 92
+    :cond_8
+    :try_start_8
+    invoke-static {p0}, Ldev/flexy/controlcenter/PageFlex;->px(Ldev/flexy/controlcenter/CCView;)F
+
+    move-result p0
+
+    mul-float/2addr p1, p0
+
+    sget p0, Ldev/flexy/controlcenter/PageFlex;->s:F
+    :try_end_f
+    .catchall {:try_start_8 .. :try_end_f} :catchall_12
+
+    mul-float/2addr p1, p0
+
+    add-float/2addr p2, p1
+
+    return p2
+
+    :catchall_12
+    move-exception p0
+
+    return p2
+.end method
+
+.method static gy(Ldev/flexy/controlcenter/CCView;FF)F
+    .registers 5
+
+    .line 97
+    sget v0, Ldev/flexy/controlcenter/PageFlex;->s:F
+
+    const/4 v1, 0x0
+
+    cmpl-float v0, v0, v1
+
+    if-nez v0, :cond_8
+
+    return p2
+
+    .line 98
+    :cond_8
+    :try_start_8
+    invoke-static {p0}, Ldev/flexy/controlcenter/PageFlex;->py(Ldev/flexy/controlcenter/CCView;)F
+
+    move-result p0
+
+    mul-float/2addr p1, p0
+
+    sget p0, Ldev/flexy/controlcenter/PageFlex;->s:F
+    :try_end_f
+    .catchall {:try_start_8 .. :try_end_f} :catchall_12
+
+    mul-float/2addr p1, p0
+
+    sub-float/2addr p2, p1
+
+    return p2
+
+    :catchall_12
+    move-exception p0
+
+    return p2
+.end method
+
+.method static page(Ldev/flexy/controlcenter/CCView;Landroid/graphics/Canvas;[Landroid/graphics/Canvas;)V
+    .registers 8
+
+    .line 77
+    sget v0, Ldev/flexy/controlcenter/PageFlex;->s:F
+
+    const/4 v1, 0x0
+
+    cmpl-float v0, v0, v1
+
+    if-nez v0, :cond_8
+
+    return-void
+
+    .line 79
+    :cond_8
+    :try_start_8
+    invoke-static {p0}, Ldev/flexy/controlcenter/PageFlex;->px(Ldev/flexy/controlcenter/CCView;)F
 
     move-result v0
 
+    invoke-static {p0}, Ldev/flexy/controlcenter/PageFlex;->py(Ldev/flexy/controlcenter/CCView;)F
+
+    move-result p0
+
+    sget v1, Ldev/flexy/controlcenter/PageFlex;->s:F
+
+    const/high16 v2, 0x3f800000    # 1.0f
+
+    sub-float v1, v2, v1
+
+    sget v3, Ldev/flexy/controlcenter/PageFlex;->s:F
+
+    add-float/2addr v3, v2
+
+    .line 80
+    invoke-virtual {p1, v1, v3, v0, p0}, Landroid/graphics/Canvas;->scale(FFFF)V
+
+    .line 81
+    if-eqz p2, :cond_34
+
+    .line 82
+    array-length p1, p2
+
+    const/16 v2, 0x8
+
+    invoke-static {v2, p1}, Ljava/lang/Math;->min(II)I
+
+    move-result p1
+
+    .line 83
+    const/4 v2, 0x0
+
+    :goto_26
+    if-ge v2, p1, :cond_34
+
+    aget-object v4, p2, v2
+
+    if-eqz v4, :cond_31
+
+    aget-object v4, p2, v2
+
+    invoke-virtual {v4, v1, v3, v0, p0}, Landroid/graphics/Canvas;->scale(FFFF)V
+    :try_end_31
+    .catchall {:try_start_8 .. :try_end_31} :catchall_35
+
+    :cond_31
+    add-int/lit8 v2, v2, 0x1
+
+    goto :goto_26
+
+    .line 86
+    :cond_34
+    goto :goto_36
+
+    .line 85
+    :catchall_35
+    move-exception p0
+
+    .line 87
+    :goto_36
+    return-void
+.end method
+
+.method private static px(Ldev/flexy/controlcenter/CCView;)F
+    .registers 2
+
     .line 72
-    invoke-virtual {p1}, Landroid/graphics/RenderNode;->getScaleY()F
-
-    move-result v1
-
-    .line 73
     invoke-virtual {p0}, Ldev/flexy/controlcenter/CCView;->gridLeft()F
 
-    move-result v2
+    move-result v0
 
     invoke-virtual {p0}, Ldev/flexy/controlcenter/CCView;->gridRight()F
 
-    move-result v3
+    move-result p0
 
-    add-float/2addr v2, v3
+    add-float/2addr v0, p0
 
-    const/high16 v3, 0x3f000000    # 0.5f
+    const/high16 p0, 0x3f000000    # 0.5f
 
-    mul-float/2addr v2, v3
+    mul-float/2addr v0, p0
 
-    invoke-virtual {p1, v2}, Landroid/graphics/RenderNode;->setPivotX(F)Z
+    return v0
+.end method
 
-    .line 74
+.method private static py(Ldev/flexy/controlcenter/CCView;)F
+    .registers 2
+
+    .line 73
     invoke-virtual {p0}, Ldev/flexy/controlcenter/CCView;->gridTop()F
 
-    move-result v2
+    move-result v0
 
     invoke-virtual {p0}, Ldev/flexy/controlcenter/CCView;->gridBottom()F
 
     move-result p0
 
-    add-float/2addr v2, p0
+    add-float/2addr v0, p0
 
-    mul-float/2addr v2, v3
-
-    invoke-virtual {p1, v2}, Landroid/graphics/RenderNode;->setPivotY(F)Z
-
-    .line 75
-    sget p0, Ldev/flexy/controlcenter/PageFlex;->s:F
-
-    const/high16 v2, 0x3f800000    # 1.0f
-
-    sub-float p0, v2, p0
+    const/high16 p0, 0x3f000000    # 0.5f
 
     mul-float/2addr v0, p0
 
-    invoke-virtual {p1, v0}, Landroid/graphics/RenderNode;->setScaleX(F)Z
+    return v0
+.end method
 
-    .line 76
-    sget p0, Ldev/flexy/controlcenter/PageFlex;->s:F
+.method static sx(F)F
+    .registers 3
 
-    add-float/2addr p0, v2
+    .line 101
+    const/high16 v0, 0x3f800000    # 1.0f
 
-    mul-float/2addr v1, p0
+    sget v1, Ldev/flexy/controlcenter/PageFlex;->s:F
 
-    invoke-virtual {p1, v1}, Landroid/graphics/RenderNode;->setScaleY(F)Z
+    sub-float/2addr v0, v1
 
-    .line 77
-    return-void
+    mul-float/2addr p0, v0
+
+    return p0
+.end method
+
+.method static sy(F)F
+    .registers 3
+
+    .line 102
+    const/high16 v0, 0x3f800000    # 1.0f
+
+    sget v1, Ldev/flexy/controlcenter/PageFlex;->s:F
+
+    add-float/2addr v1, v0
+
+    mul-float/2addr p0, v1
+
+    return p0
 .end method
