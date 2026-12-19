@@ -4,7 +4,9 @@ import android.graphics.Canvas;
 import android.graphics.Path;
 import android.graphics.RecordingCanvas;
 import android.graphics.RectF;
+import android.graphics.RenderEffect;
 import android.graphics.RenderNode;
+import android.graphics.Shader;
 import android.graphics.RuntimeShader;
 
 import com.owegv.glass.Glass;
@@ -29,6 +31,8 @@ final class OwegvSearch {
     private static RuntimeShader shader;
     private static boolean broken;
     private static boolean drew;
+    private static RenderEffect frost;
+    private static float frostPx = -1f;
 
     /** True when the last capsule() was drawn by the SDK (EditGallery skips its own rim). */
     static boolean drew() {
@@ -48,7 +52,8 @@ final class OwegvSearch {
             GlassParams p = params(rad, r.width(), r.height(), blurPx, veil);
 
             // the node covers the field plus room for the refracted and blurred samples
-            float m = p.refraction + p.blur * 2f + p.thickness * 0.25f + 4f;
+            boolean stockBlur = Owegv.preset == IOS && blurPx > 0f;
+            float m = p.refraction + p.blur * 2f + p.thickness * 0.25f + 4f + (stockBlur ? blurPx * 2f : 0f);
             int left = (int) Math.floor(Math.max(0f, r.left - m));
             int top = (int) Math.floor(Math.max(0f, r.top - m));
             int right = (int) Math.ceil(Math.min(Math.max(1, w), r.right + m));
@@ -68,7 +73,17 @@ final class OwegvSearch {
             } finally {
                 NODE.endRecording();
             }
-            NODE.setRenderEffect(Glass.createEffect(shader));
+            RenderEffect glass = Glass.createEffect(shader);
+            if (stockBlur) {
+                // the stock field's 17 pt frost first, then the SDK glass over the frosted list:
+                // what scrolls under the field stays a soft blur, not readable doubled text
+                if (frost == null || frostPx != blurPx) {
+                    frost = RenderEffect.createBlurEffect(blurPx, blurPx, Shader.TileMode.CLAMP);
+                    frostPx = blurPx;
+                }
+                glass = RenderEffect.createChainEffect(glass, frost);
+            }
+            NODE.setRenderEffect(glass);
 
             int save = c.save();
             try {
@@ -101,7 +116,7 @@ final class OwegvSearch {
                     .thickness(min * 0.3f)
                     .refraction(min * 0.14f)
                     .refractionCurve(1.6f)
-                    .blur(Math.max(0f, blurPx * 0.5f))
+                    .blur(2f)
                     .blurMix(1f)
                     .blurEdge(0.3f)
                     .tint(veil != 0 ? veil : 0x66616161)

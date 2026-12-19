@@ -742,7 +742,7 @@
     if-eqz v0, :cond_b
 
     .line 29
-    const-string v0, "Control Center 3.75 in System UI"
+    const-string v0, "Control Center 3.76 in System UI"
 
     invoke-static {v0}, Ldev/flexy/controlcenter/XLog;->i(Ljava/lang/String;)V
 
