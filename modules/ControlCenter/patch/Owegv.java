@@ -73,13 +73,15 @@ final class Owegv {
             b.putString(K_REQUEST_CODE, sp.getString(K_REQUEST_CODE, ""));
             b.putString(K_STATUS, sp.getString(K_STATUS, ""));
             b.putInt(K_PRESET, sp.getInt(K_PRESET, OwegvSearch.IOS));
+            b.putString(OwegvGpu.K_LICENSE, sp.getString(OwegvGpu.K_LICENSE, ""));
+            b.putString(OwegvGpu.K_STATUS, sp.getString(OwegvGpu.K_STATUS, ""));
             return b;
         }
         if (PUT.equals(method) && extras != null) {
             String pkg = caller(p);
             if (!SYSTEMUI.equals(pkg) && !c.getPackageName().equals(pkg)) return null;
             SharedPreferences.Editor e = sp.edit();
-            String[] keys = {K_REQUEST, K_REQUEST_CODE, K_STATUS, K_LOG};
+            String[] keys = {K_REQUEST, K_REQUEST_CODE, K_STATUS, K_LOG, OwegvGpu.K_STATUS, OwegvGpu.K_LOG};
             for (String k : keys) {
                 if (extras.containsKey(k)) e.putString(k, extras.getString(k));
             }
@@ -100,6 +102,7 @@ final class Owegv {
     // ---------------------------------------------------------------- System UI
 
     private static Handler worker;
+    private static Context appContext;
     /** Glass style used by OwegvSearch in System UI (OwegvSearch.OFF .. DARK). */
     static volatile int preset = OwegvSearch.IOS;
     private static String loaded;
@@ -110,6 +113,7 @@ final class Owegv {
             if (worker != null) return;
             Context app = ctx.getApplicationContext();
             final Context c = app != null ? app : ctx;
+            appContext = c;
             HandlerThread t = new HandlerThread("owegv");
             t.start();
             worker = new Handler(t.getLooper());
@@ -182,6 +186,9 @@ final class Owegv {
             }
         }
 
+        // 3.78: the GPU SDK licence (module assets or the picked file)
+        OwegvGpu.sync(c, b.getString(OwegvGpu.K_LICENSE, ""), b.getString(OwegvGpu.K_STATUS, ""), out);
+
         if (!out.isEmpty()) {
             try {
                 c.getContentResolver().call(SettingsProvider.URI, PUT, null, out);
@@ -200,7 +207,24 @@ final class Owegv {
         }
     }
 
-    private static String describe(Throwable t) {
+    /** Hands a status update to the settings from any thread (System UI). */
+    static void report(final Bundle out) {
+        final Handler w = worker;
+        final Context c = appContext;
+        if (w == null || c == null) return;
+        w.post(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    c.getContentResolver().call(SettingsProvider.URI, PUT, null, out);
+                } catch (Throwable t) {
+                    XLog.e("owegv", t);
+                }
+            }
+        });
+    }
+
+    static String describe(Throwable t) {
         StringBuilder s = new StringBuilder();
         s.append(t.getClass().getName()).append(": ").append(t.getMessage());
         s.append("\n\nAndroid ").append(android.os.Build.VERSION.RELEASE)
@@ -239,6 +263,7 @@ final class Owegv {
 
     private static String shortStatus(Context c) {
         SharedPreferences sp = c.getSharedPreferences(PREFS, 0);
+        if (ST_READY.equals(sp.getString(OwegvGpu.K_STATUS, ""))) return tr("Активно (GPU)", "Active (GPU)");
         String st = sp.getString(K_STATUS, "");
         if (sp.getString(K_LICENSE, "").length() > 0 && ST_READY.equals(st)) return tr("Активно", "Active");
         if (ST_ERROR.equals(st)) return tr("Ошибка", "Error");
@@ -246,7 +271,51 @@ final class Owegv {
         return tr("Не активно", "Not active");
     }
 
+    /** 3.78: the GPU SDK part of the status, with what the SDK owner needs for its licence. */
+    private static String gpuStatus(Context c) {
+        SharedPreferences sp = c.getSharedPreferences(PREFS, 0);
+        String st = sp.getString(OwegvGpu.K_STATUS, "");
+        boolean have = sp.getString(OwegvGpu.K_LICENSE, "").length() > 0
+                || OwegvGpu.assetLicense(c.getAssets()) != null;
+        StringBuilder b = new StringBuilder("\n\nGPU SDK: ");
+        if (ST_READY.equals(st)) {
+            b.append(tr("лицензия активна, стекло поиска рисует Vulkan.", "licence active, Vulkan draws the search glass."));
+        } else if (ST_ERROR.equals(st)) {
+            String log = sp.getString(OwegvGpu.K_LOG, "");
+            int nl = log.indexOf('\n');
+            b.append(tr("ошибка: ", "error: ")).append(nl > 0 ? log.substring(0, nl) : log);
+        } else if (have) {
+            b.append(tr("лицензия есть. Откройте Пункт управления.", "licence found. Open Control Center."));
+        } else {
+            b.append(tr("нет gpu-license.json. Для неё владельцу SDK нужны:",
+                    "no gpu-license.json. The SDK owner needs:"));
+        }
+        if (!ST_READY.equals(st)) {
+            b.append("\n").append(tr("пакет ", "package ")).append(c.getPackageName())
+                    .append("\nSHA-256: ").append(signer(c));
+        }
+        return b.toString();
+    }
+
+    private static String signer(Context c) {
+        try {
+            android.content.pm.PackageInfo pi = c.getPackageManager().getPackageInfo(c.getPackageName(),
+                    android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES);
+            android.content.pm.Signature[] s = pi.signingInfo.getApkContentsSigners();
+            byte[] d = java.security.MessageDigest.getInstance("SHA-256").digest(s[0].toByteArray());
+            StringBuilder h = new StringBuilder();
+            for (byte x : d) h.append(String.format(Locale.ROOT, "%02x", x & 0xff));
+            return h.toString();
+        } catch (Throwable t) {
+            return "?";
+        }
+    }
+
     private static String longStatus(Context c) {
+        return agslStatus(c) + gpuStatus(c);
+    }
+
+    private static String agslStatus(Context c) {
         SharedPreferences sp = c.getSharedPreferences(PREFS, 0);
         String code = sp.getString(K_CODE, "");
         String license = sp.getString(K_LICENSE, "");
@@ -294,6 +363,7 @@ final class Owegv {
         final TextView status = new TextView(a);
         status.setTextSize(14);
         status.setText(longStatus(a));
+        status.setTextIsSelectable(true);
         box.addView(status);
 
         final TextView style = new TextView(a);
@@ -494,7 +564,7 @@ final class Owegv {
     private static void chooseLicense(final Activity a) {
         String[] items = {tr("Выбрать файл", "Choose file"), tr("Вставить из буфера", "Paste from clipboard")};
         new AlertDialog.Builder(a)
-                .setTitle("license.json")
+                .setTitle("license.json / gpu-license.json")
                 .setItems(items, new android.content.DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(android.content.DialogInterface d, int which) {
@@ -554,6 +624,15 @@ final class Owegv {
         if (!s.startsWith("{") || !s.contains("\"payload\"") || !s.contains("\"signature\"")) {
             toast(a, bad);
             return false;
+        }
+        if (OwegvGpu.isGpuLicense(s)) {
+            // 3.78: a GPU SDK licence (gpu-license.json) is kept apart from the AGSL one
+            a.getSharedPreferences(PREFS, 0).edit().putString(OwegvGpu.K_LICENSE, s)
+                    .putString(OwegvGpu.K_STATUS, "").putString(OwegvGpu.K_LOG, "").apply();
+            notifySystemUi(a);
+            toast(a, tr("GPU-лицензия сохранена. Откройте Пункт управления.",
+                    "GPU licence saved. Open Control Center."));
+            return true;
         }
         a.getSharedPreferences(PREFS, 0).edit().putString(K_LICENSE, s)
                 .putString(K_STATUS, "").putString(K_LOG, "").apply();

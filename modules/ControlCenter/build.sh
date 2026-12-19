@@ -14,10 +14,13 @@ mkdir -p out
 # Glass by Owegv SDK: its smali (baksmali of the SDK's classes.dex) is not in the repository;
 # put it in owegv-sdk/ to build it in. Without it the activation screen reports the missing SDK.
 SRC=smali
-[ -d owegv-sdk ] && SRC="smali owegv-sdk"
+[ -d owegv-sdk ] && SRC="$SRC owegv-sdk"
+# Glass by Owegv GPU SDK: smali of its classes.dex in owegv-gpu-sdk/, and in owegv-gpu/ its
+# glass-gpu.bin, libowegv_gpu_glass.so and (once issued) gpu-license.json. Not in the repository.
+[ -d owegv-gpu-sdk ] && SRC="$SRC owegv-gpu-sdk"
 java -cp "$SMALI_JARS/*" com.android.tools.smali.smali.Main a --api 26 -o out/classes.dex $SRC
-python3 pack.py base out/classes.dex out/unsigned.apk
-"$BUILD_TOOLS/zipalign" -f -p 4 out/unsigned.apk out/aligned.apk
+python3 pack.py base out/classes.dex out/unsigned.apk owegv-gpu
+"$BUILD_TOOLS/zipalign" -f -P 16 4 out/unsigned.apk out/aligned.apk
 "$BUILD_TOOLS/apksigner" sign --ks "$KEYSTORE" --ks-type PKCS12 --ks-key-alias "$KEY_ALIAS" \
     --ks-pass "file:$KEYSTORE_PASS_FILE" --out out/ControlCenter.apk out/aligned.apk
 echo "out/ControlCenter.apk"

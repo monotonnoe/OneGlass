@@ -1821,6 +1821,9 @@
 
     move/from16 v9, p3
 
+    # 3.78: the GPU glass sits over this view's field
+    invoke-static/range {p2 .. p2}, Ldev/flexy/controlcenter/OwegvGpu;->host(Landroid/view/View;)V
+
     .line 449
     invoke-virtual/range {v2 .. v11}, Ldev/flexy/controlcenter/GalleryGlass;->capsule(Landroid/graphics/Canvas;Landroid/graphics/RectF;FFIIFII)V
 
@@ -1858,6 +1861,11 @@
 
     .line 456
     :goto_cf
+    # 3.78: over the GPU glass the icon and the text go to its foreground node
+    invoke-static/range {p1 .. p1}, Ldev/flexy/controlcenter/OwegvGpu;->fg(Landroid/graphics/Canvas;)Landroid/graphics/Canvas;
+
+    move-result-object p1
+
     const/4 v2, 0x1
 
     .line 462
@@ -2038,6 +2046,8 @@
 
     .line 504
     :goto_173
+    invoke-static {}, Ldev/flexy/controlcenter/OwegvGpu;->endFg()V
+
     return-void
 
     .line 438

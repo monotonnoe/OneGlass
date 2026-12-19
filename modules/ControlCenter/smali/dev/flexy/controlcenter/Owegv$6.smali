@@ -3,7 +3,7 @@
 .source "Owegv.java"
 
 # interfaces
-.implements Landroid/content/DialogInterface$OnDismissListener;
+.implements Landroid/content/SharedPreferences$OnSharedPreferenceChangeListener;
 
 
 # annotations
@@ -18,24 +18,28 @@
 
 
 # instance fields
-.field final synthetic val$listener:Landroid/content/SharedPreferences$OnSharedPreferenceChangeListener;
+.field final synthetic val$a:Landroid/app/Activity;
 
-.field final synthetic val$sp:Landroid/content/SharedPreferences;
+.field final synthetic val$rowValue:Landroid/widget/TextView;
+
+.field final synthetic val$status:Landroid/widget/TextView;
 
 
 # direct methods
-.method constructor <init>(Landroid/content/SharedPreferences;Landroid/content/SharedPreferences$OnSharedPreferenceChangeListener;)V
-    .registers 3
+.method constructor <init>(Landroid/widget/TextView;Landroid/app/Activity;Landroid/widget/TextView;)V
+    .registers 4
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "()V"
         }
     .end annotation
 
-    .line 344
-    iput-object p1, p0, Ldev/flexy/controlcenter/Owegv$6;->val$sp:Landroid/content/SharedPreferences;
+    .line 400
+    iput-object p1, p0, Ldev/flexy/controlcenter/Owegv$6;->val$status:Landroid/widget/TextView;
 
-    iput-object p2, p0, Ldev/flexy/controlcenter/Owegv$6;->val$listener:Landroid/content/SharedPreferences$OnSharedPreferenceChangeListener;
+    iput-object p2, p0, Ldev/flexy/controlcenter/Owegv$6;->val$a:Landroid/app/Activity;
+
+    iput-object p3, p0, Ldev/flexy/controlcenter/Owegv$6;->val$rowValue:Landroid/widget/TextView;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -44,16 +48,37 @@
 
 
 # virtual methods
-.method public onDismiss(Landroid/content/DialogInterface;)V
+.method public onSharedPreferenceChanged(Landroid/content/SharedPreferences;Ljava/lang/String;)V
     .registers 3
 
-    .line 347
-    iget-object p1, p0, Ldev/flexy/controlcenter/Owegv$6;->val$sp:Landroid/content/SharedPreferences;
+    .line 403
+    if-eqz p2, :cond_16
 
-    iget-object v0, p0, Ldev/flexy/controlcenter/Owegv$6;->val$listener:Landroid/content/SharedPreferences$OnSharedPreferenceChangeListener;
+    const-string p1, "owegv_"
 
-    invoke-interface {p1, v0}, Landroid/content/SharedPreferences;->unregisterOnSharedPreferenceChangeListener(Landroid/content/SharedPreferences$OnSharedPreferenceChangeListener;)V
+    invoke-virtual {p2, p1}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
 
-    .line 348
+    move-result p1
+
+    if-nez p1, :cond_b
+
+    goto :goto_16
+
+    .line 404
+    :cond_b
+    iget-object p1, p0, Ldev/flexy/controlcenter/Owegv$6;->val$status:Landroid/widget/TextView;
+
+    new-instance p2, Ldev/flexy/controlcenter/Owegv$6$1;
+
+    invoke-direct {p2, p0}, Ldev/flexy/controlcenter/Owegv$6$1;-><init>(Ldev/flexy/controlcenter/Owegv$6;)V
+
+    invoke-virtual {p1, p2}, Landroid/widget/TextView;->post(Ljava/lang/Runnable;)Z
+
+    .line 411
+    return-void
+
+    .line 403
+    :cond_16
+    :goto_16
     return-void
 .end method

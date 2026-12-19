@@ -3,12 +3,12 @@
 .source "Owegv.java"
 
 # interfaces
-.implements Landroid/view/View$OnClickListener;
+.implements Ljava/lang/Runnable;
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Ldev/flexy/controlcenter/Owegv;->open(Landroid/app/Activity;Landroid/widget/TextView;)V
+    value = Ldev/flexy/controlcenter/Owegv;->mainRow(Landroid/app/Activity;Ldev/flexy/controlcenter/Rows;Landroid/widget/LinearLayout;)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -20,11 +20,11 @@
 # instance fields
 .field final synthetic val$a:Landroid/app/Activity;
 
-.field final synthetic val$style:Landroid/widget/TextView;
+.field final synthetic val$value:[Landroid/widget/TextView;
 
 
 # direct methods
-.method constructor <init>(Landroid/app/Activity;Landroid/widget/TextView;)V
+.method constructor <init>(Landroid/app/Activity;[Landroid/widget/TextView;)V
     .registers 3
     .annotation system Ldalvik/annotation/Signature;
         value = {
@@ -32,10 +32,10 @@
         }
     .end annotation
 
-    .line 303
+    .line 252
     iput-object p1, p0, Ldev/flexy/controlcenter/Owegv$4;->val$a:Landroid/app/Activity;
 
-    iput-object p2, p0, Ldev/flexy/controlcenter/Owegv$4;->val$style:Landroid/widget/TextView;
+    iput-object p2, p0, Ldev/flexy/controlcenter/Owegv$4;->val$value:[Landroid/widget/TextView;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -44,17 +44,20 @@
 
 
 # virtual methods
-.method public onClick(Landroid/view/View;)V
-    .registers 3
+.method public run()V
+    .registers 4
 
-    .line 306
-    iget-object p1, p0, Ldev/flexy/controlcenter/Owegv$4;->val$a:Landroid/app/Activity;
+    .line 255
+    iget-object v0, p0, Ldev/flexy/controlcenter/Owegv$4;->val$a:Landroid/app/Activity;
 
-    iget-object v0, p0, Ldev/flexy/controlcenter/Owegv$4;->val$style:Landroid/widget/TextView;
+    iget-object v1, p0, Ldev/flexy/controlcenter/Owegv$4;->val$value:[Landroid/widget/TextView;
 
-    # invokes: Ldev/flexy/controlcenter/Owegv;->chooseStyle(Landroid/app/Activity;Landroid/widget/TextView;)V
-    invoke-static {p1, v0}, Ldev/flexy/controlcenter/Owegv;->access$000(Landroid/app/Activity;Landroid/widget/TextView;)V
+    const/4 v2, 0x0
 
-    .line 307
+    aget-object v1, v1, v2
+
+    invoke-static {v0, v1}, Ldev/flexy/controlcenter/Owegv;->open(Landroid/app/Activity;Landroid/widget/TextView;)V
+
+    .line 256
     return-void
 .end method

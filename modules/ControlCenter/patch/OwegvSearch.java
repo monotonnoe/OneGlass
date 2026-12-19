@@ -41,7 +41,13 @@ final class OwegvSearch {
     static boolean capsule(GalleryGlass g, Canvas c, RectF r, float radius, float blurPx, int ground,
                            int veil, float alpha, int w, int h) {
         drew = false;
-        if (broken || Owegv.preset == OFF || !Owegv.ready()) return false;
+        if (Owegv.preset == OFF) return false;
+        // 3.78: the GPU SDK (own Vulkan renderer in a TextureView over the field) goes first
+        if (OwegvGpu.capsule(g, c, r, ground, alpha)) {
+            drew = true;
+            return true;
+        }
+        if (broken || !Owegv.ready()) return false;
         if (g.content == null || r.width() <= 0f || r.height() <= 0f || !c.isHardwareAccelerated()) return false;
         if (alpha <= 0.001f) return true;
         try {

@@ -1,4 +1,4 @@
-.class Ldev/flexy/controlcenter/Owegv$7$2;
+.class Ldev/flexy/controlcenter/Owegv$8$2;
 .super Ljava/lang/Object;
 .source "Owegv.java"
 
@@ -8,7 +8,7 @@
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Ldev/flexy/controlcenter/Owegv$7;->onShow(Landroid/content/DialogInterface;)V
+    value = Ldev/flexy/controlcenter/Owegv$8;->onShow(Landroid/content/DialogInterface;)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -18,11 +18,11 @@
 
 
 # instance fields
-.field final synthetic this$0:Ldev/flexy/controlcenter/Owegv$7;
+.field final synthetic this$0:Ldev/flexy/controlcenter/Owegv$8;
 
 
 # direct methods
-.method constructor <init>(Ldev/flexy/controlcenter/Owegv$7;)V
+.method constructor <init>(Ldev/flexy/controlcenter/Owegv$8;)V
     .registers 2
     .annotation system Ldalvik/annotation/MethodParameters;
         accessFlags = {
@@ -33,8 +33,8 @@
         }
     .end annotation
 
-    .line 368
-    iput-object p1, p0, Ldev/flexy/controlcenter/Owegv$7$2;->this$0:Ldev/flexy/controlcenter/Owegv$7;
+    .line 438
+    iput-object p1, p0, Ldev/flexy/controlcenter/Owegv$8$2;->this$0:Ldev/flexy/controlcenter/Owegv$8;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -46,14 +46,14 @@
 .method public onClick(Landroid/view/View;)V
     .registers 2
 
-    .line 371
-    iget-object p1, p0, Ldev/flexy/controlcenter/Owegv$7$2;->this$0:Ldev/flexy/controlcenter/Owegv$7;
+    .line 441
+    iget-object p1, p0, Ldev/flexy/controlcenter/Owegv$8$2;->this$0:Ldev/flexy/controlcenter/Owegv$8;
 
-    iget-object p1, p1, Ldev/flexy/controlcenter/Owegv$7;->val$a:Landroid/app/Activity;
+    iget-object p1, p1, Ldev/flexy/controlcenter/Owegv$8;->val$a:Landroid/app/Activity;
 
     # invokes: Ldev/flexy/controlcenter/Owegv;->send(Landroid/app/Activity;)V
     invoke-static {p1}, Ldev/flexy/controlcenter/Owegv;->access$500(Landroid/app/Activity;)V
 
-    .line 372
+    .line 442
     return-void
 .end method

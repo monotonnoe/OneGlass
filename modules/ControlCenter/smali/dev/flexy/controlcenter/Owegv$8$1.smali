@@ -1,4 +1,4 @@
-.class Ldev/flexy/controlcenter/Owegv$7$1;
+.class Ldev/flexy/controlcenter/Owegv$8$1;
 .super Ljava/lang/Object;
 .source "Owegv.java"
 
@@ -8,7 +8,7 @@
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Ldev/flexy/controlcenter/Owegv$7;->onShow(Landroid/content/DialogInterface;)V
+    value = Ldev/flexy/controlcenter/Owegv$8;->onShow(Landroid/content/DialogInterface;)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -18,11 +18,11 @@
 
 
 # instance fields
-.field final synthetic this$0:Ldev/flexy/controlcenter/Owegv$7;
+.field final synthetic this$0:Ldev/flexy/controlcenter/Owegv$8;
 
 
 # direct methods
-.method constructor <init>(Ldev/flexy/controlcenter/Owegv$7;)V
+.method constructor <init>(Ldev/flexy/controlcenter/Owegv$8;)V
     .registers 2
     .annotation system Ldalvik/annotation/MethodParameters;
         accessFlags = {
@@ -33,8 +33,8 @@
         }
     .end annotation
 
-    .line 354
-    iput-object p1, p0, Ldev/flexy/controlcenter/Owegv$7$1;->this$0:Ldev/flexy/controlcenter/Owegv$7;
+    .line 424
+    iput-object p1, p0, Ldev/flexy/controlcenter/Owegv$8$1;->this$0:Ldev/flexy/controlcenter/Owegv$8;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -46,10 +46,10 @@
 .method public onClick(Landroid/view/View;)V
     .registers 4
 
-    .line 357
-    iget-object p1, p0, Ldev/flexy/controlcenter/Owegv$7$1;->this$0:Ldev/flexy/controlcenter/Owegv$7;
+    .line 427
+    iget-object p1, p0, Ldev/flexy/controlcenter/Owegv$8$1;->this$0:Ldev/flexy/controlcenter/Owegv$8;
 
-    iget-object p1, p1, Ldev/flexy/controlcenter/Owegv$7;->val$code:Landroid/widget/EditText;
+    iget-object p1, p1, Ldev/flexy/controlcenter/Owegv$8;->val$code:Landroid/widget/EditText;
 
     invoke-virtual {p1}, Landroid/widget/EditText;->getText()Landroid/text/Editable;
 
@@ -63,7 +63,7 @@
 
     move-result-object p1
 
-    .line 358
+    .line 428
     const-string v0, "[a-f0-9]{24}(\\.[A-Za-z0-9_-]{43})?"
 
     invoke-virtual {p1, v0}, Ljava/lang/String;->matches(Ljava/lang/String;)Z
@@ -72,10 +72,10 @@
 
     if-nez v0, :cond_28
 
-    .line 359
-    iget-object p1, p0, Ldev/flexy/controlcenter/Owegv$7$1;->this$0:Ldev/flexy/controlcenter/Owegv$7;
+    .line 429
+    iget-object p1, p0, Ldev/flexy/controlcenter/Owegv$8$1;->this$0:Ldev/flexy/controlcenter/Owegv$8;
 
-    iget-object p1, p1, Ldev/flexy/controlcenter/Owegv$7;->val$code:Landroid/widget/EditText;
+    iget-object p1, p1, Ldev/flexy/controlcenter/Owegv$8;->val$code:Landroid/widget/EditText;
 
     const-string v0, "\u041d\u0435\u0432\u0435\u0440\u043d\u044b\u0439 \u0444\u043e\u0440\u043c\u0430\u0442 \u043a\u043e\u0434\u0430"
 
@@ -88,14 +88,14 @@
 
     invoke-virtual {p1, v0}, Landroid/widget/EditText;->setError(Ljava/lang/CharSequence;)V
 
-    .line 360
+    .line 430
     return-void
 
-    .line 362
+    .line 432
     :cond_28
-    iget-object v0, p0, Ldev/flexy/controlcenter/Owegv$7$1;->this$0:Ldev/flexy/controlcenter/Owegv$7;
+    iget-object v0, p0, Ldev/flexy/controlcenter/Owegv$8$1;->this$0:Ldev/flexy/controlcenter/Owegv$8;
 
-    iget-object v0, v0, Ldev/flexy/controlcenter/Owegv$7;->val$sp:Landroid/content/SharedPreferences;
+    iget-object v0, v0, Ldev/flexy/controlcenter/Owegv$8;->val$sp:Landroid/content/SharedPreferences;
 
     invoke-interface {v0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
 
@@ -115,7 +115,7 @@
 
     move-result-object p1
 
-    .line 363
+    .line 433
     const-string v0, "owegv_request"
 
     invoke-interface {p1, v0, v1}, Landroid/content/SharedPreferences$Editor;->putString(Ljava/lang/String;Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
@@ -128,7 +128,7 @@
 
     move-result-object p1
 
-    .line 364
+    .line 434
     const-string v0, "owegv_log"
 
     invoke-interface {p1, v0, v1}, Landroid/content/SharedPreferences$Editor;->putString(Ljava/lang/String;Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
@@ -137,14 +137,14 @@
 
     invoke-interface {p1}, Landroid/content/SharedPreferences$Editor;->apply()V
 
-    .line 365
-    iget-object p1, p0, Ldev/flexy/controlcenter/Owegv$7$1;->this$0:Ldev/flexy/controlcenter/Owegv$7;
+    .line 435
+    iget-object p1, p0, Ldev/flexy/controlcenter/Owegv$8$1;->this$0:Ldev/flexy/controlcenter/Owegv$8;
 
-    iget-object p1, p1, Ldev/flexy/controlcenter/Owegv$7;->val$a:Landroid/app/Activity;
+    iget-object p1, p1, Ldev/flexy/controlcenter/Owegv$8;->val$a:Landroid/app/Activity;
 
     # invokes: Ldev/flexy/controlcenter/Owegv;->notifySystemUi(Landroid/content/Context;)V
     invoke-static {p1}, Ldev/flexy/controlcenter/Owegv;->access$400(Landroid/content/Context;)V
 
-    .line 366
+    .line 436
     return-void
 .end method

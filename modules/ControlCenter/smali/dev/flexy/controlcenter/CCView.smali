@@ -31708,6 +31708,9 @@
     .prologue
     .line 3011
     .line 3025
+    # 3.78: GPU glass of the gallery search field follows the redraws
+    invoke-static {}, Ldev/flexy/controlcenter/OwegvGpu;->frameStart()V
+
     :try_start_0
     # 3.33: through Privacy (blurred under its panel)
     invoke-static {p0, p1}, Ldev/flexy/controlcenter/Privacy;->onDraw(Ldev/flexy/controlcenter/CCView;Landroid/graphics/Canvas;)V
@@ -31717,6 +31720,8 @@
     .line 3040
     :cond_3
     :goto_3
+    invoke-static {p0}, Ldev/flexy/controlcenter/OwegvGpu;->frameEnd(Landroid/view/View;)V
+
     return-void
 
     .line 3026
