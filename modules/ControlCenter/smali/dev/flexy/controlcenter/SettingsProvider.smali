@@ -476,3 +476,14 @@
 
     return v0
 .end method
+
+# 3.69: Glass by Owegv activation IPC (Owegv.call)
+.method public call(Ljava/lang/String;Ljava/lang/String;Landroid/os/Bundle;)Landroid/os/Bundle;
+    .registers 5
+
+    invoke-static {p0, p1, p2, p3}, Ldev/flexy/controlcenter/Owegv;->call(Landroid/content/ContentProvider;Ljava/lang/String;Ljava/lang/String;Landroid/os/Bundle;)Landroid/os/Bundle;
+
+    move-result-object v0
+
+    return-object v0
+.end method

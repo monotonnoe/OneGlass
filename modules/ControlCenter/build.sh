@@ -11,7 +11,11 @@ cd "$(dirname "$0")"
 : "${KEY_ALIAS:?key alias}"
 : "${KEYSTORE_PASS_FILE:?file with the key store password}"
 mkdir -p out
-java -cp "$SMALI_JARS/*" com.android.tools.smali.smali.Main a --api 26 -o out/classes.dex smali
+# Glass by Owegv SDK: its smali (baksmali of the SDK's classes.dex) is not in the repository;
+# put it in owegv-sdk/ to build it in. Without it the activation screen reports the missing SDK.
+SRC=smali
+[ -d owegv-sdk ] && SRC="smali owegv-sdk"
+java -cp "$SMALI_JARS/*" com.android.tools.smali.smali.Main a --api 26 -o out/classes.dex $SRC
 python3 pack.py base out/classes.dex out/unsigned.apk
 "$BUILD_TOOLS/zipalign" -f -p 4 out/unsigned.apk out/aligned.apk
 "$BUILD_TOOLS/apksigner" sign --ks "$KEYSTORE" --ks-type PKCS12 --ks-key-alias "$KEY_ALIAS" \

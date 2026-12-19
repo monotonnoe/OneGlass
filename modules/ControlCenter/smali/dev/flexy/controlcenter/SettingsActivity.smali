@@ -1480,6 +1480,11 @@
 
     iput-object v0, p0, Ldev/flexy/controlcenter/SettingsActivity;->langValue:Landroid/widget/TextView;
 
+    # 3.69: Glass by Owegv activation row
+    iget-object v0, p0, Ldev/flexy/controlcenter/SettingsActivity;->rows:Ldev/flexy/controlcenter/Rows;
+
+    invoke-static {p0, v0, p1}, Ldev/flexy/controlcenter/Owegv;->mainRow(Landroid/app/Activity;Ldev/flexy/controlcenter/Rows;Landroid/widget/LinearLayout;)V
+
     .line 348
     iget-object v0, p0, Ldev/flexy/controlcenter/SettingsActivity;->rows:Ldev/flexy/controlcenter/Rows;
 

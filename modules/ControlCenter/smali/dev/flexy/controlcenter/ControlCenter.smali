@@ -670,6 +670,9 @@
     .line 92
     invoke-static {v1}, Ldev/flexy/controlcenter/Symbols;->install(Landroid/content/Context;)V
 
+    # 3.69: Glass by Owegv activation (request / licence in System UI)
+    invoke-static {v1}, Ldev/flexy/controlcenter/Owegv;->install(Landroid/content/Context;)V
+
     .line 93
     sget-boolean v0, Ldev/flexy/controlcenter/ControlCenter;->ready:Z
 
