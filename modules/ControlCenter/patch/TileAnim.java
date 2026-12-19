@@ -128,6 +128,12 @@ final class TileAnim {
     static void press(CCView v, Module m) {
         try {
             Glass.Press p = m.press;
+            if (m instanceof SliderModule) {
+                // 3.64: a slider stays put under the finger (only its rubber band stretches it): the press
+                // offset toward the finger moved it by up to 30 px onto the tiles around it
+                p.dx.snap(0.0f);
+                p.dy.snap(0.0f);
+            }
             if (!Motion.legacy && m.w == 1 && m.h == 1 && v.pt() > 0.0f) {
                 p.bounce = true;
                 p.grow = GROW * m.bounds.height() / v.pt();

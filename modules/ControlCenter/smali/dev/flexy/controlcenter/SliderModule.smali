@@ -2163,7 +2163,8 @@
     iget v1, v1, Ldev/flexy/controlcenter/Glass$Spring;->value:F
 
     .line 448
-    const v2, 0x3da3d70a    # 0.08f
+    # 3.64: 5 % (was 8 %): with the press grow it stays inside the 15 pt gap
+    const v2, 0x3d4ccccd    # 0.05f
 
     mul-float/2addr v2, v1
 
